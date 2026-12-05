@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:audio_service/audio_service.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -93,27 +94,35 @@ class GolhaTrack {
   final String id;
   final String title;
   final String description;
+  final String? assetPath;
+  final String? filePath;
+  final String? url;
   final List<double> notesHz;
 
   const GolhaTrack({
     required this.id,
     required this.title,
     required this.description,
+    this.assetPath,
+    this.filePath,
+    this.url,
     required this.notesHz,
   });
 }
 
-const List<GolhaTrack> _golhaTracks = [
+const List<GolhaTrack> _initialGolhaTracks = [
   GolhaTrack(
     id: 'golha_1',
     title: 'برنامه گل‌ها — شماره ۱',
-    description: 'دستگاه شور • نغمه داخلی بدون نیاز به اینترنت',
+    description: 'دستگاه شور • فایل داخلی یا نغمه جایگزین',
+    assetPath: 'assets/audio/golha_01.mp3',
     notesHz: [293.66, 329.63, 369.99, 440.0],
   ),
   GolhaTrack(
     id: 'golha_2',
     title: 'برنامه گل‌ها — شماره ۲',
-    description: 'آواز همایون • نغمه داخلی بدون نیاز به اینترنت',
+    description: 'آواز همایون • قابلیت پخش از لینک یا نغمه داخلی',
+    url: null,
     notesHz: [329.63, 392.0, 440.0, 493.88],
   ),
   GolhaTrack(
@@ -144,6 +153,7 @@ const List<GolhaTrack> _golhaTracks = [
 
 class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   final AudioPlayer _player = AudioPlayer();
+  List<GolhaTrack> playlist = List<GolhaTrack>.from(_initialGolhaTracks);
   GolhaTrack? currentTrack;
   StreamSubscription<ProcessingState>? _processingSub;
   bool _handlingCompletion = false;
@@ -165,6 +175,10 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
         }
       }
     });
+  }
+
+  void updatePlaylist(List<GolhaTrack> tracks) {
+    playlist = List<GolhaTrack>.from(tracks);
   }
 
   PlaybackState _transformEvent(PlaybackEvent event) {
@@ -201,6 +215,29 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
     await _player.setLoopMode(nextMode);
   }
 
+  Future<AudioSource> _resolveAudioSource(GolhaTrack track) async {
+    final localFile = track.filePath?.trim();
+    if (localFile != null && localFile.isNotEmpty) {
+      return AudioSource.file(localFile);
+    }
+
+    final asset = track.assetPath?.trim();
+    if (asset != null && asset.isNotEmpty) {
+      try {
+        return AudioSource.asset(asset);
+      } catch (_) {}
+    }
+
+    final link = track.url?.trim();
+    if (link != null && link.isNotEmpty) {
+      return AudioSource.uri(Uri.parse(link));
+    }
+
+    final wavBytes = _buildMelodyWavBytes(notesHz: track.notesHz);
+    final base64Wav = base64Encode(wavBytes);
+    return AudioSource.uri(Uri.parse('data:audio/wav;base64,$base64Wav'));
+  }
+
   Future<void> playTrack(GolhaTrack track) async {
     try {
       currentTrack = track;
@@ -212,10 +249,17 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
           album: 'گلها',
         ),
       );
-      final wavBytes = _buildMelodyWavBytes(notesHz: track.notesHz);
-      final base64Wav = base64Encode(wavBytes);
-      final uri = Uri.parse('data:audio/wav;base64,$base64Wav');
-      await _player.setAudioSource(AudioSource.uri(uri));
+
+      final source = await _resolveAudioSource(track);
+      try {
+        await _player.setAudioSource(source);
+      } catch (_) {
+        final wavBytes = _buildMelodyWavBytes(notesHz: track.notesHz);
+        final base64Wav = base64Encode(wavBytes);
+        await _player.setAudioSource(
+          AudioSource.uri(Uri.parse('data:audio/wav;base64,$base64Wav')),
+        );
+      }
       await _player.play();
     } catch (e) {
       _showMessage('خطا در پخش «${track.title}»: $e');
@@ -224,21 +268,21 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> skipToNext() async {
-    final currentIndex = _golhaTracks.indexWhere((t) => t.id == currentTrack?.id);
-    if (currentIndex >= 0 && currentIndex + 1 < _golhaTracks.length) {
-      await playTrack(_golhaTracks[currentIndex + 1]);
-    } else if (_golhaTracks.isNotEmpty) {
+    final currentIndex = playlist.indexWhere((t) => t.id == currentTrack?.id);
+    if (currentIndex >= 0 && currentIndex + 1 < playlist.length) {
+      await playTrack(playlist[currentIndex + 1]);
+    } else if (playlist.isNotEmpty) {
       await stop();
     }
   }
 
   @override
   Future<void> skipToPrevious() async {
-    final currentIndex = _golhaTracks.indexWhere((t) => t.id == currentTrack?.id);
+    final currentIndex = playlist.indexWhere((t) => t.id == currentTrack?.id);
     if (currentIndex > 0) {
-      await playTrack(_golhaTracks[currentIndex - 1]);
-    } else if (_golhaTracks.isNotEmpty) {
-      await playTrack(_golhaTracks.first);
+      await playTrack(playlist[currentIndex - 1]);
+    } else if (playlist.isNotEmpty) {
+      await playTrack(playlist.first);
     }
   }
 
@@ -276,6 +320,7 @@ class GolhaApp extends StatefulWidget {
 class _GolhaAppState extends State<GolhaApp> {
   static const String _favoritesKey = 'golha_favorite_track_ids';
   final TextEditingController _searchController = TextEditingController();
+  final List<GolhaTrack> _tracks = List<GolhaTrack>.from(_initialGolhaTracks);
   final Set<String> _favoriteIds = <String>{};
   String _query = '';
   bool _onlyFavorites = false;
@@ -287,6 +332,7 @@ class _GolhaAppState extends State<GolhaApp> {
   @override
   void initState() {
     super.initState();
+    (_audioHandler as GolhaAudioHandler).updatePlaylist(_tracks);
     _loadFavorites();
   }
 
@@ -304,6 +350,47 @@ class _GolhaAppState extends State<GolhaApp> {
   Future<void> _saveFavorites() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_favoritesKey, _favoriteIds.toList());
+  }
+
+  Future<void> _pickLocalAudioFiles() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['mp3', 'wav', 'm4a', 'ogg'],
+        allowMultiple: true,
+      );
+      if (result == null || result.files.isEmpty) return;
+
+      final added = <GolhaTrack>[];
+      for (var i = 0; i < result.files.length; i++) {
+        final f = result.files[i];
+        final path = f.path;
+        if (path == null || path.isEmpty) continue;
+        final cleanName = f.name.replaceAll(RegExp(r'\.(mp3|wav|m4a|ogg)$', caseSensitive: false), '');
+        added.add(
+          GolhaTrack(
+            id: 'local_${DateTime.now().millisecondsSinceEpoch}_$i',
+            title: cleanName.isEmpty ? 'فایل صوتی گوشی ${i + 1}' : cleanName,
+            description: 'فایل صوتی از حافظه گوشی',
+            filePath: path,
+            notesHz: const [293.66, 369.99, 440.0, 587.33],
+          ),
+        );
+      }
+
+      if (added.isEmpty) {
+        _showMessage('مسیر فایل صوتی در دسترس نبود.');
+        return;
+      }
+
+      setState(() {
+        _tracks.insertAll(0, added);
+      });
+      (_audioHandler as GolhaAudioHandler).updatePlaylist(_tracks);
+      _showMessage('${added.length} فایل صوتی به لیست اضافه شد.');
+    } catch (e) {
+      _showMessage('خطا در انتخاب فایل صوتی: $e');
+    }
   }
 
   @override
@@ -427,7 +514,7 @@ class _GolhaAppState extends State<GolhaApp> {
 
   List<GolhaTrack> get _filteredTracks {
     final q = _query.trim().toLowerCase();
-    final list = _golhaTracks.where((track) {
+    final list = _tracks.where((track) {
       if (_onlyFavorites && !_favoriteIds.contains(track.id)) {
         return false;
       }
@@ -821,6 +908,11 @@ class _GolhaAppState extends State<GolhaApp> {
               ),
               centerTitle: true,
               actions: [
+                IconButton(
+                  tooltip: 'افزودن فایل صوتی از گوشی',
+                  icon: const Icon(Icons.folder_open, color: Color(0xFFE5B84B)),
+                  onPressed: _pickLocalAudioFiles,
+                ),
                 if (_sleepMinutesRemaining != null)
                   Center(
                     child: Padding(
