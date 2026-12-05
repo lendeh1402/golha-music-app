@@ -4,21 +4,31 @@ import 'package:flutter/material.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  Object? startupError;
+  StackTrace? startupStack;
+
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.presentError(details);
   };
 
-  runZonedGuarded(() async {
-    // در صورت نیاز، مقداردهی اولیه سرویس‌ها را اینجا با try/catch قرار دهید
-    runApp(const CrashGuardApp());
-  }, (error, stackTrace) {
-    debugPrint('Async error: $error');
-    debugPrint('$stackTrace');
+  runZonedGuarded(() {
+    runApp(
+      GolhaDebugApp(
+        error: startupError,
+        stackTrace: startupStack,
+      ),
+    );
+  }, (error, stack) {
+    startupError = error;
+    startupStack = stack;
   });
 }
 
-class CrashGuardApp extends StatelessWidget {
-  const CrashGuardApp({super.key});
+class GolhaDebugApp extends StatelessWidget {
+  final Object? error;
+  final StackTrace? stackTrace;
+
+  const GolhaDebugApp({super.key, this.error, this.stackTrace});
 
   @override
   Widget build(BuildContext context) {
@@ -26,29 +36,45 @@ class CrashGuardApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         backgroundColor: const Color(0xFF063B3A),
-        body: Center(
+        body: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
-                Icon(Icons.check_circle_outline, color: Color(0xFFE5B84B), size: 64),
-                SizedBox(height: 16),
-                Text(
-                  'گلها | Golha',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+            padding: const EdgeInsets.all(20),
+            child: Center(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      error == null ? Icons.check_circle : Icons.error_outline,
+                      color: const Color(0xFFE5B84B),
+                      size: 60,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      error == null
+                          ? 'برنامه Golha بدون کرش بالا آمد'
+                          : 'خطا در زمان اجرا رخ داد',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    if (error != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        '$error',
+                        style: const TextStyle(
+                          color: Colors.amberAccent,
+                          fontSize: 13,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ],
                 ),
-                SizedBox(height: 8),
-                Text(
-                  'هسته اولیه برنامه با موفقیت بالا آمد.',
-                  style: TextStyle(color: Colors.white70, fontSize: 15),
-                  textAlign: TextAlign.center,
-                ),
-              ],
+              ),
             ),
           ),
         ),
