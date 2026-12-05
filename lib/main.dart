@@ -48,12 +48,58 @@ class GolhaApp extends StatelessWidget {
           backgroundColor: const Color(0xFF063B3A),
           appBar: AppBar(
             backgroundColor: const Color(0xFF042928),
-            title: const Text('برنامه موسیقی گلها', style: TextStyle(color: Color(0xFFE5B84B))),
+            title: const Text(
+              'برنامه موسیقی گلها',
+              style: TextStyle(color: Color(0xFFE5B84B)),
+            ),
             centerTitle: true,
           ),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              Container(
+                padding: const EdgeInsets.all(14),
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0A4F4E),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFE5B84B), width: 1.2),
+                ),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.asset(
+                        'assets/app_icon.png',
+                        width: 64,
+                        height: 64,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'گلها — Golha',
+                            style: TextStyle(
+                              color: Color(0xFFE5B84B),
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'موسیقی سنتی ایرانی و برنامه‌های گل‌ها',
+                            style: TextStyle(color: Colors.white70, fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               ListTile(
                 tileColor: const Color(0xFF0A4F4E),
                 leading: const Icon(Icons.music_note, color: Color(0xFFE5B84B)),
