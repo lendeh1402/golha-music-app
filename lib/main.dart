@@ -60,6 +60,49 @@ Uint8List _buildToneWavBytes({int seconds = 2, double freq = 440.0}) {
   return buffer.buffer.asUint8List();
 }
 
+class GolhaTrack {
+  final String id;
+  final String title;
+  final String detail;
+  final String? url;
+  final bool isDemoTone;
+
+  const GolhaTrack({
+    required this.id,
+    required this.title,
+    required this.detail,
+    this.url,
+    this.isDemoTone = false,
+  });
+}
+
+const List<GolhaTrack> _golhaTracks = [
+  GolhaTrack(
+    id: 'demo_tone',
+    title: 'دموی داخلی گلها',
+    detail: 'دستگاه شور • تن آزمایشی داخلی',
+    isDemoTone: true,
+  ),
+  GolhaTrack(
+    id: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+    title: 'برنامه گل‌ها — شماره ۱',
+    detail: 'آواز و ساز سنتی • نمونه صوتی اول',
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+  ),
+  GolhaTrack(
+    id: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+    title: 'برنامه گل‌ها — شماره ۲',
+    detail: 'بداهه‌نوازی و آواز • نمونه صوتی دوم',
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+  ),
+  GolhaTrack(
+    id: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
+    title: 'برنامه گل‌ها — شماره ۳',
+    detail: 'قطعه سازی و ارکستر • نمونه صوتی سوم',
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
+  ),
+];
+
 class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   final AudioPlayer _player = AudioPlayer();
   String? currentTrackId;
@@ -93,29 +136,28 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
     );
   }
 
-  Future<void> playDemoTone(String title) async {
+  Future<void> playTrack(GolhaTrack track) async {
     try {
-      const trackId = 'demo_tone';
-      currentTrackId = trackId;
-      mediaItem.add(MediaItem(id: trackId, title: title, album: 'گلها'));
-      final wavBytes = _buildToneWavBytes(seconds: 2, freq: 440.0);
-      final base64Wav = base64Encode(wavBytes);
-      final uri = Uri.parse('data:audio/wav;base64,$base64Wav');
-      await _player.setAudioSource(AudioSource.uri(uri));
+      currentTrackId = track.id;
+      mediaItem.add(
+        MediaItem(
+          id: track.id,
+          title: track.title,
+          artist: track.detail,
+          album: 'گلها',
+        ),
+      );
+      if (track.isDemoTone) {
+        final wavBytes = _buildToneWavBytes(seconds: 2, freq: 440.0);
+        final base64Wav = base64Encode(wavBytes);
+        final uri = Uri.parse('data:audio/wav;base64,$base64Wav');
+        await _player.setAudioSource(AudioSource.uri(uri));
+      } else if (track.url != null) {
+        await _player.setUrl(track.url!);
+      }
       await _player.play();
     } catch (e) {
-      _showMessage('خطا در پخش دمو: $e');
-    }
-  }
-
-  Future<void> playUrl(String url, String title) async {
-    try {
-      currentTrackId = url;
-      mediaItem.add(MediaItem(id: url, title: title, album: 'گلها'));
-      await _player.setUrl(url);
-      await _player.play();
-    } catch (e) {
-      _showMessage('خطا در پخش صوت: $e');
+      _showMessage('خطا در پخش برنامه: $e');
     }
   }
 
@@ -136,64 +178,82 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
 class GolhaApp extends StatelessWidget {
   const GolhaApp({super.key});
 
-  Widget _buildTrackTile({
-    required String trackId,
-    required String title,
-    String? subtitle,
-    required IconData leadingIcon,
-    required VoidCallback onStartNew,
-  }) {
+  Widget _buildTrackCard(GolhaTrack track) {
     final handler = _audioHandler as GolhaAudioHandler;
     return StreamBuilder<PlaybackState>(
       stream: handler.playbackState,
       builder: (context, snapshot) {
         final state = snapshot.data;
         final isPlaying = state?.playing ?? false;
-        final isCurrentTrack = handler.currentTrackId == trackId;
+        final isCurrentTrack = handler.currentTrackId == track.id;
         final showPause = isCurrentTrack && isPlaying;
-        final showStop = isCurrentTrack && (isPlaying || state?.processingState == AudioProcessingState.ready);
+        final showStop =
+            isCurrentTrack && (isPlaying || state?.processingState == AudioProcessingState.ready);
 
-        return ListTile(
-          tileColor: const Color(0xFF0A4F4E),
-          leading: Icon(leadingIcon, color: const Color(0xFFE5B84B)),
-          title: Text(title, style: const TextStyle(color: Colors.white)),
-          subtitle: subtitle != null
-              ? Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 12))
-              : null,
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: Icon(
-                  showPause ? Icons.pause : Icons.play_arrow,
-                  color: const Color(0xFFE5B84B),
-                ),
-                onPressed: () {
-                  if (showPause) {
-                    handler.pause();
-                  } else if (isCurrentTrack && state?.processingState == AudioProcessingState.ready) {
-                    handler.play();
-                  } else {
-                    onStartNew();
-                  }
-                },
-              ),
-              if (showStop)
-                IconButton(
-                  icon: const Icon(Icons.stop, color: Color(0xFFE5B84B)),
-                  onPressed: () => handler.stop(),
-                ),
-            ],
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0A4F4E),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isCurrentTrack ? const Color(0xFFE5B84B) : Colors.transparent,
+              width: 1.2,
+            ),
           ),
-          onTap: () {
-            if (showPause) {
-              handler.pause();
-            } else if (isCurrentTrack && state?.processingState == AudioProcessingState.ready) {
-              handler.play();
-            } else {
-              onStartNew();
-            }
-          },
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            leading: Icon(
+              track.isDemoTone ? Icons.audiotrack : Icons.music_note,
+              color: const Color(0xFFE5B84B),
+            ),
+            title: Text(
+              track.title,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                track.detail,
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
+              ),
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: Icon(
+                    showPause ? Icons.pause : Icons.play_arrow,
+                    color: const Color(0xFFE5B84B),
+                  ),
+                  onPressed: () {
+                    if (showPause) {
+                      handler.pause();
+                    } else if (isCurrentTrack &&
+                        state?.processingState == AudioProcessingState.ready) {
+                      handler.play();
+                    } else {
+                      handler.playTrack(track);
+                    }
+                  },
+                ),
+                if (showStop)
+                  IconButton(
+                    icon: const Icon(Icons.stop, color: Color(0xFFE5B84B)),
+                    onPressed: () => handler.stop(),
+                  ),
+              ],
+            ),
+            onTap: () {
+              if (showPause) {
+                handler.pause();
+              } else if (isCurrentTrack &&
+                  state?.processingState == AudioProcessingState.ready) {
+                handler.play();
+              } else {
+                handler.playTrack(track);
+              }
+            },
+          ),
         );
       },
     );
@@ -201,7 +261,6 @@ class GolhaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final handler = _audioHandler as GolhaAudioHandler;
     return MaterialApp(
       scaffoldMessengerKey: _messengerKey,
       debugShowCheckedModeBanner: false,
@@ -263,33 +322,7 @@ class GolhaApp extends StatelessWidget {
                   ],
                 ),
               ),
-              _buildTrackTile(
-                trackId: 'demo_tone',
-                title: 'دموی داخلی گلها',
-                subtitle: 'پخش تن صوتی داخلی بدون نیاز به فایل',
-                leadingIcon: Icons.audiotrack,
-                onStartNew: () => handler.playDemoTone('دموی داخلی گلها'),
-              ),
-              const SizedBox(height: 12),
-              _buildTrackTile(
-                trackId: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-                title: 'نمونه اول پخش صوتی',
-                leadingIcon: Icons.music_note,
-                onStartNew: () => handler.playUrl(
-                  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-                  'نمونه اول پخش صوتی',
-                ),
-              ),
-              const SizedBox(height: 12),
-              _buildTrackTile(
-                trackId: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
-                title: 'نمونه دوم پخش صوتی',
-                leadingIcon: Icons.music_note,
-                onStartNew: () => handler.playUrl(
-                  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
-                  'نمونه دوم پخش صوتی',
-                ),
-              ),
+              ..._golhaTracks.map(_buildTrackCard),
             ],
           ),
         ),
