@@ -62,10 +62,42 @@ Uint8List _buildToneWavBytes({int seconds = 2, double freq = 440.0}) {
 
 class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   final AudioPlayer _player = AudioPlayer();
+  String? currentTrackId;
+
+  GolhaAudioHandler() {
+    _player.playbackEventStream.map(_transformEvent).pipe(playbackState);
+  }
+
+  PlaybackState _transformEvent(PlaybackEvent event) {
+    final playing = _player.playing;
+    return PlaybackState(
+      controls: [
+        if (playing) MediaControl.pause else MediaControl.play,
+        MediaControl.stop,
+      ],
+      systemActions: const {
+        MediaAction.seek,
+      },
+      androidCompactActionIndices: const [0, 1],
+      processingState: const {
+        ProcessingState.idle: AudioProcessingState.idle,
+        ProcessingState.loading: AudioProcessingState.loading,
+        ProcessingState.buffering: AudioProcessingState.buffering,
+        ProcessingState.ready: AudioProcessingState.ready,
+        ProcessingState.completed: AudioProcessingState.completed,
+      }[_player.processingState]!,
+      playing: playing,
+      updatePosition: _player.position,
+      bufferedPosition: _player.bufferedPosition,
+      speed: _player.speed,
+    );
+  }
 
   Future<void> playDemoTone(String title) async {
     try {
-      mediaItem.add(MediaItem(id: 'demo_tone', title: title, album: 'گلها'));
+      const trackId = 'demo_tone';
+      currentTrackId = trackId;
+      mediaItem.add(MediaItem(id: trackId, title: title, album: 'گلها'));
       final wavBytes = _buildToneWavBytes(seconds: 2, freq: 440.0);
       final base64Wav = base64Encode(wavBytes);
       final uri = Uri.parse('data:audio/wav;base64,$base64Wav');
@@ -78,6 +110,7 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Future<void> playUrl(String url, String title) async {
     try {
+      currentTrackId = url;
       mediaItem.add(MediaItem(id: url, title: title, album: 'گلها'));
       await _player.setUrl(url);
       await _player.play();
@@ -93,14 +126,82 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> pause() => _player.pause();
 
   @override
-  Future<void> stop() => _player.stop();
+  Future<void> stop() async {
+    await _player.stop();
+    currentTrackId = null;
+    await super.stop();
+  }
 }
 
 class GolhaApp extends StatelessWidget {
   const GolhaApp({super.key});
 
+  Widget _buildTrackTile({
+    required String trackId,
+    required String title,
+    String? subtitle,
+    required IconData leadingIcon,
+    required VoidCallback onStartNew,
+  }) {
+    final handler = _audioHandler as GolhaAudioHandler;
+    return StreamBuilder<PlaybackState>(
+      stream: handler.playbackState,
+      builder: (context, snapshot) {
+        final state = snapshot.data;
+        final isPlaying = state?.playing ?? false;
+        final isCurrentTrack = handler.currentTrackId == trackId;
+        final showPause = isCurrentTrack && isPlaying;
+        final showStop = isCurrentTrack && (isPlaying || state?.processingState == AudioProcessingState.ready);
+
+        return ListTile(
+          tileColor: const Color(0xFF0A4F4E),
+          leading: Icon(leadingIcon, color: const Color(0xFFE5B84B)),
+          title: Text(title, style: const TextStyle(color: Colors.white)),
+          subtitle: subtitle != null
+              ? Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 12))
+              : null,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: Icon(
+                  showPause ? Icons.pause : Icons.play_arrow,
+                  color: const Color(0xFFE5B84B),
+                ),
+                onPressed: () {
+                  if (showPause) {
+                    handler.pause();
+                  } else if (isCurrentTrack && state?.processingState == AudioProcessingState.ready) {
+                    handler.play();
+                  } else {
+                    onStartNew();
+                  }
+                },
+              ),
+              if (showStop)
+                IconButton(
+                  icon: const Icon(Icons.stop, color: Color(0xFFE5B84B)),
+                  onPressed: () => handler.stop(),
+                ),
+            ],
+          ),
+          onTap: () {
+            if (showPause) {
+              handler.pause();
+            } else if (isCurrentTrack && state?.processingState == AudioProcessingState.ready) {
+              handler.play();
+            } else {
+              onStartNew();
+            }
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final handler = _audioHandler as GolhaAudioHandler;
     return MaterialApp(
       scaffoldMessengerKey: _messengerKey,
       debugShowCheckedModeBanner: false,
@@ -162,32 +263,29 @@ class GolhaApp extends StatelessWidget {
                   ],
                 ),
               ),
-              ListTile(
-                tileColor: const Color(0xFF0A4F4E),
-                leading: const Icon(Icons.audiotrack, color: Color(0xFFE5B84B)),
-                title: const Text('دموی داخلی گلها', style: TextStyle(color: Colors.white)),
-                subtitle: const Text('پخش تن صوتی داخلی بدون نیاز به فایل', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                trailing: const Icon(Icons.play_arrow, color: Color(0xFFE5B84B)),
-                onTap: () => (_audioHandler as GolhaAudioHandler).playDemoTone('دموی داخلی گلها'),
+              _buildTrackTile(
+                trackId: 'demo_tone',
+                title: 'دموی داخلی گلها',
+                subtitle: 'پخش تن صوتی داخلی بدون نیاز به فایل',
+                leadingIcon: Icons.audiotrack,
+                onStartNew: () => handler.playDemoTone('دموی داخلی گلها'),
               ),
               const SizedBox(height: 12),
-              ListTile(
-                tileColor: const Color(0xFF0A4F4E),
-                leading: const Icon(Icons.music_note, color: Color(0xFFE5B84B)),
-                title: const Text('نمونه اول پخش صوتی', style: TextStyle(color: Colors.white)),
-                trailing: const Icon(Icons.play_arrow, color: Color(0xFFE5B84B)),
-                onTap: () => (_audioHandler as GolhaAudioHandler).playUrl(
+              _buildTrackTile(
+                trackId: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+                title: 'نمونه اول پخش صوتی',
+                leadingIcon: Icons.music_note,
+                onStartNew: () => handler.playUrl(
                   'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
                   'نمونه اول پخش صوتی',
                 ),
               ),
               const SizedBox(height: 12),
-              ListTile(
-                tileColor: const Color(0xFF0A4F4E),
-                leading: const Icon(Icons.music_note, color: Color(0xFFE5B84B)),
-                title: const Text('نمونه دوم پخش صوتی', style: TextStyle(color: Colors.white)),
-                trailing: const Icon(Icons.play_arrow, color: Color(0xFFE5B84B)),
-                onTap: () => (_audioHandler as GolhaAudioHandler).playUrl(
+              _buildTrackTile(
+                trackId: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+                title: 'نمونه دوم پخش صوتی',
+                leadingIcon: Icons.music_note,
+                onStartNew: () => handler.playUrl(
                   'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
                   'نمونه دوم پخش صوتی',
                 ),
