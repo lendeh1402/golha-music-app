@@ -1,37 +1,53 @@
 import 'dart:async';
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  Object? startupError;
-  StackTrace? startupStack;
+  Object? initError;
+  AudioHandler? audioHandler;
 
-  FlutterError.onError = (FlutterErrorDetails details) {
-    FlutterError.presentError(details);
-  };
-
-  runZonedGuarded(() {
-    runApp(
-      GolhaDebugApp(
-        error: startupError,
-        stackTrace: startupStack,
+  try {
+    audioHandler = await AudioService.init(
+      builder: () => GolhaAudioHandler(),
+      config: const AudioServiceConfig(
+        androidNotificationChannelId: 'com.example.golha_music_app.channel.audio',
+        androidNotificationChannelName: 'Golha Audio Playback',
+        androidNotificationOngoing: false,
+        androidStopForegroundOnPause: true,
       ),
     );
-  }, (error, stack) {
-    startupError = error;
-    startupStack = stack;
-  });
+  } catch (e) {
+    initError = e;
+  }
+
+  runApp(
+    GolhaSafeAudioTestApp(
+      audioHandler: audioHandler,
+      initError: initError,
+    ),
+  );
 }
 
-class GolhaDebugApp extends StatelessWidget {
-  final Object? error;
-  final StackTrace? stackTrace;
+class GolhaAudioHandler extends BaseAudioHandler {
+  GolhaAudioHandler();
+}
 
-  const GolhaDebugApp({super.key, this.error, this.stackTrace});
+class GolhaSafeAudioTestApp extends StatelessWidget {
+  final AudioHandler? audioHandler;
+  final Object? initError;
+
+  const GolhaSafeAudioTestApp({
+    super.key,
+    this.audioHandler,
+    this.initError,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final bool hasError = initError != null || audioHandler == null;
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
@@ -45,15 +61,15 @@ class GolhaDebugApp extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      error == null ? Icons.check_circle : Icons.error_outline,
+                      hasError ? Icons.warning_amber_rounded : Icons.music_note,
                       color: const Color(0xFFE5B84B),
-                      size: 60,
+                      size: 64,
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      error == null
-                          ? 'برنامه Golha بدون کرش بالا آمد'
-                          : 'خطا در زمان اجرا رخ داد',
+                      hasError
+                          ? 'خطا در راه‌اندازی AudioService'
+                          : 'سرویس صدا بدون کرش بالا آمد',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
@@ -61,10 +77,10 @@ class GolhaDebugApp extends StatelessWidget {
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    if (error != null) ...[
+                    if (initError != null) ...[
                       const SizedBox(height: 12),
                       Text(
-                        '$error',
+                        '$initError',
                         style: const TextStyle(
                           color: Colors.amberAccent,
                           fontSize: 13,
