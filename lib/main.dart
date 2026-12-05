@@ -63,43 +63,44 @@ Uint8List _buildToneWavBytes({int seconds = 2, double freq = 440.0}) {
 class GolhaTrack {
   final String id;
   final String title;
-  final String detail;
+  final String description;
   final String? url;
   final bool isDemoTone;
 
   const GolhaTrack({
     required this.id,
     required this.title,
-    required this.detail,
+    required this.description,
     this.url,
     this.isDemoTone = false,
   });
 }
 
+// آدرس‌های زیر را با لینک مستقیم فایل‌های صوتی واقعی خود جایگزین کنید
 const List<GolhaTrack> _golhaTracks = [
   GolhaTrack(
-    id: 'demo_tone',
-    title: 'دموی داخلی گلها',
-    detail: 'دستگاه شور • تن آزمایشی داخلی',
-    isDemoTone: true,
-  ),
-  GolhaTrack(
-    id: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+    id: 'golha_01',
     title: 'برنامه گل‌ها — شماره ۱',
-    detail: 'آواز و ساز سنتی • نمونه صوتی اول',
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+    description: 'دستگاه شور • آواز و ساز سنتی (لینک واقعی را در url بگذارید)',
+    url: 'https://example.com/golha/program-01.mp3',
   ),
   GolhaTrack(
-    id: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+    id: 'golha_02',
     title: 'برنامه گل‌ها — شماره ۲',
-    detail: 'بداهه‌نوازی و آواز • نمونه صوتی دوم',
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+    description: 'آواز همایون • بداهه‌نوازی و شعر کلاسیک (لینک واقعی را در url بگذارید)',
+    url: 'https://example.com/golha/program-02.mp3',
   ),
   GolhaTrack(
-    id: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
+    id: 'golha_03',
     title: 'برنامه گل‌ها — شماره ۳',
-    detail: 'قطعه سازی و ارکستر • نمونه صوتی سوم',
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
+    description: 'دستگاه ماهور • ارکستر و تکنوازی (لینک واقعی را در url بگذارید)',
+    url: 'https://example.com/golha/program-03.mp3',
+  ),
+  GolhaTrack(
+    id: 'demo_tone',
+    title: 'تست داخلی پخش (بدون لینک)',
+    description: 'تن آزمایشی داخلی برای بررسی پخش، مکث و توقف',
+    isDemoTone: true,
   ),
 ];
 
@@ -143,21 +144,29 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
         MediaItem(
           id: track.id,
           title: track.title,
-          artist: track.detail,
+          artist: track.description,
           album: 'گلها',
         ),
       );
+
       if (track.isDemoTone) {
         final wavBytes = _buildToneWavBytes(seconds: 2, freq: 440.0);
         final base64Wav = base64Encode(wavBytes);
         final uri = Uri.parse('data:audio/wav;base64,$base64Wav');
         await _player.setAudioSource(AudioSource.uri(uri));
-      } else if (track.url != null) {
-        await _player.setUrl(track.url!);
+      } else {
+        final audioUrl = track.url?.trim() ?? '';
+        if (audioUrl.isEmpty || audioUrl.contains('example.com')) {
+          _showMessage('لینک صوتی واقعی برای «${track.title}» هنوز وارد نشده است.');
+          currentTrackId = null;
+          return;
+        }
+        await _player.setUrl(audioUrl);
       }
+
       await _player.play();
     } catch (e) {
-      _showMessage('خطا در پخش برنامه: $e');
+      _showMessage('خطا در پخش «${track.title}»: $e');
     }
   }
 
@@ -213,7 +222,7 @@ class GolhaApp extends StatelessWidget {
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                track.detail,
+                track.description,
                 style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
             ),
