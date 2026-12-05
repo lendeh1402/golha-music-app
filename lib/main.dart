@@ -19,6 +19,12 @@ Future<void> main() async {
 class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   final AudioPlayer _player = AudioPlayer();
 
+  Future<void> playAsset(String assetPath, String title) async {
+    mediaItem.add(MediaItem(id: assetPath, title: title, album: 'گلها'));
+    await _player.setAsset(assetPath);
+    await _player.play();
+  }
+
   Future<void> playUrl(String url, String title) async {
     mediaItem.add(MediaItem(id: url, title: title, album: 'گلها'));
     await _player.setUrl(url);
@@ -100,6 +106,18 @@ class GolhaApp extends StatelessWidget {
                   ],
                 ),
               ),
+              ListTile(
+                tileColor: const Color(0xFF0A4F4E),
+                leading: const Icon(Icons.audiotrack, color: Color(0xFFE5B84B)),
+                title: const Text('دموی داخلی گلها (آفلاین)', style: TextStyle(color: Colors.white)),
+                subtitle: const Text('golha_demo.wav', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                trailing: const Icon(Icons.play_arrow, color: Color(0xFFE5B84B)),
+                onTap: () => (_audioHandler as GolhaAudioHandler).playAsset(
+                  'assets/audio/golha_demo.wav',
+                  'دموی داخلی گلها',
+                ),
+              ),
+              const SizedBox(height: 12),
               ListTile(
                 tileColor: const Color(0xFF0A4F4E),
                 leading: const Icon(Icons.music_note, color: Color(0xFFE5B84B)),
