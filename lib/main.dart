@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:audio_service/audio_service.dart';
@@ -25,24 +26,6 @@ Future<void> main() async {
   runApp(const GolhaApp());
 }
 
-class _MemoryAudioSource extends StreamAudioSource {
-  final Uint8List _bytes;
-  _MemoryAudioSource(this._bytes);
-
-  @override
-  Future<StreamAudioResponse> request([int? start, int? end]) async {
-    final s = start ?? 0;
-    final e = end ?? _bytes.length;
-    return StreamAudioResponse(
-      sourceLength: _bytes.length,
-      contentLength: e - s,
-      offset: s,
-      stream: Stream.value(_bytes.sublist(s, e)),
-      contentType: 'audio/wav',
-    );
-  }
-}
-
 Uint8List _buildToneWavBytes({int seconds = 2, double freq = 440.0}) {
   const sampleRate = 22050;
   final numSamples = sampleRate * seconds;
@@ -60,8 +43,8 @@ Uint8List _buildToneWavBytes({int seconds = 2, double freq = 440.0}) {
   writeString(8, 'WAVE');
   writeString(12, 'fmt ');
   buffer.setUint32(16, 16, Endian.little);
-  buffer.setUint16(20, 1, Endian.little); // PCM
-  buffer.setUint16(22, 1, Endian.little); // Mono
+  buffer.setUint16(20, 1, Endian.little);
+  buffer.setUint16(22, 1, Endian.little);
   buffer.setUint32(24, sampleRate, Endian.little);
   buffer.setUint32(28, sampleRate * 2, Endian.little);
   buffer.setUint16(32, 2, Endian.little);
@@ -84,7 +67,9 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
     try {
       mediaItem.add(MediaItem(id: 'demo_tone', title: title, album: 'گلها'));
       final wavBytes = _buildToneWavBytes(seconds: 2, freq: 440.0);
-      await _player.setAudioSource(_MemoryAudioSource(wavBytes));
+      final base64Wav = base64Encode(wavBytes);
+      final uri = Uri.parse('data:audio/wav;base64,$base64Wav');
+      await _player.setAudioSource(AudioSource.uri(uri));
       await _player.play();
     } catch (e) {
       _showMessage('خطا در پخش دمو: $e');
