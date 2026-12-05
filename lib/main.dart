@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 late AudioHandler _audioHandler;
 final GlobalKey<ScaffoldMessengerState> _messengerKey = GlobalKey<ScaffoldMessengerState>();
@@ -20,6 +21,12 @@ String _formatDuration(Duration d) {
   final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
   final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
   return '$minutes:$seconds';
+}
+
+enum GolhaSortMode {
+  defaultOrder,
+  titleAsc,
+  favoritesFirst,
 }
 
 Future<void> main() async {
@@ -224,8 +231,105 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 }
 
-class GolhaApp extends StatelessWidget {
+class GolhaApp extends StatefulWidget {
   const GolhaApp({super.key});
+
+  @override
+  State<GolhaApp> createState() => _GolhaAppState();
+}
+
+class _GolhaAppState extends State<GolhaApp> {
+  static const String _favoritesKey = 'golha_favorite_track_ids';
+  final TextEditingController _searchController = TextEditingController();
+  final Set<String> _favoriteIds = <String>{};
+  String _query = '';
+  bool _onlyFavorites = false;
+  GolhaSortMode _sortMode = GolhaSortMode.defaultOrder;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFavorites();
+  }
+
+  Future<void> _loadFavorites() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList(_favoritesKey) ?? const <String>[];
+    if (!mounted) return;
+    setState(() {
+      _favoriteIds
+        ..clear()
+        ..addAll(saved);
+    });
+  }
+
+  Future<void> _saveFavorites() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_favoritesKey, _favoriteIds.toList());
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _toggleFavorite(String trackId) {
+    setState(() {
+      if (_favoriteIds.contains(trackId)) {
+        _favoriteIds.remove(trackId);
+      } else {
+        _favoriteIds.add(trackId);
+      }
+    });
+    _saveFavorites();
+  }
+
+  void _cycleSortMode() {
+    setState(() {
+      if (_sortMode == GolhaSortMode.defaultOrder) {
+        _sortMode = GolhaSortMode.favoritesFirst;
+      } else if (_sortMode == GolhaSortMode.favoritesFirst) {
+        _sortMode = GolhaSortMode.titleAsc;
+      } else {
+        _sortMode = GolhaSortMode.defaultOrder;
+      }
+    });
+  }
+
+  String get _sortLabel {
+    switch (_sortMode) {
+      case GolhaSortMode.defaultOrder:
+        return 'ترتیب پیش‌فرض';
+      case GolhaSortMode.favoritesFirst:
+        return 'علاقه‌مندی‌ها اول';
+      case GolhaSortMode.titleAsc:
+        return 'مرتب بر اساس عنوان';
+    }
+  }
+
+  List<GolhaTrack> get _filteredTracks {
+    final q = _query.trim().toLowerCase();
+    final list = _golhaTracks.where((track) {
+      if (_onlyFavorites && !_favoriteIds.contains(track.id)) {
+        return false;
+      }
+      if (q.isEmpty) return true;
+      return track.title.toLowerCase().contains(q) ||
+          track.description.toLowerCase().contains(q);
+    }).toList();
+
+    if (_sortMode == GolhaSortMode.titleAsc) {
+      list.sort((a, b) => a.title.compareTo(b.title));
+    } else if (_sortMode == GolhaSortMode.favoritesFirst) {
+      list.sort((a, b) {
+        final aFav = _favoriteIds.contains(a.id) ? 0 : 1;
+        final bFav = _favoriteIds.contains(b.id) ? 0 : 1;
+        return aFav.compareTo(bFav);
+      });
+    }
+    return list;
+  }
 
   Widget _buildProgressBar(GolhaAudioHandler handler, {bool compact = false}) {
     return StreamBuilder<Duration?>(
@@ -289,6 +393,7 @@ class GolhaApp extends StatelessWidget {
 
   Widget _buildTrackCard(GolhaTrack track) {
     final handler = _audioHandler as GolhaAudioHandler;
+    final isFav = _favoriteIds.contains(track.id);
     return StreamBuilder<PlaybackState>(
       stream: handler.playbackState,
       builder: (context, snapshot) {
@@ -329,6 +434,14 @@ class GolhaApp extends StatelessWidget {
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    IconButton(
+                      tooltip: 'علاقه‌مندی',
+                      icon: Icon(
+                        isFav ? Icons.star : Icons.star_border,
+                        color: const Color(0xFFE5B84B),
+                      ),
+                      onPressed: () => _toggleFavorite(track.id),
+                    ),
                     IconButton(
                       icon: Icon(
                         showPause ? Icons.pause : Icons.play_arrow,
@@ -463,8 +576,79 @@ class GolhaApp extends StatelessWidget {
     );
   }
 
+  Widget _buildSearchAndFilterBar() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0A4F4E),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white24),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.search, color: Color(0xFFE5B84B)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: _searchController,
+                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  decoration: InputDecoration(
+                    hintText: 'جستجو در برنامه‌های گلها...',
+                    hintStyle: const TextStyle(color: Colors.white54, fontSize: 12.5),
+                    border: InputBorder.none,
+                    isDense: true,
+                    suffixIcon: _query.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear, color: Colors.white70, size: 18),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                          )
+                        : null,
+                  ),
+                  onChanged: (value) => setState(() => _query = value),
+                ),
+              ),
+              IconButton(
+                tooltip: 'نمایش فقط علاقه‌مندی‌ها',
+                icon: Icon(
+                  _onlyFavorites ? Icons.star : Icons.star_border,
+                  color: _onlyFavorites ? const Color(0xFFE5B84B) : Colors.white70,
+                ),
+                onPressed: () => setState(() => _onlyFavorites = !_onlyFavorites),
+              ),
+            ],
+          ),
+          const Divider(color: Colors.white12, height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'مرتب‌سازی: $_sortLabel',
+                style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+              ),
+              TextButton.icon(
+                onPressed: _cycleSortMode,
+                icon: const Icon(Icons.sort, color: Color(0xFFE5B84B), size: 18),
+                label: const Text(
+                  'تغییر ترتیب',
+                  style: TextStyle(color: Color(0xFFE5B84B), fontSize: 12),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final tracks = _filteredTracks;
     return MaterialApp(
       scaffoldMessengerKey: _messengerKey,
       debugShowCheckedModeBanner: false,
@@ -486,7 +670,7 @@ class GolhaApp extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(14),
-                margin: const EdgeInsets.only(bottom: 16),
+                margin: const EdgeInsets.only(bottom: 14),
                 decoration: BoxDecoration(
                   color: const Color(0xFF0A4F4E),
                   borderRadius: BorderRadius.circular(14),
@@ -527,7 +711,19 @@ class GolhaApp extends StatelessWidget {
                   ],
                 ),
               ),
-              ..._golhaTracks.map(_buildTrackCard),
+              _buildSearchAndFilterBar(),
+              if (tracks.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 28),
+                  child: Center(
+                    child: Text(
+                      'برنامه‌ای با این مشخصات پیدا نشد.',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                  ),
+                )
+              else
+                ...tracks.map(_buildTrackCard),
             ],
           ),
         ),
