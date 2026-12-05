@@ -1,38 +1,58 @@
-import 'package:audio_service/audio_service.dart';
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final audioHandler = await AudioService.init(
-    builder: () => MyAudioHandler(),
-    config: const AudioServiceConfig(
-      androidNotificationChannelId: 'com.example.golha_music_app.channel.audio',
-      androidNotificationChannelName: 'Golha Audio Playback',
-      androidNotificationOngoing: false,
-      androidStopForegroundOnPause: true,
-    ),
-  );
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+  };
 
-  runApp(const GolhaApp());
+  runZonedGuarded(() async {
+    // در صورت نیاز، مقداردهی اولیه سرویس‌ها را اینجا با try/catch قرار دهید
+    runApp(const CrashGuardApp());
+  }, (error, stackTrace) {
+    debugPrint('Async error: $error');
+    debugPrint('$stackTrace');
+  });
 }
 
-class GolhaApp extends StatelessWidget {
-  const GolhaApp({super.key});
+class CrashGuardApp extends StatelessWidget {
+  const CrashGuardApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
+        backgroundColor: const Color(0xFF063B3A),
         body: Center(
-          child: Text('Golha'),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: const [
+                Icon(Icons.check_circle_outline, color: Color(0xFFE5B84B), size: 64),
+                SizedBox(height: 16),
+                Text(
+                  'گلها | Golha',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'هسته اولیه برنامه با موفقیت بالا آمد.',
+                  style: TextStyle(color: Colors.white70, fontSize: 15),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
-}
-
-class MyAudioHandler extends BaseAudioHandler {
-  MyAudioHandler();
 }
