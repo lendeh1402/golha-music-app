@@ -26,9 +26,13 @@ Future<void> main() async {
   runApp(const GolhaApp());
 }
 
-Uint8List _buildToneWavBytes({int seconds = 2, double freq = 440.0}) {
+Uint8List _buildMelodyWavBytes({
+  required List<double> notesHz,
+  double noteDurationSec = 0.45,
+}) {
   const sampleRate = 22050;
-  final numSamples = sampleRate * seconds;
+  final totalSeconds = notesHz.length * noteDurationSec;
+  final numSamples = (sampleRate * totalSeconds).round();
   final dataSize = numSamples * 2;
   final buffer = ByteData(44 + dataSize);
 
@@ -52,9 +56,15 @@ Uint8List _buildToneWavBytes({int seconds = 2, double freq = 440.0}) {
   writeString(36, 'data');
   buffer.setUint32(40, dataSize, Endian.little);
 
+  final samplesPerNote = (sampleRate * noteDurationSec).round().clamp(1, numSamples);
   for (var i = 0; i < numSamples; i++) {
+    final noteIndex = (i ~/ samplesPerNote).clamp(0, notesHz.length - 1);
+    final freq = notesHz[noteIndex];
+    final posInNote = i % samplesPerNote;
+    final env = min(1.0, posInNote / (sampleRate * 0.03)) *
+        min(1.0, (samplesPerNote - posInNote) / (sampleRate * 0.03));
     final t = i / sampleRate;
-    final sample = (sin(2 * pi * freq * t) * 14000).toInt().clamp(-32768, 32767);
+    final sample = (sin(2 * pi * freq * t) * 13000 * env).toInt().clamp(-32768, 32767);
     buffer.setInt16(44 + i * 2, sample, Endian.little);
   }
   return buffer.buffer.asUint8List();
@@ -64,43 +74,40 @@ class GolhaTrack {
   final String id;
   final String title;
   final String description;
-  final String? url;
-  final bool isDemoTone;
+  final List<double> notesHz;
 
   const GolhaTrack({
     required this.id,
     required this.title,
     required this.description,
-    this.url,
-    this.isDemoTone = false,
+    required this.notesHz,
   });
 }
 
-// آدرس‌های زیر را با لینک مستقیم فایل‌های صوتی واقعی خود جایگزین کنید
 const List<GolhaTrack> _golhaTracks = [
   GolhaTrack(
-    id: 'golha_01',
+    id: 'golha_1',
     title: 'برنامه گل‌ها — شماره ۱',
-    description: 'دستگاه شور • آواز و ساز سنتی (لینک واقعی را در url بگذارید)',
-    url: 'https://example.com/golha/program-01.mp3',
+    description: 'نغمه داخلی شماره ۱ • بدون نیاز به اینترنت یا فایل',
+    notesHz: [293.66, 329.63, 369.99, 440.0],
   ),
   GolhaTrack(
-    id: 'golha_02',
+    id: 'golha_2',
     title: 'برنامه گل‌ها — شماره ۲',
-    description: 'آواز همایون • بداهه‌نوازی و شعر کلاسیک (لینک واقعی را در url بگذارید)',
-    url: 'https://example.com/golha/program-02.mp3',
+    description: 'نغمه داخلی شماره ۲ • الگوی متفاوت آزمایشی',
+    notesHz: [329.63, 392.0, 440.0, 493.88],
   ),
   GolhaTrack(
-    id: 'golha_03',
+    id: 'golha_3',
     title: 'برنامه گل‌ها — شماره ۳',
-    description: 'دستگاه ماهور • ارکستر و تکنوازی (لینک واقعی را در url بگذارید)',
-    url: 'https://example.com/golha/program-03.mp3',
+    description: 'نغمه داخلی شماره ۳ • الگوی متفاوت آزمایشی',
+    notesHz: [392.0, 440.0, 523.25, 587.33],
   ),
   GolhaTrack(
-    id: 'demo_tone',
-    title: 'تست داخلی پخش (بدون لینک)',
-    description: 'تن آزمایشی داخلی برای بررسی پخش، مکث و توقف',
-    isDemoTone: true,
+    id: 'golha_4',
+    title: 'برنامه گل‌ها — شماره ۴',
+    description: 'نغمه داخلی شماره ۴ • الگوی متفاوت آزمایشی',
+    notesHz: [440.0, 392.0, 329.63, 293.66],
   ),
 ];
 
@@ -148,22 +155,10 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
           album: 'گلها',
         ),
       );
-
-      if (track.isDemoTone) {
-        final wavBytes = _buildToneWavBytes(seconds: 2, freq: 440.0);
-        final base64Wav = base64Encode(wavBytes);
-        final uri = Uri.parse('data:audio/wav;base64,$base64Wav');
-        await _player.setAudioSource(AudioSource.uri(uri));
-      } else {
-        final audioUrl = track.url?.trim() ?? '';
-        if (audioUrl.isEmpty || audioUrl.contains('example.com')) {
-          _showMessage('لینک صوتی واقعی برای «${track.title}» هنوز وارد نشده است.');
-          currentTrackId = null;
-          return;
-        }
-        await _player.setUrl(audioUrl);
-      }
-
+      final wavBytes = _buildMelodyWavBytes(notesHz: track.notesHz);
+      final base64Wav = base64Encode(wavBytes);
+      final uri = Uri.parse('data:audio/wav;base64,$base64Wav');
+      await _player.setAudioSource(AudioSource.uri(uri));
       await _player.play();
     } catch (e) {
       _showMessage('خطا در پخش «${track.title}»: $e');
@@ -211,10 +206,7 @@ class GolhaApp extends StatelessWidget {
           ),
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            leading: Icon(
-              track.isDemoTone ? Icons.audiotrack : Icons.music_note,
-              color: const Color(0xFFE5B84B),
-            ),
+            leading: const Icon(Icons.music_note, color: Color(0xFFE5B84B)),
             title: Text(
               track.title,
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
