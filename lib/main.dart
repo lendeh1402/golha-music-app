@@ -35,7 +35,7 @@ Future<void> main() async {
 
 Uint8List _buildMelodyWavBytes({
   required List<double> notesHz,
-  double noteDurationSec = 0.45,
+  double noteDurationSec = 1.2,
 }) {
   const sampleRate = 22050;
   final totalSeconds = notesHz.length * noteDurationSec;
@@ -68,8 +68,8 @@ Uint8List _buildMelodyWavBytes({
     final noteIndex = (i ~/ samplesPerNote).clamp(0, notesHz.length - 1);
     final freq = notesHz[noteIndex];
     final posInNote = i % samplesPerNote;
-    final env = min(1.0, posInNote / (sampleRate * 0.03)) *
-        min(1.0, (samplesPerNote - posInNote) / (sampleRate * 0.03));
+    final env = min(1.0, posInNote / (sampleRate * 0.04)) *
+        min(1.0, (samplesPerNote - posInNote) / (sampleRate * 0.04));
     final t = i / sampleRate;
     final sample = (sin(2 * pi * freq * t) * 13000 * env).toInt().clamp(-32768, 32767);
     buffer.setInt16(44 + i * 2, sample, Endian.little);
@@ -124,6 +124,7 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Stream<Duration> get positionStream => _player.positionStream;
   Stream<Duration?> get durationStream => _player.durationStream;
+  Stream<LoopMode> get loopModeStream => _player.loopModeStream;
 
   GolhaAudioHandler() {
     _player.playbackEventStream.map(_transformEvent).pipe(playbackState);
@@ -152,6 +153,11 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
       bufferedPosition: _player.bufferedPosition,
       speed: _player.speed,
     );
+  }
+
+  Future<void> toggleRepeatOne() async {
+    final nextMode = _player.loopMode == LoopMode.one ? LoopMode.off : LoopMode.one;
+    await _player.setLoopMode(nextMode);
   }
 
   Future<void> playTrack(GolhaTrack track) async {
@@ -207,43 +213,47 @@ class GolhaApp extends StatelessWidget {
             final maxMs = total.inMilliseconds > 0 ? total.inMilliseconds.toDouble() : 1.0;
             final currentMs = current.inMilliseconds.clamp(0, total.inMilliseconds).toDouble();
 
-            return Column(
-              children: [
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    activeTrackColor: const Color(0xFFE5B84B),
-                    inactiveTrackColor: Colors.white24,
-                    thumbColor: const Color(0xFFE5B84B),
-                    overlayColor: const Color(0x33E5B84B),
-                    trackHeight: 3,
-                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      activeTrackColor: const Color(0xFFE5B84B),
+                      inactiveTrackColor: Colors.white24,
+                      thumbColor: const Color(0xFFE5B84B),
+                      overlayColor: const Color(0x33E5B84B),
+                      trackHeight: 3,
+                      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                    ),
+                    child: Slider(
+                      value: currentMs.clamp(0.0, maxMs),
+                      min: 0.0,
+                      max: maxMs,
+                      onChanged: total.inMilliseconds > 0
+                          ? (val) => handler.seek(Duration(milliseconds: val.round()))
+                          : null,
+                    ),
                   ),
-                  child: Slider(
-                    value: currentMs.clamp(0.0, maxMs),
-                    min: 0.0,
-                    max: maxMs,
-                    onChanged: total.inMilliseconds > 0
-                        ? (val) => handler.seek(Duration(milliseconds: val.round()))
-                        : null,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          _formatDuration(current),
+                          style: const TextStyle(color: Colors.white70, fontSize: 11),
+                        ),
+                        Text(
+                          _formatDuration(total),
+                          style: const TextStyle(color: Colors.white70, fontSize: 11),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        _formatDuration(current),
-                        style: const TextStyle(color: Colors.white70, fontSize: 11),
-                      ),
-                      Text(
-                        _formatDuration(total),
-                        style: const TextStyle(color: Colors.white70, fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             );
           },
         );
@@ -265,7 +275,7 @@ class GolhaApp extends StatelessWidget {
 
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.only(bottom: 8),
           decoration: BoxDecoration(
             color: const Color(0xFF0A4F4E),
             borderRadius: BorderRadius.circular(12),
@@ -381,6 +391,20 @@ class GolhaApp extends StatelessWidget {
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      StreamBuilder<LoopMode>(
+                        stream: handler.loopModeStream,
+                        builder: (context, loopSnap) {
+                          final isRepeatOne = loopSnap.data == LoopMode.one;
+                          return IconButton(
+                            tooltip: 'تکرار قطعه',
+                            icon: Icon(
+                              Icons.repeat_one,
+                              color: isRepeatOne ? const Color(0xFFE5B84B) : Colors.white54,
+                            ),
+                            onPressed: handler.toggleRepeatOne,
+                          );
+                        },
+                      ),
                       IconButton(
                         icon: Icon(
                           isPlaying ? Icons.pause : Icons.play_arrow,
