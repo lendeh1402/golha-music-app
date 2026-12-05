@@ -14,6 +14,13 @@ void _showMessage(String text) {
   );
 }
 
+String _formatDuration(Duration d) {
+  final totalSeconds = d.inSeconds.clamp(0, 359999);
+  final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+  final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
+  return '$minutes:$seconds';
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   _audioHandler = await AudioService.init(
@@ -113,7 +120,10 @@ const List<GolhaTrack> _golhaTracks = [
 
 class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   final AudioPlayer _player = AudioPlayer();
-  String? currentTrackId;
+  GolhaTrack? currentTrack;
+
+  Stream<Duration> get positionStream => _player.positionStream;
+  Stream<Duration?> get durationStream => _player.durationStream;
 
   GolhaAudioHandler() {
     _player.playbackEventStream.map(_transformEvent).pipe(playbackState);
@@ -146,7 +156,7 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Future<void> playTrack(GolhaTrack track) async {
     try {
-      currentTrackId = track.id;
+      currentTrack = track;
       mediaItem.add(
         MediaItem(
           id: track.id,
@@ -172,15 +182,74 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> pause() => _player.pause();
 
   @override
+  Future<void> seek(Duration position) => _player.seek(position);
+
+  @override
   Future<void> stop() async {
     await _player.stop();
-    currentTrackId = null;
+    currentTrack = null;
     await super.stop();
   }
 }
 
 class GolhaApp extends StatelessWidget {
   const GolhaApp({super.key});
+
+  Widget _buildProgressBar(GolhaAudioHandler handler) {
+    return StreamBuilder<Duration?>(
+      stream: handler.durationStream,
+      builder: (context, durationSnap) {
+        final total = durationSnap.data ?? Duration.zero;
+        return StreamBuilder<Duration>(
+          stream: handler.positionStream,
+          builder: (context, posSnap) {
+            final current = posSnap.data ?? Duration.zero;
+            final maxMs = total.inMilliseconds > 0 ? total.inMilliseconds.toDouble() : 1.0;
+            final currentMs = current.inMilliseconds.clamp(0, total.inMilliseconds).toDouble();
+
+            return Column(
+              children: [
+                SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    activeTrackColor: const Color(0xFFE5B84B),
+                    inactiveTrackColor: Colors.white24,
+                    thumbColor: const Color(0xFFE5B84B),
+                    overlayColor: const Color(0x33E5B84B),
+                    trackHeight: 3,
+                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                  ),
+                  child: Slider(
+                    value: currentMs.clamp(0.0, maxMs),
+                    min: 0.0,
+                    max: maxMs,
+                    onChanged: total.inMilliseconds > 0
+                        ? (val) => handler.seek(Duration(milliseconds: val.round()))
+                        : null,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _formatDuration(current),
+                        style: const TextStyle(color: Colors.white70, fontSize: 11),
+                      ),
+                      Text(
+                        _formatDuration(total),
+                        style: const TextStyle(color: Colors.white70, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
 
   Widget _buildTrackCard(GolhaTrack track) {
     final handler = _audioHandler as GolhaAudioHandler;
@@ -189,13 +258,14 @@ class GolhaApp extends StatelessWidget {
       builder: (context, snapshot) {
         final state = snapshot.data;
         final isPlaying = state?.playing ?? false;
-        final isCurrentTrack = handler.currentTrackId == track.id;
+        final isCurrentTrack = handler.currentTrack?.id == track.id;
         final showPause = isCurrentTrack && isPlaying;
         final showStop =
             isCurrentTrack && (isPlaying || state?.processingState == AudioProcessingState.ready);
 
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: 6),
           decoration: BoxDecoration(
             color: const Color(0xFF0A4F4E),
             borderRadius: BorderRadius.circular(12),
@@ -204,56 +274,130 @@ class GolhaApp extends StatelessWidget {
               width: 1.2,
             ),
           ),
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            leading: const Icon(Icons.music_note, color: Color(0xFFE5B84B)),
-            title: Text(
-              track.title,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                track.description,
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
+          child: Column(
+            children: [
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                leading: const Icon(Icons.music_note, color: Color(0xFFE5B84B)),
+                title: Text(
+                  track.title,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    track.description,
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        showPause ? Icons.pause : Icons.play_arrow,
+                        color: const Color(0xFFE5B84B),
+                      ),
+                      onPressed: () {
+                        if (showPause) {
+                          handler.pause();
+                        } else if (isCurrentTrack &&
+                            state?.processingState == AudioProcessingState.ready) {
+                          handler.play();
+                        } else {
+                          handler.playTrack(track);
+                        }
+                      },
+                    ),
+                    if (showStop)
+                      IconButton(
+                        icon: const Icon(Icons.stop, color: Color(0xFFE5B84B)),
+                        onPressed: () => handler.stop(),
+                      ),
+                  ],
+                ),
+                onTap: () {
+                  if (showPause) {
+                    handler.pause();
+                  } else if (isCurrentTrack &&
+                      state?.processingState == AudioProcessingState.ready) {
+                    handler.play();
+                  } else {
+                    handler.playTrack(track);
+                  }
+                },
               ),
-            ),
-            trailing: Row(
+              if (isCurrentTrack) _buildProgressBar(handler),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget? _buildBottomMiniPlayer() {
+    final handler = _audioHandler as GolhaAudioHandler;
+    return StreamBuilder<PlaybackState>(
+      stream: handler.playbackState,
+      builder: (context, snapshot) {
+        final activeTrack = handler.currentTrack;
+        final state = snapshot.data;
+        final processing = state?.processingState ?? AudioProcessingState.idle;
+        if (activeTrack == null || processing == AudioProcessingState.idle) {
+          return const SizedBox.shrink();
+        }
+        final isPlaying = state?.playing ?? false;
+
+        return Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFF042928),
+            border: Border(top: BorderSide(color: Color(0xFFE5B84B), width: 1)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(
-                  icon: Icon(
-                    showPause ? Icons.pause : Icons.play_arrow,
-                    color: const Color(0xFFE5B84B),
+                ListTile(
+                  dense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                  leading: const Icon(Icons.equalizer, color: Color(0xFFE5B84B)),
+                  title: Text(
+                    activeTrack.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
-                  onPressed: () {
-                    if (showPause) {
-                      handler.pause();
-                    } else if (isCurrentTrack &&
-                        state?.processingState == AudioProcessingState.ready) {
-                      handler.play();
-                    } else {
-                      handler.playTrack(track);
-                    }
-                  },
+                  subtitle: Text(
+                    activeTrack.description,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white70, fontSize: 11),
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: Icon(
+                          isPlaying ? Icons.pause : Icons.play_arrow,
+                          color: const Color(0xFFE5B84B),
+                        ),
+                        onPressed: () => isPlaying ? handler.pause() : handler.play(),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.stop, color: Color(0xFFE5B84B)),
+                        onPressed: () => handler.stop(),
+                      ),
+                    ],
+                  ),
                 ),
-                if (showStop)
-                  IconButton(
-                    icon: const Icon(Icons.stop, color: Color(0xFFE5B84B)),
-                    onPressed: () => handler.stop(),
-                  ),
+                _buildProgressBar(handler),
               ],
             ),
-            onTap: () {
-              if (showPause) {
-                handler.pause();
-              } else if (isCurrentTrack &&
-                  state?.processingState == AudioProcessingState.ready) {
-                handler.play();
-              } else {
-                handler.playTrack(track);
-              }
-            },
           ),
         );
       },
@@ -277,6 +421,7 @@ class GolhaApp extends StatelessWidget {
             ),
             centerTitle: true,
           ),
+          bottomNavigationBar: _buildBottomMiniPlayer(),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
