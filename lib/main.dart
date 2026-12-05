@@ -116,8 +116,6 @@ class GolhaHomePage extends StatefulWidget {
 }
 
 class _GolhaHomePageState extends State<GolhaHomePage> {
-  final TextEditingController _urlController = TextEditingController();
-  final TextEditingController _titleController = TextEditingController();
   String _currentTitle = 'آثاری انتخاب نشده است';
   String? _playError;
   bool _isLoading = false;
@@ -157,13 +155,6 @@ class _GolhaHomePageState extends State<GolhaHomePage> {
         });
       }
     }
-  }
-
-  @override
-  void dispose() {
-    _urlController.dispose();
-    _titleController.dispose();
-    super.dispose();
   }
 
   @override
