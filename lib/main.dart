@@ -206,6 +206,33 @@ const List<GolhaTrack> _initialGolhaTracks = [
   ),
 ];
 
+const List<GolhaTrack> _curatedIranianCloudTracks = [
+  GolhaTrack(
+    id: 'cloud_iran_shur_payvar',
+    title: 'سنتور فرامرز پایور — دستگاه شور',
+    description: 'موسیقی سنتی ایرانی • فضای ابری',
+    url: 'https://archive.org/details/santur-faramarz-payvar',
+    notesHz: [293.66, 329.63, 369.99, 440.0],
+    isCustom: true,
+  ),
+  GolhaTrack(
+    id: 'cloud_iran_golha_rangarang',
+    title: 'گل‌های رنگارنگ — آرشیو کلاسیک',
+    description: 'برنامه گل‌ها • موسیقی سنتی ایرانی',
+    url: 'https://archive.org/details/golh.hayede',
+    notesHz: [329.63, 392.0, 440.0, 493.88],
+    isCustom: true,
+  ),
+  GolhaTrack(
+    id: 'cloud_iran_mahur_esfahan',
+    title: 'دستگاه ماهور و آواز اصفهان',
+    description: 'موسیقی دستگاهی ایرانی • فضای ابری',
+    url: 'https://archive.org/details/lp_classical-music-of-iran-dastgah-systems_various_0',
+    notesHz: [392.0, 440.0, 523.25, 587.33],
+    isCustom: true,
+  ),
+];
+
 class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   final AudioPlayer _player = AudioPlayer();
   final Random _random = Random();
@@ -314,7 +341,14 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
     final link = track.url?.trim();
     if (link != null && link.isNotEmpty) {
       final parsed = Uri.tryParse(link);
-      if (parsed != null && (parsed.scheme == 'http' || parsed.scheme == 'https')) {
+      final lower = link.toLowerCase();
+      final isDirectAudio = lower.endsWith('.mp3') ||
+          lower.endsWith('.wav') ||
+          lower.endsWith('.m4a') ||
+          lower.endsWith('.ogg');
+      if (parsed != null &&
+          (parsed.scheme == 'http' || parsed.scheme == 'https') &&
+          isDirectAudio) {
         return AudioSource.uri(parsed);
       }
     }
@@ -569,6 +603,27 @@ class _GolhaAppState extends State<GolhaApp> {
     setState(() => _cloudFeedUrl = url.trim());
   }
 
+  Future<void> _addCuratedCloudCollection() async {
+    final existingIds = _tracks.map((t) => t.id).toSet();
+    final additions = <GolhaTrack>[];
+    for (final item in _curatedIranianCloudTracks) {
+      if (!existingIds.contains(item.id)) {
+        additions.add(item);
+        existingIds.add(item.id);
+      }
+    }
+    if (additions.isEmpty) {
+      _showMessage('مجموعه موسیقی سنتی ابری هم‌اکنون در لیست وجود دارد.');
+      return;
+    }
+    setState(() {
+      _tracks.insertAll(0, additions);
+    });
+    (_audioHandler as GolhaAudioHandler).updatePlaylist(_tracks);
+    await _saveCustomTracks();
+    _showMessage('${additions.length} اثر موسیقی سنتی ایرانی به لیست اضافه شد.');
+  }
+
   String _buildBackupJson() {
     final customList = _tracks.where((t) => t.isCustom).map((t) => t.toMap()).toList();
     final payload = {
@@ -684,7 +739,7 @@ class _GolhaAppState extends State<GolhaApp> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Text(
-                    'فضای ابری و پشتیبان‌گیری اطلاعات',
+                    'فضای ابری و موسیقی سنتی ایرانی',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Color(0xFFE5B84B),
@@ -693,6 +748,20 @@ class _GolhaAppState extends State<GolhaApp> {
                     ),
                   ),
                   const SizedBox(height: 10),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0A4F4E),
+                      foregroundColor: const Color(0xFFE5B84B),
+                      side: const BorderSide(color: Color(0xFFE5B84B)),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(sheetCtx);
+                      _addCuratedCloudCollection();
+                    },
+                    icon: const Icon(Icons.library_music),
+                    label: const Text('افزودن مجموعه موسیقی سنتی ایرانی'),
+                  ),
+                  const SizedBox(height: 12),
                   const Text(
                     'لینک فایل JSON ابری (شامل لیست برنامه‌ها و لینک‌های صوتی):',
                     style: TextStyle(color: Colors.white70, fontSize: 12),
@@ -703,7 +772,7 @@ class _GolhaAppState extends State<GolhaApp> {
                     keyboardType: TextInputType.url,
                     style: const TextStyle(color: Colors.white, fontSize: 12.5),
                     decoration: const InputDecoration(
-                      hintText: 'https://.../golha_cloud.json',
+                      hintText: 'https://.../golha_iranian_music.json',
                       hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
                       filled: true,
                       fillColor: Color(0xFF0A4F4E),
