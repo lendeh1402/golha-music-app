@@ -198,7 +198,7 @@ class GolhaTrack {
   });
 }
 
-// فهرست یکتای برنامه‌های گل‌ها و آوازهای سنتی ایرانی (بدون تکرار آدرس)
+// فهرست قطعات یکتای برنامه‌های گل‌ها و آوازهای سنتی ایرانی
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
     id: 'radio_golha_470',
@@ -279,52 +279,56 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     url: 'https://archive.org/download/Homeia/500-golhaye-rangarang-homeira.mp3',
   ),
   GolhaTrack(
-    id: 'radio_golha_new_10',
-    title: 'گل‌های رنگارنگ — نغمه و آواز بهاری',
+    id: 'radio_golha_471',
+    title: 'گل‌های رنگارنگ ۴۷۱ — هایده',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/golh.hayede/Golhaye_Rangarang_10.mp3',
+    url:
+        'https://archive.org/download/golh.hayede/471%20GOLHAYE%20RANGARANG%20HAYDEH.mp3',
   ),
   GolhaTrack(
-    id: 'radio_golha_new_11',
-    title: 'گل‌های جاویدان — آواز و تصنیف اصیل',
-    modeOrAvaz: 'برنامه گل‌ها • تصنیف',
-    categoryTag: 'گل‌ها',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/golh.hayede/Golhaye_Javidan_11.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_golha_new_12',
-    title: 'برگ سبز — ساز و آواز شبانه',
-    modeOrAvaz: 'برگ سبز • آواز',
-    categoryTag: 'آواز',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/golh.hayede/Barg_e_Sabz_12.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_golha_new_13',
-    title: 'گل‌های تازه — آواز و نغمه ردیفی',
-    modeOrAvaz: 'گل‌های تازه • آواز',
-    categoryTag: 'آواز',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/golh.hayede/Golhaye_Tazeh_13.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_homeyra_new_14',
-    title: 'ترانه و آواز اصیل ایرانی — مجموعه حمیرا',
-    modeOrAvaz: 'آواز و تصنیف',
-    categoryTag: 'آواز',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/Homeia/Homeyra_Classical_14.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_homeyra_new_15',
-    title: 'نغمه گل‌ها — اجرای سنتی و آوازی',
+    id: 'radio_golha_482',
+    title: 'گل‌های رنگارنگ ۴۸۲ — هایده',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/Homeia/Homeyra_Golha_15.mp3',
+    url:
+        'https://archive.org/download/golh.hayede/482%20GOLHAYE%20RANGARANG%20HAYDEH.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_515',
+    title: 'گل‌های رنگارنگ ۵۱۵ — هایده',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/515%20GOLHAYE%20RANGARANG%20HAYDEH.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_522',
+    title: 'گل‌های رنگارنگ ۵۲۲ — هایده',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/522%20GOLHAYE%20RANGARANG%20HAYDEH.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_golbarg_1',
+    title: 'گلبرگ ۱ — حمیرا',
+    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/1Golbarg-Homeyra.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_golbarg_3',
+    title: 'گلبرگ ۳ — حمیرا',
+    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/3Golbarg-Homeyra.mp3',
   ),
 ];
 
