@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:audio_service/audio_service.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -115,7 +115,7 @@ const List<GolhaTrack> _initialGolhaTracks = [
     id: 'golha_1',
     title: 'برنامه گل‌ها — شماره ۱',
     description: 'دستگاه شور • فایل داخلی یا نغمه جایگزین',
-    assetPath: 'assets/audio/golha_01.mp3',
+    assetPath: 'assets/audio/golha_demo.wav',
     notesHz: [293.66, 329.63, 369.99, 440.0],
   ),
   GolhaTrack(
@@ -354,18 +354,18 @@ class _GolhaAppState extends State<GolhaApp> {
 
   Future<void> _pickLocalAudioFiles() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['mp3', 'wav', 'm4a', 'ogg'],
-        allowMultiple: true,
+      const typeGroup = XTypeGroup(
+        label: 'audio',
+        extensions: <String>['mp3', 'wav', 'm4a', 'ogg'],
       );
-      if (result == null || result.files.isEmpty) return;
+      final files = await openFiles(acceptedTypeGroups: <XTypeGroup>[typeGroup]);
+      if (files.isEmpty) return;
 
       final added = <GolhaTrack>[];
-      for (var i = 0; i < result.files.length; i++) {
-        final f = result.files[i];
+      for (var i = 0; i < files.length; i++) {
+        final f = files[i];
         final path = f.path;
-        if (path == null || path.isEmpty) continue;
+        if (path.isEmpty) continue;
         final cleanName = f.name.replaceAll(RegExp(r'\.(mp3|wav|m4a|ogg)$', caseSensitive: false), '');
         added.add(
           GolhaTrack(
