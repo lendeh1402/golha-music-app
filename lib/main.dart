@@ -1614,3 +1614,283 @@ class _GolhaAppState extends State<GolhaApp> {
                         decoration: const InputDecoration(
                           labelText: 'دستگاه یا آواز',
                           labelStyle:
+                              TextStyle(color: Colors.white70, fontSize: 12),
+                          enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white24),
+                          ),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: descCtrl,
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 13),
+                        decoration: const InputDecoration(
+                          labelText: 'توضیحات',
+                          labelStyle:
+                              TextStyle(color: Colors.white70, fontSize: 12),
+                          enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white24),
+                          ),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: noteCtrl,
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 13),
+                        decoration: const InputDecoration(
+                          labelText: 'یادداشت شخصی (اختیاری)',
+                          labelStyle:
+                              TextStyle(color: Colors.white70, fontSize: 12),
+                          enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white24),
+                          ),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: TextField(
+                          controller: urlCtrl,
+                          keyboardType: TextInputType.url,
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 12.5),
+                          decoration: const InputDecoration(
+                            labelText: 'Direct Audio URL (https://...)',
+                            hintText: 'https://.../track.mp3',
+                            hintStyle:
+                                TextStyle(color: Colors.white38, fontSize: 12),
+                            labelStyle:
+                                TextStyle(color: Colors.white70, fontSize: 12),
+                            enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.white24),
+                            ),
+                            focusedBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: _availableGolhaTags.map((tag) {
+                          final active = selectedTags.contains(tag);
+                          return FilterChip(
+                            label: Text(tag, style: const TextStyle(fontSize: 11)),
+                            selected: active,
+                            selectedColor: const Color(0xFFE5B84B),
+                            checkmarkColor: const Color(0xFF042928),
+                            backgroundColor: const Color(0xFF0A4F4E),
+                            labelStyle: TextStyle(
+                              color: active
+                                  ? const Color(0xFF042928)
+                                  : Colors.white,
+                            ),
+                            onSelected: (val) {
+                              setDialogState(() {
+                                if (val) {
+                                  selectedTags.add(tag);
+                                } else {
+                                  selectedTags.remove(tag);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogCtx),
+                    child: const Text('انصراف',
+                        style: TextStyle(color: Colors.white70)),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFE5B84B),
+                      foregroundColor: const Color(0xFF042928),
+                    ),
+                    onPressed: () {
+                      final title = titleCtrl.text.trim();
+                      if (title.isEmpty) {
+                        _showMessage('لطفاً عنوان برنامه را وارد کنید.');
+                        return;
+                      }
+                      final rawUrl = urlCtrl.text.trim();
+                      final desc = descCtrl.text.trim().isEmpty
+                          ? (rawUrl.isEmpty
+                              ? 'برنامه افزوده‌شده با نغمه داخلی'
+                              : 'پخش از فضای ابری')
+                          : descCtrl.text.trim();
+                      Navigator.pop(
+                        dialogCtx,
+                        GolhaTrack(
+                          id: 'custom_${DateTime.now().millisecondsSinceEpoch}',
+                          title: title,
+                          modeOrAvaz: modeCtrl.text.trim().isEmpty
+                              ? 'دستگاه شور'
+                              : modeCtrl.text.trim(),
+                          description: desc,
+                          note: noteCtrl.text.trim(),
+                          tags: selectedTags.isEmpty
+                              ? const <String>['سنتی']
+                              : selectedTags.toList(),
+                          url: rawUrl.isEmpty ? null : rawUrl,
+                          notesHz: const [293.66, 392.0, 440.0, 523.25],
+                          isCustom: true,
+                        ),
+                      );
+                    },
+                    child: const Text('افزودن'),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      titleCtrl.dispose();
+      modeCtrl.dispose();
+      descCtrl.dispose();
+      noteCtrl.dispose();
+      urlCtrl.dispose();
+    });
+
+    if (created == null) return;
+    setState(() {
+      _tracks.insert(0, created);
+    });
+    (_audioHandler as GolhaAudioHandler).updatePlaylist(_tracks);
+    await _saveCustomTracks();
+    _showMessage('«${created.title}» به لیست اضافه شد.');
+  }
+
+  Future<void> _pickLocalAudioFiles() async {
+    try {
+      const typeGroup = XTypeGroup(
+        label: 'audio',
+        extensions: <String>['mp3', 'wav', 'm4a', 'ogg', 'flac', 'aac'],
+      );
+      final files =
+          await openFiles(acceptedTypeGroups: <XTypeGroup>[typeGroup]);
+      if (files.isEmpty) return;
+
+      final added = <GolhaTrack>[];
+      for (var i = 0; i < files.length; i++) {
+        final f = files[i];
+        final path = f.path;
+        if (path.isEmpty) continue;
+        final cleanTitle = _cleanAudioTitle(f.name, fallbackIndex: i + 1);
+        added.add(
+          GolhaTrack(
+            id: 'local_${DateTime.now().millisecondsSinceEpoch}_$i',
+            title: cleanTitle,
+            modeOrAvaz: 'فایل صوتی گوشی',
+            description: 'فایل صوتی از حافظه گوشی',
+            note: 'افزوده‌شده از حافظه داخلی',
+            tags: const <String>['سنتی'],
+            filePath: path,
+            notesHz: const [293.66, 369.99, 440.0, 587.33],
+            isCustom: true,
+          ),
+        );
+      }
+
+      if (added.isEmpty) {
+        _showMessage('مسیر فایل صوتی در دسترس نبود.');
+        return;
+      }
+
+      setState(() {
+        _tracks.insertAll(0, added);
+      });
+      (_audioHandler as GolhaAudioHandler).updatePlaylist(_tracks);
+      await _saveCustomTracks();
+      _showMessage('${added.length} فایل صوتی ذخیره و به لیست اضافه شد.');
+    } catch (e) {
+      _showMessage('خطا در انتخاب فایل صوتی: $e');
+    }
+  }
+
+  void _resetFilters() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _selectedTag = null;
+      _onlyFavorites = false;
+      _sourceFilter = GolhaSourceFilter.all;
+      _sortMode = GolhaSortMode.defaultOrder;
+    });
+  }
+
+  @override
+  void dispose() {
+    _checkpointTimer?.cancel();
+    _sleepTimer?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _setSleepTimer(int? minutes) {
+    _sleepTimer?.cancel();
+    if (minutes == null) {
+      setState(() => _sleepMinutesRemaining = null);
+      _showMessage('تایمر خواب خاموش شد.');
+      return;
+    }
+    setState(() => _sleepMinutesRemaining = minutes);
+    _showMessage('تایمر خواب برای $minutes دقیقه تنظیم شد.');
+    _sleepTimer = Timer.periodic(const Duration(minutes: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      final next = (_sleepMinutesRemaining ?? 1) - 1;
+      if (next <= 0) {
+        timer.cancel();
+        setState(() => _sleepMinutesRemaining = null);
+        _audioHandler.pause();
+        _showMessage('پخش طبق تایمر خواب متوقف شد.');
+      } else {
+        setState(() => _sleepMinutesRemaining = next);
+      }
+    });
+  }
+
+  void _showSleepTimerSheet(BuildContext ctx) {
+    showModalBottomSheet<void>(
+      context: ctx,
+      backgroundColor: const Color(0xFF042928),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (_) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'تایمر خواب (توقف خودکار پخش)',
+                    style: TextStyle(
+                      color: Color(0xFFE5B
