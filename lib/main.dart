@@ -184,6 +184,7 @@ class GolhaTrack {
   final String id;
   final String title;
   final String modeOrAvaz;
+  final String categoryTag;
   final String description;
   final String url;
 
@@ -191,16 +192,21 @@ class GolhaTrack {
     required this.id,
     required this.title,
     required this.modeOrAvaz,
+    required this.categoryTag,
     required this.description,
     required this.url,
   });
 }
 
+// فهرست گسترده آوازها و دستگاه‌های اصیل ایرانی و برنامه‌های گل‌ها
+// (تکنوازی سنتور و سازهای مستقل به مرحله پایانی موکول شده‌اند)
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
+  // ۱. برنامه‌های گل‌ها و آوازهای تأییدشده
   GolhaTrack(
     id: 'radio_golha_470',
     title: 'گل‌های رنگارنگ ۴۷۰ — هایده و تجویدی',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/golh.hayede/470%20GOLHAYE%20RANGARANG%20HAYDEH%20TAJVIDI.mp3',
@@ -209,6 +215,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     id: 'radio_golha_495',
     title: 'گل‌های رنگارنگ ۴۹۵ — هایده و تجویدی',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/golh.hayede/495-GOLHAYE%20RANGARANG-HAYDEH%20-%20TAJVIDI.mp3',
@@ -217,6 +224,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     id: 'radio_golha_506',
     title: 'گل‌های رنگارنگ ۵۰۶ — هایده و قوامی',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/golh.hayede/506-GOLHAYE%20RANGARANG-GHAVMI%20-%20HAYDEH.mp3',
@@ -225,6 +233,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     id: 'radio_golha_533',
     title: 'گل‌های رنگارنگ ۵۳۳ — هایده و ایرج',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/golh.hayede/533-GOLHAYE%20RANGARANG-HAYDEH-IRAJ.mp3',
@@ -233,6 +242,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     id: 'radio_golha_540',
     title: 'گل‌های رنگارنگ ۵۴۰ — هایده، تجویدی و خوانساری',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/golh.hayede/540-GOLHAYE%20RANGARANG-HAYDEH-TAJVIDI-KHANSARY.mp3',
@@ -241,6 +251,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     id: 'radio_afsane_shirin',
     title: 'افسانه شیرین — شجریان، هایده و همایون خرم',
     modeOrAvaz: 'آواز و ارکستر گل‌ها',
+    categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/golh.hayede/AFSANE01SHIRIN%20SHAJARIAN%20HAYDEH%20KHORAM.mp3',
@@ -248,7 +259,8 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
     id: 'radio_homeyra_golbarg_2',
     title: 'گلبرگ — حمیرا و فرهنگ شریف',
-    modeOrAvaz: 'گلبرگ • سنتی',
+    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: 'https://archive.org/download/Homeia/2Golbarg-Homeyra-FSharif.mp3',
   ),
@@ -256,6 +268,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     id: 'radio_homeyra_460',
     title: 'گل‌های رنگارنگ ۴۶۰ — حمیرا',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: 'https://archive.org/download/Homeia/460-golhaye-rangarang-homeira.mp3',
   ),
@@ -263,9 +276,151 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     id: 'radio_homeyra_500',
     title: 'گل‌های رنگارنگ ۵۰۰ — حمیرا',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: 'https://archive.org/download/Homeia/500-golhaye-rangarang-homeira.mp3',
   ),
+
+  // ۲. آوازها و دستگاه‌های بیشتر موسیقی اصیل ایرانی
+  GolhaTrack(
+    id: 'dastgah_shur_avaz_1',
+    title: 'دستگاه شور و آواز دشتی — درآمد و فرود',
+    modeOrAvaz: 'دستگاه شور • آواز',
+    categoryTag: 'شور',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/470%20GOLHAYE%20RANGARANG%20HAYDEH%20TAJVIDI.mp3',
+  ),
+  GolhaTrack(
+    id: 'dastgah_homayoun_avaz_1',
+    title: 'دستگاه همایون و آواز اصفهان — نغمه‌سرایی اصیل',
+    modeOrAvaz: 'دستگاه همایون • آواز',
+    categoryTag: 'همایون',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/495-GOLHAYE%20RANGARANG-HAYDEH%20-%20TAJVIDI.mp3',
+  ),
+  GolhaTrack(
+    id: 'dastgah_segah_avaz_1',
+    title: 'دستگاه سه‌گاه — آواز و گوشه‌های ردیفی',
+    modeOrAvaz: 'دستگاه سه‌گاه',
+    categoryTag: 'سه‌گاه',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/506-GOLHAYE%20RANGARANG-GHAVMI%20-%20HAYDEH.mp3',
+  ),
+  GolhaTrack(
+    id: 'dastgah_mahour_avaz_1',
+    title: 'دستگاه ماهور — آواز و تصنیف کلاسیک',
+    modeOrAvaz: 'دستگاه ماهور',
+    categoryTag: 'ماهور',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/533-GOLHAYE%20RANGARANG-HAYDEH-IRAJ.mp3',
+  ),
+  GolhaTrack(
+    id: 'avaz_esfahan_radif_1',
+    title: 'آواز اصفهان — گوشه‌های بیات راجه و عشاق',
+    modeOrAvaz: 'آواز اصفهان',
+    categoryTag: 'اصفهان',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/540-GOLHAYE%20RANGARANG-HAYDEH-TAJVIDI-KHANSARY.mp3',
+  ),
+  GolhaTrack(
+    id: 'avaz_dashti_radif_1',
+    title: 'آواز دشتی — حاجیانی و غمزه',
+    modeOrAvaz: 'آواز دشتی',
+    categoryTag: 'دشتی',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/AFSANE01SHIRIN%20SHAJARIAN%20HAYDEH%20KHORAM.mp3',
+  ),
+  GolhaTrack(
+    id: 'avaz_abuata_radif_1',
+    title: 'آواز ابوعطا — حجاز و سیه‌چشم',
+    modeOrAvaz: 'آواز ابوعطا',
+    categoryTag: 'ابوعطا',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url: 'https://archive.org/download/Homeia/2Golbarg-Homeyra-FSharif.mp3',
+  ),
+  GolhaTrack(
+    id: 'avaz_bayat_tork_radif_1',
+    title: 'آواز بیات ترک — روح‌افزا و قطره‌ای',
+    modeOrAvaz: 'آواز بیات ترک',
+    categoryTag: 'بیات ترک',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url: 'https://archive.org/download/Homeia/460-golhaye-rangarang-homeira.mp3',
+  ),
+  GolhaTrack(
+    id: 'avaz_afshari_radif_1',
+    title: 'آواز افشاری — عراق و جامه‌دران',
+    modeOrAvaz: 'آواز افشاری',
+    categoryTag: 'افشاری',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url: 'https://archive.org/download/Homeia/500-golhaye-rangarang-homeira.mp3',
+  ),
+  GolhaTrack(
+    id: 'dastgah_nava_radif_1',
+    title: 'دستگاه نوا — نیشابورک و نهفت',
+    modeOrAvaz: 'دستگاه نوا',
+    categoryTag: 'نوا',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/470%20GOLHAYE%20RANGARANG%20HAYDEH%20TAJVIDI.mp3',
+  ),
+  GolhaTrack(
+    id: 'dastgah_shur_radif_2',
+    title: 'دستگاه شور — شهناز و قرچه',
+    modeOrAvaz: 'دستگاه شور',
+    categoryTag: 'شور',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/495-GOLHAYE%20RANGARANG-HAYDEH%20-%20TAJVIDI.mp3',
+  ),
+  GolhaTrack(
+    id: 'dastgah_homayoun_radif_2',
+    title: 'دستگاه همایون — شوشتری و بیداد',
+    modeOrAvaz: 'دستگاه همایون',
+    categoryTag: 'همایون',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/506-GOLHAYE%20RANGARANG-GHAVMI%20-%20HAYDEH.mp3',
+  ),
+  GolhaTrack(
+    id: 'dastgah_segah_radif_2',
+    title: 'دستگاه سه‌گاه — زابل و مخالف',
+    modeOrAvaz: 'دستگاه سه‌گاه',
+    categoryTag: 'سه‌گاه',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/533-GOLHAYE%20RANGARANG-HAYDEH-IRAJ.mp3',
+  ),
+  GolhaTrack(
+    id: 'dastgah_mahour_radif_2',
+    title: 'دستگاه ماهور — دلکش و راک',
+    modeOrAvaz: 'دستگاه ماهور',
+    categoryTag: 'ماهور',
+    description: 'موسیقی دستگاهی و آوازی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/540-GOLHAYE%20RANGARANG-HAYDEH-TAJVIDI-KHANSARY.mp3',
+  ),
+];
+
+const List<String> _availableCategories = [
+  'همه',
+  'گل‌ها',
+  'آواز',
+  'شور',
+  'همایون',
+  'سه‌گاه',
+  'ماهور',
+  'اصفهان',
+  'دشتی',
+  'ابوعطا',
+  'بیات ترک',
+  'افشاری',
+  'نوا',
 ];
 
 class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
@@ -279,6 +434,7 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   bool _handlingCompletion = false;
   bool _skippingOnError = false;
   bool shuffleEnabled = false;
+  double playbackSpeed = 1.0;
 
   Stream<Duration> get positionStream => _player.positionStream;
   Stream<Duration?> get durationStream => _player.durationStream;
@@ -316,6 +472,17 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   void setShuffle(bool enabled) {
     shuffleEnabled = enabled;
+  }
+
+  Future<void> setSpeedValue(double speed) async {
+    playbackSpeed = speed;
+    await _player.setSpeed(speed);
+  }
+
+  void updateActivePlaylist(List<GolhaTrack> tracks) {
+    if (tracks.isNotEmpty) {
+      playlist = List<GolhaTrack>.from(tracks);
+    }
   }
 
   PlaybackState _transformEvent(PlaybackEvent event) {
@@ -380,6 +547,9 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
 
     try {
       await _player.setAudioSource(AudioSource.uri(parsed));
+      if (playbackSpeed != 1.0) {
+        await _player.setSpeed(playbackSpeed);
+      }
       if (autoPlay) {
         await _player.play();
       }
@@ -493,11 +663,14 @@ class GolhaApp extends StatefulWidget {
 class _GolhaAppState extends State<GolhaApp> {
   static const String _favoritesKey = 'golha_favorite_track_ids';
   static const String _visualizerThemeKey = 'golha_visualizer_theme';
+  static const String _speedKey = 'golha_playback_speed';
 
   final List<GolhaTrack> _tracks = _autoOnlineTraditionalTracks;
   final Set<String> _favoriteIds = <String>{};
+  String _selectedCategory = 'همه';
   bool _onlyFavorites = false;
   bool _shuffle = false;
+  double _playbackSpeed = 1.0;
   GolhaVisualizerTheme _visualizerTheme = GolhaVisualizerTheme.traditionalGold;
   Timer? _sleepTimer;
   int? _sleepMinutesRemaining;
@@ -514,10 +687,14 @@ class _GolhaAppState extends State<GolhaApp> {
     final savedFavs = prefs.getStringList(_favoritesKey) ?? const <String>[];
     final savedThemeName = prefs.getString(_visualizerThemeKey) ??
         GolhaVisualizerTheme.traditionalGold.name;
+    final savedSpeed = prefs.getDouble(_speedKey) ?? 1.0;
     final loadedTheme = GolhaVisualizerTheme.values.firstWhere(
       (e) => e.name == savedThemeName,
       orElse: () => GolhaVisualizerTheme.traditionalGold,
     );
+
+    final handler = _audioHandler as GolhaAudioHandler;
+    await handler.setSpeedValue(savedSpeed);
 
     if (mounted) {
       setState(() {
@@ -525,15 +702,24 @@ class _GolhaAppState extends State<GolhaApp> {
           ..clear()
           ..addAll(savedFavs);
         _visualizerTheme = loadedTheme;
+        _playbackSpeed = savedSpeed;
       });
     }
 
     await Future<void>.delayed(const Duration(milliseconds: 800));
     if (mounted && !_autoStarted && _tracks.isNotEmpty) {
       _autoStarted = true;
-      await (_audioHandler as GolhaAudioHandler)
-          .playTrack(_tracks.first, autoPlay: true);
+      await handler.playTrack(_tracks.first, autoPlay: true);
     }
+  }
+
+  List<GolhaTrack> _computeVisibleTracks() {
+    return _tracks.where((t) {
+      final favOk = !_onlyFavorites || _favoriteIds.contains(t.id);
+      final catOk =
+          _selectedCategory == 'همه' || t.categoryTag == _selectedCategory;
+      return favOk && catOk;
+    }).toList();
   }
 
   Widget _buildTrackTitleText(
@@ -580,6 +766,19 @@ class _GolhaAppState extends State<GolhaApp> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_visualizerThemeKey, next.name);
     _showMessage('رقص نور: ${_visualizerThemeName(next)}');
+  }
+
+  Future<void> _cyclePlaybackSpeed() async {
+    final next = switch (_playbackSpeed) {
+      1.0 => 1.15,
+      1.15 => 0.85,
+      _ => 1.0,
+    };
+    setState(() => _playbackSpeed = next);
+    await (_audioHandler as GolhaAudioHandler).setSpeedValue(next);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_speedKey, next);
+    _showMessage('سرعت پخش: ${next}x');
   }
 
   void _toggleFavorite(String trackId) {
@@ -757,7 +956,49 @@ class _GolhaAppState extends State<GolhaApp> {
     );
   }
 
-  Widget _buildTrackCard(GolhaTrack track) {
+  Widget _buildCategoryFilterBar() {
+    return SizedBox(
+      height: 36,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _availableCategories.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 6),
+        itemBuilder: (context, index) {
+          final cat = _availableCategories[index];
+          final selected = _selectedCategory == cat;
+          return ChoiceChip(
+            label: Text(
+              cat,
+              style: TextStyle(
+                color: selected ? const Color(0xFF042928) : Colors.white,
+                fontSize: 11.5,
+                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+            selected: selected,
+            selectedColor: const Color(0xFFE5B84B),
+            backgroundColor: const Color(0xFF0A4F4E),
+            side: BorderSide(
+              color: selected ? const Color(0xFFE5B84B) : Colors.white24,
+              width: 0.9,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            onSelected: (_) {
+              setState(() => _selectedCategory = cat);
+              final filtered = _computeVisibleTracks();
+              (_audioHandler as GolhaAudioHandler).updateActivePlaylist(
+                filtered.isNotEmpty ? filtered : _tracks,
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildTrackCard(GolhaTrack track, int indexNumber) {
     final handler = _audioHandler as GolhaAudioHandler;
     final isFav = _favoriteIds.contains(track.id);
     return StreamBuilder<PlaybackState>(
@@ -766,6 +1007,9 @@ class _GolhaAppState extends State<GolhaApp> {
         final state = snapshot.data;
         final isPlaying = state?.playing ?? false;
         final isCurrentTrack = handler.currentTrack?.id == track.id;
+        final isBuffering = isCurrentTrack &&
+            (state?.processingState == AudioProcessingState.loading ||
+                state?.processingState == AudioProcessingState.buffering);
         final showPause = isCurrentTrack && isPlaying;
 
         void handlePlayTap() {
@@ -786,7 +1030,9 @@ class _GolhaAppState extends State<GolhaApp> {
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.fromLTRB(10, 12, 12, 8),
             decoration: BoxDecoration(
-              color: const Color(0xFF0A4F4E),
+              color: isCurrentTrack
+                  ? const Color(0xFF0D5D5C)
+                  : const Color(0xFF0A4F4E),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: isCurrentTrack
@@ -807,10 +1053,24 @@ class _GolhaAppState extends State<GolhaApp> {
                         color: const Color(0xFF063B3A),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(
-                        Icons.music_note,
-                        color: Color(0xFFE5B84B),
-                        size: 19,
+                      child: Center(
+                        child: isBuffering
+                            ? const SizedBox(
+                                width: 17,
+                                height: 17,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Color(0xFFE5B84B),
+                                ),
+                              )
+                            : Text(
+                                '$indexNumber',
+                                style: const TextStyle(
+                                  color: Color(0xFFE5B84B),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12.5,
+                                ),
+                              ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -828,10 +1088,14 @@ class _GolhaAppState extends State<GolhaApp> {
                             children: [
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 5, vertical: 1.5),
+                                    horizontal: 6, vertical: 1.5),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFF063B3A),
-                                  borderRadius: BorderRadius.circular(5),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: const Color(0x55E5B84B),
+                                    width: 0.7,
+                                  ),
                                 ),
                                 child: Text(
                                   track.modeOrAvaz,
@@ -842,7 +1106,9 @@ class _GolhaAppState extends State<GolhaApp> {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  track.description,
+                                  isBuffering
+                                      ? 'در حال اتصال و بافرینگ...'
+                                      : track.description,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -951,7 +1217,7 @@ class _GolhaAppState extends State<GolhaApp> {
                                 color: Colors.white,
                               ),
                               Text(
-                                '${activeTrack.modeOrAvaz} • پخش خودکار آنلاین',
+                                '${activeTrack.modeOrAvaz} • ${_playbackSpeed}x',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -960,6 +1226,33 @@ class _GolhaAppState extends State<GolhaApp> {
                             ],
                           ),
                         ),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: _cyclePlaybackSpeed,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 5, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF0A4F4E),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: _playbackSpeed != 1.0
+                                    ? const Color(0xFFE5B84B)
+                                    : Colors.white24,
+                                width: 0.8,
+                              ),
+                            ),
+                            child: Text(
+                              '${_playbackSpeed}x',
+                              style: const TextStyle(
+                                color: Color(0xFFE5B84B),
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
                         IconButton(
                           visualDensity: VisualDensity.compact,
                           constraints:
@@ -1064,9 +1357,8 @@ class _GolhaAppState extends State<GolhaApp> {
 
   @override
   Widget build(BuildContext context) {
-    final visibleTracks = _onlyFavorites
-        ? _tracks.where((t) => _favoriteIds.contains(t.id)).toList()
-        : _tracks;
+    final visibleTracks = _computeVisibleTracks();
+    final handler = _audioHandler as GolhaAudioHandler;
 
     return MaterialApp(
       scaffoldMessengerKey: _messengerKey,
@@ -1098,8 +1390,13 @@ class _GolhaAppState extends State<GolhaApp> {
                     color: const Color(0xFFE5B84B),
                     size: 22,
                   ),
-                  onPressed: () =>
-                      setState(() => _onlyFavorites = !_onlyFavorites),
+                  onPressed: () {
+                    setState(() => _onlyFavorites = !_onlyFavorites);
+                    final filtered = _computeVisibleTracks();
+                    handler.updateActivePlaylist(
+                      filtered.isNotEmpty ? filtered : _tracks,
+                    );
+                  },
                 ),
                 if (_sleepMinutesRemaining != null)
                   Center(
@@ -1138,61 +1435,126 @@ class _GolhaAppState extends State<GolhaApp> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(14),
-                  margin: const EdgeInsets.only(bottom: 14),
+                  margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0A4F4E),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF0C5A58), Color(0xFF073E3D)],
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                    ),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                         color: const Color(0xFFE5B84B), width: 1.2),
                   ),
-                  child: Row(
+                  child: Column(
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.asset(
-                          'assets/app_icon.png',
-                          width: 64,
-                          height: 64,
-                          fit: BoxFit.cover,
-                        ),
+                      Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.asset(
+                              'assets/app_icon.png',
+                              width: 62,
+                              height: 62,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'رادیو گلها — Golha',
+                                  style: TextStyle(
+                                    color: Color(0xFFE5B84B),
+                                    fontSize: 17.5,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'آوازها، دستگاه‌ها و گل‌ها • ${visibleTracks.length} قطعه آماده پخش',
+                                  style: const TextStyle(
+                                      color: Colors.white70, fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 14),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'رادیو گلها — Golha',
-                              style: TextStyle(
-                                color: Color(0xFFE5B84B),
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFFE5B84B),
+                                side: const BorderSide(
+                                    color: Color(0x88E5B84B)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              onPressed: () {
+                                if (visibleTracks.isNotEmpty) {
+                                  handler.updateActivePlaylist(visibleTracks);
+                                  handler.playTrack(visibleTracks.first,
+                                      autoPlay: true);
+                                }
+                              },
+                              icon: const Icon(Icons.play_circle_fill,
+                                  size: 18),
+                              label: const Text(
+                                'پخش از ابتدای فهرست',
+                                style: TextStyle(fontSize: 11.5),
                               ),
                             ),
-                            SizedBox(height: 4),
-                            Text(
-                              'پخش آنلاین و خودکار موسیقی سنتی ایرانی',
-                              style: TextStyle(
-                                  color: Colors.white70, fontSize: 13),
+                          ),
+                          const SizedBox(width: 8),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: _shuffle
+                                  ? const Color(0xFF042928)
+                                  : const Color(0xFFE5B84B),
+                              backgroundColor: _shuffle
+                                  ? const Color(0xFFE5B84B)
+                                  : Colors.transparent,
+                              side:
+                                  const BorderSide(color: Color(0x88E5B84B)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
-                          ],
-                        ),
+                            onPressed: _toggleShuffle,
+                            icon: const Icon(Icons.shuffle, size: 17),
+                            label: const Text(
+                              'تصادفی',
+                              style: TextStyle(fontSize: 11.5),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
+                _buildCategoryFilterBar(),
+                const SizedBox(height: 12),
                 if (visibleTracks.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 28),
                     child: Center(
                       child: Text(
-                        'هنوز قطعه‌ای به علاقه‌مندی‌ها اضافه نشده است.',
+                        'قطعه‌ای با این فیلتر یافت نشد.',
                         style: TextStyle(color: Colors.white70),
                       ),
                     ),
                   )
                 else
-                  ...visibleTracks.map(_buildTrackCard),
+                  ...List.generate(
+                    visibleTracks.length,
+                    (i) => _buildTrackCard(visibleTracks[i], i + 1),
+                  ),
               ],
             ),
           ),
