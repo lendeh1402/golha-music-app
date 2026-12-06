@@ -11,7 +11,8 @@ import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 late AudioHandler _audioHandler;
-final GlobalKey<ScaffoldMessengerState> _messengerKey = GlobalKey<ScaffoldMessengerState>();
+final GlobalKey<ScaffoldMessengerState> _messengerKey =
+    GlobalKey<ScaffoldMessengerState>();
 
 void _showMessage(String text) {
   _messengerKey.currentState?.showSnackBar(
@@ -37,7 +38,10 @@ String _cleanAudioTitle(String rawName, {int fallbackIndex = 1}) {
     '',
   );
   cleaned = cleaned.replaceAll(RegExp(r'\.\d+$'), '');
-  cleaned = cleaned.replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  cleaned = cleaned
+      .replaceAll('_', ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
   if (cleaned.isEmpty) {
     return 'فایل صوتی گوشی $fallbackIndex';
   }
@@ -48,6 +52,12 @@ enum GolhaSortMode {
   defaultOrder,
   titleAsc,
   favoritesFirst,
+}
+
+enum GolhaSourceFilter {
+  all,
+  localFiles,
+  cloudOrLink,
 }
 
 Future<void> main() async {
@@ -68,7 +78,8 @@ Uint8List _buildMelodyWavBytes({
   double noteDurationSec = 1.2,
 }) {
   const sampleRate = 22050;
-  final safeNotes = notesHz.isEmpty ? const <double>[293.66, 369.99, 440.0] : notesHz;
+  final safeNotes =
+      notesHz.isEmpty ? const <double>[293.66, 369.99, 440.0] : notesHz;
   final totalSeconds = safeNotes.length * noteDurationSec;
   final numSamples = max(1, (sampleRate * totalSeconds).round());
   final dataSize = numSamples * 2;
@@ -94,7 +105,8 @@ Uint8List _buildMelodyWavBytes({
   writeString(36, 'data');
   buffer.setUint32(40, dataSize, Endian.little);
 
-  final samplesPerNote = (sampleRate * noteDurationSec).round().clamp(1, numSamples);
+  final samplesPerNote =
+      (sampleRate * noteDurationSec).round().clamp(1, numSamples);
   final fadeSamples = max(1, (sampleRate * 0.04).round());
   for (var i = 0; i < numSamples; i++) {
     final noteIndex = (i ~/ samplesPerNote).clamp(0, safeNotes.length - 1);
@@ -103,7 +115,8 @@ Uint8List _buildMelodyWavBytes({
     final env = min(1.0, posInNote / fadeSamples) *
         min(1.0, (samplesPerNote - posInNote) / fadeSamples);
     final t = i / sampleRate;
-    final sample = (sin(2 * pi * freq * t) * 13000 * env).toInt().clamp(-32768, 32767);
+    final sample =
+        (sin(2 * pi * freq * t) * 13000 * env).toInt().clamp(-32768, 32767);
     buffer.setInt16(44 + i * 2, sample, Endian.little);
   }
   return buffer.buffer.asUint8List();
@@ -130,11 +143,36 @@ class GolhaTrack {
     this.isCustom = false,
   });
 
+  bool get hasLocalFile => filePath != null && filePath!.trim().isNotEmpty;
+  bool get hasCloudUrl => url != null && url!.trim().isNotEmpty;
+
   String get sourceBadge {
-    if (filePath != null && filePath!.trim().isNotEmpty) return 'فایل گوشی';
-    if (url != null && url!.trim().isNotEmpty) return 'لینک ابری';
+    if (hasLocalFile) return 'فایل گوشی';
+    if (hasCloudUrl) return 'لینک ابری';
     if (assetPath != null && assetPath!.trim().isNotEmpty) return 'دارایی داخلی';
     return 'نغمه داخلی';
+  }
+
+  GolhaTrack copyWith({
+    String? id,
+    String? title,
+    String? description,
+    String? assetPath,
+    String? filePath,
+    String? url,
+    List<double>? notesHz,
+    bool? isCustom,
+  }) {
+    return GolhaTrack(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      assetPath: assetPath ?? this.assetPath,
+      filePath: filePath ?? this.filePath,
+      url: url ?? this.url,
+      notesHz: notesHz ?? this.notesHz,
+      isCustom: isCustom ?? this.isCustom,
+    );
   }
 
   Map<String, dynamic> toMap() {
@@ -154,7 +192,8 @@ class GolhaTrack {
         ? rawNotes.map((e) => (e as num).toDouble()).toList()
         : const <double>[293.66, 369.99, 440.0, 587.33];
     return GolhaTrack(
-      id: (map['id'] as String?) ?? 'cloud_${DateTime.now().millisecondsSinceEpoch}',
+      id: (map['id'] as String?) ??
+          'cloud_${DateTime.now().millisecondsSinceEpoch}',
       title: (map['title'] as String?) ?? 'برنامه گل‌ها',
       description: (map['description'] as String?) ?? 'برنامه ابری گلها',
       filePath: map['filePath'] as String?,
@@ -227,7 +266,8 @@ const List<GolhaTrack> _curatedIranianCloudTracks = [
     id: 'cloud_iran_mahur_esfahan',
     title: 'دستگاه ماهور و آواز اصفهان',
     description: 'موسیقی دستگاهی ایرانی • فضای ابری',
-    url: 'https://archive.org/details/lp_classical-music-of-iran-dastgah-systems_various_0',
+    url:
+        'https://archive.org/details/lp_classical-music-of-iran-dastgah-systems_various_0',
     notesHz: [392.0, 440.0, 523.25, 587.33],
     isCustom: true,
   ),
@@ -281,6 +321,20 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   void updatePlaylist(List<GolhaTrack> tracks) {
     playlist = List<GolhaTrack>.from(tracks);
+  }
+
+  void syncCurrentTrackMetadata(GolhaTrack updated) {
+    if (currentTrack?.id == updated.id) {
+      currentTrack = updated;
+      mediaItem.add(
+        MediaItem(
+          id: updated.id,
+          title: updated.title,
+          artist: updated.description,
+          album: 'گلها',
+        ),
+      );
+    }
   }
 
   void setShuffle(bool enabled) {
@@ -341,14 +395,8 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
     final link = track.url?.trim();
     if (link != null && link.isNotEmpty) {
       final parsed = Uri.tryParse(link);
-      final lower = link.toLowerCase();
-      final isDirectAudio = lower.endsWith('.mp3') ||
-          lower.endsWith('.wav') ||
-          lower.endsWith('.m4a') ||
-          lower.endsWith('.ogg');
       if (parsed != null &&
-          (parsed.scheme == 'http' || parsed.scheme == 'https') &&
-          isDirectAudio) {
+          (parsed.scheme == 'http' || parsed.scheme == 'https')) {
         return AudioSource.uri(parsed);
       }
     }
@@ -495,8 +543,10 @@ class _GolhaAppState extends State<GolhaApp> {
   bool _onlyFavorites = false;
   bool _shuffle = false;
   GolhaSortMode _sortMode = GolhaSortMode.defaultOrder;
+  GolhaSourceFilter _sourceFilter = GolhaSourceFilter.all;
 
   String _cloudFeedUrl = '';
+  bool _syncingCloud = false;
   String? _lastPlayedTrackId;
   int _lastPlayedSeconds = 0;
   Timer? _checkpointTimer;
@@ -519,7 +569,10 @@ class _GolhaAppState extends State<GolhaApp> {
     });
   }
 
-  Future<void> _persistPlaybackCheckpoint(GolhaTrack track, Duration position) async {
+  Future<void> _persistPlaybackCheckpoint(
+    GolhaTrack track,
+    Duration position,
+  ) async {
     final sec = position.inSeconds.clamp(0, 359999);
     if (!mounted) return;
     setState(() {
@@ -553,7 +606,8 @@ class _GolhaAppState extends State<GolhaApp> {
   Future<void> _loadSavedData() async {
     final prefs = await SharedPreferences.getInstance();
     final savedFavs = prefs.getStringList(_favoritesKey) ?? const <String>[];
-    final rawCustomTracks = prefs.getStringList(_customTracksKey) ?? const <String>[];
+    final rawCustomTracks =
+        prefs.getStringList(_customTracksKey) ?? const <String>[];
     final lastId = prefs.getString(_lastTrackIdKey);
     final lastSec = prefs.getInt(_lastPositionSecKey) ?? 0;
     final cloudUrl = prefs.getString(_cloudFeedUrlKey) ?? '';
@@ -625,7 +679,8 @@ class _GolhaAppState extends State<GolhaApp> {
   }
 
   String _buildBackupJson() {
-    final customList = _tracks.where((t) => t.isCustom).map((t) => t.toMap()).toList();
+    final customList =
+        _tracks.where((t) => t.isCustom).map((t) => t.toMap()).toList();
     final payload = {
       'app': 'golha_music_app',
       'favorites': _favoriteIds.toList(),
@@ -642,8 +697,12 @@ class _GolhaAppState extends State<GolhaApp> {
     List<dynamic> favList = const [];
 
     if (decoded is Map<String, dynamic>) {
-      if (decoded['tracks'] is List) rawList = decoded['tracks'] as List<dynamic>;
-      if (decoded['favorites'] is List) favList = decoded['favorites'] as List<dynamic>;
+      if (decoded['tracks'] is List) {
+        rawList = decoded['tracks'] as List<dynamic>;
+      }
+      if (decoded['favorites'] is List) {
+        favList = decoded['favorites'] as List<dynamic>;
+      }
     } else if (decoded is List) {
       rawList = decoded;
     }
@@ -695,6 +754,8 @@ class _GolhaAppState extends State<GolhaApp> {
     }
 
     await _saveCloudFeedUrl(trimmed);
+    if (!mounted) return;
+    setState(() => _syncingCloud = true);
     try {
       final response = await http.get(uri).timeout(const Duration(seconds: 12));
       if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -709,6 +770,10 @@ class _GolhaAppState extends State<GolhaApp> {
       );
     } catch (e) {
       _showMessage('خطا در اتصال به فضای ابری: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _syncingCloud = false);
+      }
     }
   }
 
@@ -788,13 +853,25 @@ class _GolhaAppState extends State<GolhaApp> {
                       backgroundColor: const Color(0xFFE5B84B),
                       foregroundColor: const Color(0xFF042928),
                     ),
-                    onPressed: () {
-                      final targetUrl = urlCtrl.text;
-                      Navigator.pop(sheetCtx);
-                      _syncFromCloudUrl(targetUrl);
-                    },
-                    icon: const Icon(Icons.cloud_download),
-                    label: const Text('دریافت و همگام‌سازی از فضای ابری'),
+                    onPressed: _syncingCloud
+                        ? null
+                        : () {
+                            final targetUrl = urlCtrl.text;
+                            Navigator.pop(sheetCtx);
+                            _syncFromCloudUrl(targetUrl);
+                          },
+                    icon: _syncingCloud
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.cloud_download),
+                    label: Text(
+                      _syncingCloud
+                          ? 'در حال همگام‌سازی...'
+                          : 'دریافت و همگام‌سازی از فضای ابری',
+                    ),
                   ),
                   const Divider(color: Colors.white12, height: 20),
                   Row(
@@ -823,7 +900,11 @@ class _GolhaAppState extends State<GolhaApp> {
                     child: TextField(
                       controller: jsonCtrl,
                       maxLines: 5,
-                      style: const TextStyle(color: Colors.white, fontSize: 11, fontFamily: 'monospace'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                      ),
                       decoration: const InputDecoration(
                         filled: true,
                         fillColor: Color(0xFF0A4F4E),
@@ -842,7 +923,8 @@ class _GolhaAppState extends State<GolhaApp> {
                       if (text.isEmpty) return;
                       Navigator.pop(sheetCtx);
                       try {
-                        final count = await _importTracksAndFavoritesFromJson(text);
+                        final count =
+                            await _importTracksAndFavoritesFromJson(text);
                         _showMessage('پشتیبان بازیابی شد ($count مورد جدید).');
                       } catch (e) {
                         _showMessage('خطا در خواندن JSON: $e');
@@ -863,6 +945,147 @@ class _GolhaAppState extends State<GolhaApp> {
       urlCtrl.dispose();
       jsonCtrl.dispose();
     });
+  }
+
+  Future<void> _showEditCustomTrackDialog(
+    BuildContext ctx,
+    GolhaTrack track,
+  ) async {
+    final titleCtrl = TextEditingController(text: track.title);
+    final descCtrl = TextEditingController(text: track.description);
+    final urlCtrl = TextEditingController(text: track.url ?? '');
+
+    final updated = await showDialog<GolhaTrack>(
+      context: ctx,
+      builder: (dialogCtx) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            backgroundColor: const Color(0xFF042928),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            title: const Text(
+              'ویرایش مشخصات برنامه',
+              style: TextStyle(
+                color: Color(0xFFE5B84B),
+                fontSize: 15.5,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: titleCtrl,
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    decoration: const InputDecoration(
+                      labelText: 'عنوان برنامه',
+                      labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
+                      enabledBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white24),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: descCtrl,
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    decoration: const InputDecoration(
+                      labelText: 'توضیحات یا دستگاه',
+                      labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
+                      enabledBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white24),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                      ),
+                    ),
+                  ),
+                  if (!track.hasLocalFile) ...[
+                    const SizedBox(height: 10),
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: TextField(
+                        controller: urlCtrl,
+                        keyboardType: TextInputType.url,
+                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        decoration: const InputDecoration(
+                          labelText: 'Audio URL (https://...)',
+                          labelStyle:
+                              TextStyle(color: Colors.white70, fontSize: 12),
+                          enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white24),
+                          ),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogCtx),
+                child:
+                    const Text('انصراف', style: TextStyle(color: Colors.white70)),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFE5B84B),
+                  foregroundColor: const Color(0xFF042928),
+                ),
+                onPressed: () {
+                  final nextTitle = titleCtrl.text.trim();
+                  if (nextTitle.isEmpty) {
+                    _showMessage('عنوان برنامه نمی‌تواند خالی باشد.');
+                    return;
+                  }
+                  final nextUrl =
+                      track.hasLocalFile ? track.url : urlCtrl.text.trim();
+                  Navigator.pop(
+                    dialogCtx,
+                    track.copyWith(
+                      title: nextTitle,
+                      description: descCtrl.text.trim().isEmpty
+                          ? track.description
+                          : descCtrl.text.trim(),
+                      url: nextUrl == null || nextUrl.isEmpty ? null : nextUrl,
+                    ),
+                  );
+                },
+                child: const Text('ذخیره'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      titleCtrl.dispose();
+      descCtrl.dispose();
+      urlCtrl.dispose();
+    });
+
+    if (updated == null) return;
+    final idx = _tracks.indexWhere((t) => t.id == track.id);
+    if (idx < 0) return;
+
+    setState(() {
+      _tracks[idx] = updated;
+    });
+    final handler = _audioHandler as GolhaAudioHandler;
+    handler.updatePlaylist(_tracks);
+    handler.syncCurrentTrackMetadata(updated);
+    await _saveCustomTracks();
+    _showMessage('مشخصات «${updated.title}» به‌روزرسانی شد.');
   }
 
   Future<void> _removeCustomTrack(GolhaTrack track) async {
@@ -896,10 +1119,15 @@ class _GolhaAppState extends State<GolhaApp> {
           textDirection: TextDirection.rtl,
           child: AlertDialog(
             backgroundColor: const Color(0xFF042928),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             title: const Text(
               'افزودن برنامه یا لینک گلها',
-              style: TextStyle(color: Color(0xFFE5B84B), fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFFE5B84B),
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             content: SingleChildScrollView(
               child: Column(
@@ -911,8 +1139,12 @@ class _GolhaAppState extends State<GolhaApp> {
                     decoration: const InputDecoration(
                       labelText: 'عنوان برنامه (الزامی)',
                       labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
-                      enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
-                      focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFE5B84B))),
+                      enabledBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white24),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -922,8 +1154,12 @@ class _GolhaAppState extends State<GolhaApp> {
                     decoration: const InputDecoration(
                       labelText: 'دستگاه، آواز یا توضیحات',
                       labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
-                      enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
-                      focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFE5B84B))),
+                      enabledBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white24),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -936,10 +1172,16 @@ class _GolhaAppState extends State<GolhaApp> {
                       decoration: const InputDecoration(
                         labelText: 'Direct Audio URL (https://...)',
                         hintText: 'https://.../track.mp3',
-                        hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
-                        labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
-                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
-                        focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFE5B84B))),
+                        hintStyle:
+                            TextStyle(color: Colors.white38, fontSize: 12),
+                        labelStyle:
+                            TextStyle(color: Colors.white70, fontSize: 12),
+                        enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: Colors.white24),
+                        ),
+                        focusedBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                        ),
                       ),
                     ),
                   ),
@@ -949,7 +1191,8 @@ class _GolhaAppState extends State<GolhaApp> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogCtx),
-                child: const Text('انصراف', style: TextStyle(color: Colors.white70)),
+                child:
+                    const Text('انصراف', style: TextStyle(color: Colors.white70)),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
@@ -964,7 +1207,9 @@ class _GolhaAppState extends State<GolhaApp> {
                   }
                   final rawUrl = urlCtrl.text.trim();
                   final desc = descCtrl.text.trim().isEmpty
-                      ? (rawUrl.isEmpty ? 'برنامه افزوده‌شده با نغمه داخلی' : 'پخش از فضای ابری')
+                      ? (rawUrl.isEmpty
+                          ? 'برنامه افزوده‌شده با نغمه داخلی'
+                          : 'پخش از فضای ابری')
                       : descCtrl.text.trim();
                   Navigator.pop(
                     dialogCtx,
@@ -1005,9 +1250,10 @@ class _GolhaAppState extends State<GolhaApp> {
     try {
       const typeGroup = XTypeGroup(
         label: 'audio',
-        extensions: <String>['mp3', 'wav', 'm4a', 'ogg'],
+        extensions: <String>['mp3', 'wav', 'm4a', 'ogg', 'flac', 'aac'],
       );
-      final files = await openFiles(acceptedTypeGroups: <XTypeGroup>[typeGroup]);
+      final files =
+          await openFiles(acceptedTypeGroups: <XTypeGroup>[typeGroup]);
       if (files.isEmpty) return;
 
       final added = <GolhaTrack>[];
@@ -1049,6 +1295,7 @@ class _GolhaAppState extends State<GolhaApp> {
     setState(() {
       _query = '';
       _onlyFavorites = false;
+      _sourceFilter = GolhaSourceFilter.all;
       _sortMode = GolhaSortMode.defaultOrder;
     });
   }
@@ -1114,8 +1361,10 @@ class _GolhaAppState extends State<GolhaApp> {
                   const SizedBox(height: 8),
                   for (final mins in [5, 15, 30, 60])
                     ListTile(
-                      leading: const Icon(Icons.bedtime_outlined, color: Color(0xFFE5B84B)),
-                      title: Text('$mins دقیقه', style: const TextStyle(color: Colors.white)),
+                      leading: const Icon(Icons.bedtime_outlined,
+                          color: Color(0xFFE5B84B)),
+                      title: Text('$mins دقیقه',
+                          style: const TextStyle(color: Colors.white)),
                       onTap: () {
                         Navigator.pop(ctx);
                         _setSleepTimer(mins);
@@ -1123,8 +1372,10 @@ class _GolhaAppState extends State<GolhaApp> {
                     ),
                   if (_sleepMinutesRemaining != null)
                     ListTile(
-                      leading: const Icon(Icons.cancel_outlined, color: Colors.redAccent),
-                      title: const Text('لغو تایمر خواب', style: TextStyle(color: Colors.redAccent)),
+                      leading: const Icon(Icons.cancel_outlined,
+                          color: Colors.redAccent),
+                      title: const Text('لغو تایمر خواب',
+                          style: TextStyle(color: Colors.redAccent)),
                       onTap: () {
                         Navigator.pop(ctx);
                         _setSleepTimer(null);
@@ -1157,6 +1408,24 @@ class _GolhaAppState extends State<GolhaApp> {
     _showMessage(next ? 'پخش تصادفی روشن شد.' : 'پخش تصادفی خاموش شد.');
   }
 
+  void _cycleSourceFilter() {
+    setState(() {
+      _sourceFilter = switch (_sourceFilter) {
+        GolhaSourceFilter.all => GolhaSourceFilter.localFiles,
+        GolhaSourceFilter.localFiles => GolhaSourceFilter.cloudOrLink,
+        GolhaSourceFilter.cloudOrLink => GolhaSourceFilter.all,
+      };
+    });
+  }
+
+  String get _sourceFilterLabel {
+    return switch (_sourceFilter) {
+      GolhaSourceFilter.all => 'همه منابع',
+      GolhaSourceFilter.localFiles => 'فایل‌های گوشی',
+      GolhaSourceFilter.cloudOrLink => 'فضای ابری',
+    };
+  }
+
   void _cycleSortMode() {
     setState(() {
       if (_sortMode == GolhaSortMode.defaultOrder) {
@@ -1186,6 +1455,12 @@ class _GolhaAppState extends State<GolhaApp> {
       if (_onlyFavorites && !_favoriteIds.contains(track.id)) {
         return false;
       }
+      if (_sourceFilter == GolhaSourceFilter.localFiles && !track.hasLocalFile) {
+        return false;
+      }
+      if (_sourceFilter == GolhaSourceFilter.cloudOrLink && !track.hasCloudUrl) {
+        return false;
+      }
       if (q.isEmpty) return true;
       return track.title.toLowerCase().contains(q) ||
           track.description.toLowerCase().contains(q) ||
@@ -1213,8 +1488,10 @@ class _GolhaAppState extends State<GolhaApp> {
           stream: handler.positionStream,
           builder: (context, posSnap) {
             final current = posSnap.data ?? Duration.zero;
-            final maxMs = total.inMilliseconds > 0 ? total.inMilliseconds.toDouble() : 1.0;
-            final currentMs = current.inMilliseconds.clamp(0, total.inMilliseconds).toDouble();
+            final maxMs =
+                total.inMilliseconds > 0 ? total.inMilliseconds.toDouble() : 1.0;
+            final currentMs =
+                current.inMilliseconds.clamp(0, total.inMilliseconds).toDouble();
 
             return Padding(
               padding: EdgeInsets.only(bottom: compact ? 2 : 4),
@@ -1228,14 +1505,17 @@ class _GolhaAppState extends State<GolhaApp> {
                       thumbColor: const Color(0xFFE5B84B),
                       overlayColor: const Color(0x33E5B84B),
                       trackHeight: compact ? 2.5 : 3,
-                      thumbShape: RoundSliderThumbShape(enabledThumbRadius: compact ? 5 : 6),
+                      thumbShape: RoundSliderThumbShape(
+                        enabledThumbRadius: compact ? 5 : 6,
+                      ),
                     ),
                     child: Slider(
                       value: currentMs.clamp(0.0, maxMs),
                       min: 0.0,
                       max: maxMs,
                       onChanged: total.inMilliseconds > 0
-                          ? (val) => handler.seek(Duration(milliseconds: val.round()))
+                          ? (val) =>
+                              handler.seek(Duration(milliseconds: val.round()))
                           : null,
                     ),
                   ),
@@ -1246,11 +1526,13 @@ class _GolhaAppState extends State<GolhaApp> {
                       children: [
                         Text(
                           _formatDuration(current),
-                          style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+                          style: const TextStyle(
+                              color: Colors.white70, fontSize: 10.5),
                         ),
                         Text(
                           _formatDuration(total),
-                          style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+                          style: const TextStyle(
+                              color: Colors.white70, fontSize: 10.5),
                         ),
                       ],
                     ),
@@ -1264,7 +1546,7 @@ class _GolhaAppState extends State<GolhaApp> {
     );
   }
 
-  Widget _buildTrackCard(GolhaTrack track) {
+  Widget _buildTrackCard(BuildContext ctx, GolhaTrack track) {
     final handler = _audioHandler as GolhaAudioHandler;
     final isFav = _favoriteIds.contains(track.id);
     return StreamBuilder<PlaybackState>(
@@ -1278,7 +1560,8 @@ class _GolhaAppState extends State<GolhaApp> {
         void handlePlayTap() {
           if (showPause) {
             handler.pause();
-          } else if (isCurrentTrack && state?.processingState == AudioProcessingState.ready) {
+          } else if (isCurrentTrack &&
+              state?.processingState == AudioProcessingState.ready) {
             handler.play();
           } else {
             handler.playTrack(track);
@@ -1295,7 +1578,9 @@ class _GolhaAppState extends State<GolhaApp> {
               color: const Color(0xFF0A4F4E),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isCurrentTrack ? const Color(0xFFE5B84B) : Colors.transparent,
+                color: isCurrentTrack
+                    ? const Color(0xFFE5B84B)
+                    : Colors.transparent,
                 width: 1.2,
               ),
             ),
@@ -1335,15 +1620,18 @@ class _GolhaAppState extends State<GolhaApp> {
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 5, vertical: 1.5),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFF063B3A),
                                   borderRadius: BorderRadius.circular(5),
-                                  border: Border.all(color: Colors.white24, width: 0.6),
+                                  border: Border.all(
+                                      color: Colors.white24, width: 0.6),
                                 ),
                                 child: Text(
                                   track.sourceBadge,
-                                  style: const TextStyle(color: Color(0xFFE5B84B), fontSize: 9.5),
+                                  style: const TextStyle(
+                                      color: Color(0xFFE5B84B), fontSize: 9.5),
                                 ),
                               ),
                               const SizedBox(width: 6),
@@ -1352,7 +1640,8 @@ class _GolhaAppState extends State<GolhaApp> {
                                   track.description,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                                  style: const TextStyle(
+                                      color: Colors.white70, fontSize: 11),
                                 ),
                               ),
                             ],
@@ -1360,10 +1649,24 @@ class _GolhaAppState extends State<GolhaApp> {
                         ],
                       ),
                     ),
-                    if (track.isCustom)
+                    if (track.isCustom) ...[
                       IconButton(
                         visualDensity: VisualDensity.compact,
-                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                        constraints:
+                            const BoxConstraints(minWidth: 30, minHeight: 30),
+                        padding: EdgeInsets.zero,
+                        tooltip: 'ویرایش مشخصات',
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          color: Colors.white70,
+                          size: 18,
+                        ),
+                        onPressed: () => _showEditCustomTrackDialog(ctx, track),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        constraints:
+                            const BoxConstraints(minWidth: 30, minHeight: 30),
                         padding: EdgeInsets.zero,
                         tooltip: 'حذف از لیست',
                         icon: const Icon(
@@ -1373,9 +1676,11 @@ class _GolhaAppState extends State<GolhaApp> {
                         ),
                         onPressed: () => _removeCustomTrack(track),
                       ),
+                    ],
                     IconButton(
                       visualDensity: VisualDensity.compact,
-                      constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                      constraints:
+                          const BoxConstraints(minWidth: 32, minHeight: 32),
                       padding: EdgeInsets.zero,
                       tooltip: 'علاقه‌مندی',
                       icon: Icon(
@@ -1387,7 +1692,8 @@ class _GolhaAppState extends State<GolhaApp> {
                     ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
-                      constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                      constraints:
+                          const BoxConstraints(minWidth: 32, minHeight: 32),
                       padding: EdgeInsets.zero,
                       icon: Icon(
                         showPause ? Icons.pause : Icons.play_arrow,
@@ -1439,7 +1745,8 @@ class _GolhaAppState extends State<GolhaApp> {
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     child: Row(
                       children: [
-                        const Icon(Icons.equalizer, color: Color(0xFFE5B84B), size: 19),
+                        const Icon(Icons.equalizer,
+                            color: Color(0xFFE5B84B), size: 19),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Column(
@@ -1459,20 +1766,24 @@ class _GolhaAppState extends State<GolhaApp> {
                                 activeTrack.description,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white70, fontSize: 10),
+                                style: const TextStyle(
+                                    color: Colors.white70, fontSize: 10),
                               ),
                             ],
                           ),
                         ),
                         IconButton(
                           visualDensity: VisualDensity.compact,
-                          constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                          constraints:
+                              const BoxConstraints(minWidth: 30, minHeight: 30),
                           padding: EdgeInsets.zero,
                           tooltip: 'پخش تصادفی',
                           icon: Icon(
                             Icons.shuffle,
                             size: 18,
-                            color: _shuffle ? const Color(0xFFE5B84B) : Colors.white54,
+                            color: _shuffle
+                                ? const Color(0xFFE5B84B)
+                                : Colors.white54,
                           ),
                           onPressed: _toggleShuffle,
                         ),
@@ -1488,15 +1799,20 @@ class _GolhaAppState extends State<GolhaApp> {
                             final active = mode != LoopMode.off;
                             return IconButton(
                               visualDensity: VisualDensity.compact,
-                              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                              constraints: const BoxConstraints(
+                                  minWidth: 30, minHeight: 30),
                               padding: EdgeInsets.zero,
                               tooltip: mode == LoopMode.one
                                   ? 'تکرار یک قطعه'
-                                  : (mode == LoopMode.all ? 'تکرار کل لیست' : 'تکرار خاموش'),
+                                  : (mode == LoopMode.all
+                                      ? 'تکرار کل لیست'
+                                      : 'تکرار خاموش'),
                               icon: Icon(
                                 icon,
                                 size: 18,
-                                color: active ? const Color(0xFFE5B84B) : Colors.white54,
+                                color: active
+                                    ? const Color(0xFFE5B84B)
+                                    : Colors.white54,
                               ),
                               onPressed: handler.cycleLoopMode,
                             );
@@ -1504,36 +1820,44 @@ class _GolhaAppState extends State<GolhaApp> {
                         ),
                         IconButton(
                           visualDensity: VisualDensity.compact,
-                          constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                          constraints:
+                              const BoxConstraints(minWidth: 30, minHeight: 30),
                           padding: EdgeInsets.zero,
                           tooltip: 'برنامه قبلی',
-                          icon: const Icon(Icons.skip_previous, size: 20, color: Color(0xFFE5B84B)),
+                          icon: const Icon(Icons.skip_previous,
+                              size: 20, color: Color(0xFFE5B84B)),
                           onPressed: handler.skipToPrevious,
                         ),
                         IconButton(
                           visualDensity: VisualDensity.compact,
-                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          constraints:
+                              const BoxConstraints(minWidth: 32, minHeight: 32),
                           padding: EdgeInsets.zero,
                           icon: Icon(
                             isPlaying ? Icons.pause : Icons.play_arrow,
                             size: 22,
                             color: const Color(0xFFE5B84B),
                           ),
-                          onPressed: () => isPlaying ? handler.pause() : handler.play(),
+                          onPressed: () =>
+                              isPlaying ? handler.pause() : handler.play(),
                         ),
                         IconButton(
                           visualDensity: VisualDensity.compact,
-                          constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                          constraints:
+                              const BoxConstraints(minWidth: 30, minHeight: 30),
                           padding: EdgeInsets.zero,
                           tooltip: 'برنامه بعدی',
-                          icon: const Icon(Icons.skip_next, size: 20, color: Color(0xFFE5B84B)),
+                          icon: const Icon(Icons.skip_next,
+                              size: 20, color: Color(0xFFE5B84B)),
                           onPressed: handler.skipToNext,
                         ),
                         IconButton(
                           visualDensity: VisualDensity.compact,
-                          constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                          constraints:
+                              const BoxConstraints(minWidth: 30, minHeight: 30),
                           padding: EdgeInsets.zero,
-                          icon: const Icon(Icons.stop, size: 18, color: Color(0xFFE5B84B)),
+                          icon: const Icon(Icons.stop,
+                              size: 18, color: Color(0xFFE5B84B)),
                           onPressed: () => handler.stop(),
                         ),
                       ],
@@ -1582,12 +1906,14 @@ class _GolhaAppState extends State<GolhaApp> {
                   style: const TextStyle(color: Colors.white, fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'جستجو در برنامه‌های گلها...',
-                    hintStyle: const TextStyle(color: Colors.white54, fontSize: 12.5),
+                    hintStyle:
+                        const TextStyle(color: Colors.white54, fontSize: 12.5),
                     border: InputBorder.none,
                     isDense: true,
                     suffixIcon: _query.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear, color: Colors.white70, size: 18),
+                            icon: const Icon(Icons.clear,
+                                color: Colors.white70, size: 18),
                             onPressed: () {
                               _searchController.clear();
                               setState(() => _query = '');
@@ -1602,9 +1928,11 @@ class _GolhaAppState extends State<GolhaApp> {
                 tooltip: 'نمایش فقط علاقه‌مندی‌ها',
                 icon: Icon(
                   _onlyFavorites ? Icons.star : Icons.star_border,
-                  color: _onlyFavorites ? const Color(0xFFE5B84B) : Colors.white70,
+                  color:
+                      _onlyFavorites ? const Color(0xFFE5B84B) : Colors.white70,
                 ),
-                onPressed: () => setState(() => _onlyFavorites = !_onlyFavorites),
+                onPressed: () =>
+                    setState(() => _onlyFavorites = !_onlyFavorites),
               ),
             ],
           ),
@@ -1613,16 +1941,32 @@ class _GolhaAppState extends State<GolhaApp> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'مرتب‌سازی: $_sortLabel • $visibleCount برنامه',
+                '$_sortLabel • $visibleCount برنامه',
                 style: const TextStyle(color: Colors.white70, fontSize: 11.5),
               ),
-              TextButton.icon(
-                onPressed: _cycleSortMode,
-                icon: const Icon(Icons.sort, color: Color(0xFFE5B84B), size: 18),
-                label: const Text(
-                  'تغییر ترتیب',
-                  style: TextStyle(color: Color(0xFFE5B84B), fontSize: 12),
-                ),
+              Row(
+                children: [
+                  TextButton.icon(
+                    onPressed: _cycleSourceFilter,
+                    icon: const Icon(Icons.filter_alt_outlined,
+                        color: Color(0xFFE5B84B), size: 17),
+                    label: Text(
+                      _sourceFilterLabel,
+                      style: const TextStyle(
+                          color: Color(0xFFE5B84B), fontSize: 11.5),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _cycleSortMode,
+                    icon: const Icon(Icons.sort,
+                        color: Color(0xFFE5B84B), size: 17),
+                    label: const Text(
+                      'ترتیب',
+                      style:
+                          TextStyle(color: Color(0xFFE5B84B), fontSize: 11.5),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -1644,7 +1988,11 @@ class _GolhaAppState extends State<GolhaApp> {
                   onPressed: _resumeLastPlayback,
                   child: const Text(
                     'ادامه پخش',
-                    style: TextStyle(color: Color(0xFFE5B84B), fontSize: 12, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: Color(0xFFE5B84B),
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -1658,7 +2006,10 @@ class _GolhaAppState extends State<GolhaApp> {
   @override
   Widget build(BuildContext context) {
     final tracks = _filteredTracks;
-    final hasActiveFilter = _query.trim().isNotEmpty || _onlyFavorites || _sortMode != GolhaSortMode.defaultOrder;
+    final hasActiveFilter = _query.trim().isNotEmpty ||
+        _onlyFavorites ||
+        _sourceFilter != GolhaSourceFilter.all ||
+        _sortMode != GolhaSortMode.defaultOrder;
 
     return MaterialApp(
       scaffoldMessengerKey: _messengerKey,
@@ -1673,28 +2024,38 @@ class _GolhaAppState extends State<GolhaApp> {
               titleSpacing: 12,
               title: const Text(
                 'موسیقی گلها',
-                style: TextStyle(color: Color(0xFFE5B84B), fontSize: 17, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: Color(0xFFE5B84B),
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               actions: [
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
+                  constraints:
+                      const BoxConstraints(minWidth: 38, minHeight: 38),
                   tooltip: 'فضای ابری و پشتیبان‌گیری',
-                  icon: const Icon(Icons.cloud_sync, color: Color(0xFFE5B84B), size: 22),
+                  icon: const Icon(Icons.cloud_sync,
+                      color: Color(0xFFE5B84B), size: 22),
                   onPressed: () => _showCloudStorageSheet(innerContext),
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
+                  constraints:
+                      const BoxConstraints(minWidth: 38, minHeight: 38),
                   tooltip: 'افزودن برنامه یا لینک جدید',
-                  icon: const Icon(Icons.add_circle_outline, color: Color(0xFFE5B84B), size: 22),
+                  icon: const Icon(Icons.add_circle_outline,
+                      color: Color(0xFFE5B84B), size: 22),
                   onPressed: () => _showAddTrackDialog(innerContext),
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
+                  constraints:
+                      const BoxConstraints(minWidth: 38, minHeight: 38),
                   tooltip: 'افزودن فایل صوتی از گوشی',
-                  icon: const Icon(Icons.folder_open, color: Color(0xFFE5B84B), size: 22),
+                  icon: const Icon(Icons.folder_open,
+                      color: Color(0xFFE5B84B), size: 22),
                   onPressed: _pickLocalAudioFiles,
                 ),
                 if (_sleepMinutesRemaining != null)
@@ -1713,10 +2074,13 @@ class _GolhaAppState extends State<GolhaApp> {
                   ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
+                  constraints:
+                      const BoxConstraints(minWidth: 38, minHeight: 38),
                   tooltip: 'تایمر خواب',
                   icon: Icon(
-                    _sleepMinutesRemaining != null ? Icons.bedtime : Icons.bedtime_outlined,
+                    _sleepMinutesRemaining != null
+                        ? Icons.bedtime
+                        : Icons.bedtime_outlined,
                     color: const Color(0xFFE5B84B),
                     size: 22,
                   ),
@@ -1735,7 +2099,8 @@ class _GolhaAppState extends State<GolhaApp> {
                   decoration: BoxDecoration(
                     color: const Color(0xFF0A4F4E),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFE5B84B), width: 1.2),
+                    border: Border.all(
+                        color: const Color(0xFFE5B84B), width: 1.2),
                   ),
                   child: Row(
                     children: [
@@ -1764,7 +2129,8 @@ class _GolhaAppState extends State<GolhaApp> {
                             SizedBox(height: 4),
                             Text(
                               'موسیقی سنتی ایرانی و برنامه‌های گل‌ها',
-                              style: TextStyle(color: Colors.white70, fontSize: 13),
+                              style: TextStyle(
+                                  color: Colors.white70, fontSize: 13),
                             ),
                           ],
                         ),
@@ -1786,7 +2152,8 @@ class _GolhaAppState extends State<GolhaApp> {
                           const SizedBox(height: 10),
                           TextButton.icon(
                             onPressed: _resetFilters,
-                            icon: const Icon(Icons.refresh, color: Color(0xFFE5B84B), size: 18),
+                            icon: const Icon(Icons.refresh,
+                                color: Color(0xFFE5B84B), size: 18),
                             label: const Text(
                               'بازنشانی فیلترها',
                               style: TextStyle(color: Color(0xFFE5B84B)),
@@ -1797,7 +2164,7 @@ class _GolhaAppState extends State<GolhaApp> {
                     ),
                   )
                 else
-                  ...tracks.map(_buildTrackCard),
+                  ...tracks.map((t) => _buildTrackCard(innerContext, t)),
               ],
             ),
           ),
