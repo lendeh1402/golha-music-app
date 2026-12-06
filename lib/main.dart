@@ -767,16 +767,19 @@ class _GolhaAppState extends State<GolhaApp> {
                     style: TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                   const SizedBox(height: 6),
-                  TextField(
-                    controller: urlCtrl,
-                    keyboardType: TextInputType.url,
-                    style: const TextStyle(color: Colors.white, fontSize: 12.5),
-                    decoration: const InputDecoration(
-                      hintText: 'https://.../golha_iranian_music.json',
-                      hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
-                      filled: true,
-                      fillColor: Color(0xFF0A4F4E),
-                      border: OutlineInputBorder(borderSide: BorderSide.none),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: TextField(
+                      controller: urlCtrl,
+                      keyboardType: TextInputType.url,
+                      style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                      decoration: const InputDecoration(
+                        hintText: 'https://.../golha_iranian_music.json',
+                        hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
+                        filled: true,
+                        fillColor: Color(0xFF0A4F4E),
+                        border: OutlineInputBorder(borderSide: BorderSide.none),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -797,9 +800,11 @@ class _GolhaAppState extends State<GolhaApp> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'نسخه پشتیبان JSON (علاقه‌مندی‌ها و موارد سفارشی):',
-                        style: TextStyle(color: Colors.white70, fontSize: 11.5),
+                      const Expanded(
+                        child: Text(
+                          'نسخه پشتیبان JSON (علاقه‌مندی‌ها و موارد سفارشی):',
+                          style: TextStyle(color: Colors.white70, fontSize: 11.5),
+                        ),
                       ),
                       TextButton(
                         onPressed: () {
@@ -813,14 +818,17 @@ class _GolhaAppState extends State<GolhaApp> {
                       ),
                     ],
                   ),
-                  TextField(
-                    controller: jsonCtrl,
-                    maxLines: 5,
-                    style: const TextStyle(color: Colors.white, fontSize: 11),
-                    decoration: const InputDecoration(
-                      filled: true,
-                      fillColor: Color(0xFF0A4F4E),
-                      border: OutlineInputBorder(borderSide: BorderSide.none),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: TextField(
+                      controller: jsonCtrl,
+                      maxLines: 5,
+                      style: const TextStyle(color: Colors.white, fontSize: 11, fontFamily: 'monospace'),
+                      decoration: const InputDecoration(
+                        filled: true,
+                        fillColor: Color(0xFF0A4F4E),
+                        border: OutlineInputBorder(borderSide: BorderSide.none),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -919,17 +927,20 @@ class _GolhaAppState extends State<GolhaApp> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TextField(
-                    controller: urlCtrl,
-                    keyboardType: TextInputType.url,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                    decoration: const InputDecoration(
-                      labelText: 'لینک مستقیم صوتی در فضای ابری (اختیاری)',
-                      hintText: 'https://...',
-                      hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
-                      labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
-                      enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
-                      focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFE5B84B))),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: TextField(
+                      controller: urlCtrl,
+                      keyboardType: TextInputType.url,
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      decoration: const InputDecoration(
+                        labelText: 'Direct Audio URL (https://...)',
+                        hintText: 'https://.../track.mp3',
+                        hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
+                        labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
+                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
+                        focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFE5B84B))),
+                      ),
                     ),
                   ),
                 ],
@@ -1310,26 +1321,24 @@ class _GolhaAppState extends State<GolhaApp> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Text(
+                            track.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
                           Row(
                             children: [
-                              Expanded(
-                                child: Text(
-                                  track.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13.5,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFF063B3A),
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: BorderRadius.circular(5),
                                   border: Border.all(color: Colors.white24, width: 0.6),
                                 ),
                                 child: Text(
@@ -1337,14 +1346,16 @@ class _GolhaAppState extends State<GolhaApp> {
                                   style: const TextStyle(color: Color(0xFFE5B84B), fontSize: 9.5),
                                 ),
                               ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  track.description,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                                ),
+                              ),
                             ],
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            track.description,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white70, fontSize: 11.5),
                           ),
                         ],
                       ),
@@ -1352,36 +1363,36 @@ class _GolhaAppState extends State<GolhaApp> {
                     if (track.isCustom)
                       IconButton(
                         visualDensity: VisualDensity.compact,
-                        constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                         padding: EdgeInsets.zero,
                         tooltip: 'حذف از لیست',
                         icon: const Icon(
                           Icons.delete_outline,
                           color: Colors.white70,
-                          size: 20,
+                          size: 19,
                         ),
                         onPressed: () => _removeCustomTrack(track),
                       ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
-                      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                      constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                       padding: EdgeInsets.zero,
                       tooltip: 'علاقه‌مندی',
                       icon: Icon(
                         isFav ? Icons.star : Icons.star_border,
                         color: const Color(0xFFE5B84B),
-                        size: 21,
+                        size: 20,
                       ),
                       onPressed: () => _toggleFavorite(track.id),
                     ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
-                      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                      constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                       padding: EdgeInsets.zero,
                       icon: Icon(
                         showPause ? Icons.pause : Icons.play_arrow,
                         color: const Color(0xFFE5B84B),
-                        size: 23,
+                        size: 22,
                       ),
                       onPressed: handlePlayTap,
                     ),
@@ -1659,49 +1670,59 @@ class _GolhaAppState extends State<GolhaApp> {
             backgroundColor: const Color(0xFF063B3A),
             appBar: AppBar(
               backgroundColor: const Color(0xFF042928),
+              titleSpacing: 12,
               title: const Text(
-                'برنامه موسیقی گلها',
-                style: TextStyle(color: Color(0xFFE5B84B)),
+                'موسیقی گلها',
+                style: TextStyle(color: Color(0xFFE5B84B), fontSize: 17, fontWeight: FontWeight.bold),
               ),
-              centerTitle: true,
               actions: [
                 IconButton(
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
                   tooltip: 'فضای ابری و پشتیبان‌گیری',
-                  icon: const Icon(Icons.cloud_sync, color: Color(0xFFE5B84B)),
+                  icon: const Icon(Icons.cloud_sync, color: Color(0xFFE5B84B), size: 22),
                   onPressed: () => _showCloudStorageSheet(innerContext),
                 ),
                 IconButton(
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
                   tooltip: 'افزودن برنامه یا لینک جدید',
-                  icon: const Icon(Icons.add_circle_outline, color: Color(0xFFE5B84B)),
+                  icon: const Icon(Icons.add_circle_outline, color: Color(0xFFE5B84B), size: 22),
                   onPressed: () => _showAddTrackDialog(innerContext),
                 ),
                 IconButton(
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
                   tooltip: 'افزودن فایل صوتی از گوشی',
-                  icon: const Icon(Icons.folder_open, color: Color(0xFFE5B84B)),
+                  icon: const Icon(Icons.folder_open, color: Color(0xFFE5B84B), size: 22),
                   onPressed: _pickLocalAudioFiles,
                 ),
                 if (_sleepMinutesRemaining != null)
                   Center(
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 4),
+                      padding: const EdgeInsets.only(left: 2),
                       child: Text(
                         '${_sleepMinutesRemaining}m',
                         style: const TextStyle(
                           color: Color(0xFFE5B84B),
                           fontWeight: FontWeight.bold,
-                          fontSize: 12,
+                          fontSize: 11.5,
                         ),
                       ),
                     ),
                   ),
                 IconButton(
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
                   tooltip: 'تایمر خواب',
                   icon: Icon(
                     _sleepMinutesRemaining != null ? Icons.bedtime : Icons.bedtime_outlined,
                     color: const Color(0xFFE5B84B),
+                    size: 22,
                   ),
                   onPressed: () => _showSleepTimerSheet(innerContext),
                 ),
+                const SizedBox(width: 4),
               ],
             ),
             bottomNavigationBar: _buildBottomMiniPlayer(),
