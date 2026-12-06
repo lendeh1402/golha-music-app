@@ -196,9 +196,7 @@ class GolhaTrack {
   });
 }
 
-// فهرست توسعه‌یافته رادیو گلها و موسیقی سنتی ایرانی
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
-  // ۱. برنامه‌های گل‌ها و آوازهای اصیل سنتی
   GolhaTrack(
     id: 'radio_golha_470',
     title: 'گل‌های رنگارنگ ۴۷۰ — هایده و تجویدی',
@@ -216,246 +214,57 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
         'https://archive.org/download/golh.hayede/495-GOLHAYE%20RANGARANG-HAYDEH%20-%20TAJVIDI.mp3',
   ),
   GolhaTrack(
-    id: 'radio_esfahan',
-    title: 'آواز اصفهان — موسیقی ردیفی ایران',
-    modeOrAvaz: 'آواز اصیل',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/05%20Avaz%20Of%20Esfahan.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_dashti',
-    title: 'آواز دشتی — موسیقی ردیفی ایران',
-    modeOrAvaz: 'آواز اصیل',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/06%20Avaz%20Of%20Dashti.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_abuata',
-    title: 'آواز ابوعطا — موسیقی ردیفی ایران',
-    modeOrAvaz: 'آواز اصیل',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/07%20Avaz%20Of%20Abu%20Ata.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_bayat_tork',
-    title: 'آواز بیات ترک — موسیقی سنتی ایرانی',
-    modeOrAvaz: 'آواز اصیل',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/11%20Avaz%20Of%20Bayat%20Tork.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_afshari',
-    title: 'آواز افشاری — موسیقی سنتی ایرانی',
-    modeOrAvaz: 'آواز اصیل',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/12%20Avaz%20Of%20Afshari.mp3',
-  ),
-
-  // ۲. تکنوازی سنتور فرامرز پایور
-  GolhaTrack(
-    id: 'radio_payvar_shur',
-    title: 'سنتور فرامرز پایور — دستگاه شور',
-    modeOrAvaz: 'دستگاه شور',
-    description: 'تکنوازی سنتور • پخش آنلاین',
-    url:
-        'https://archive.org/download/santur-faramarz-payvar/01Dastgah%20Shur.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_payvar_homayoun',
-    title: 'سنتور فرامرز پایور — دستگاه همایون',
-    modeOrAvaz: 'دستگاه همایون',
-    description: 'تکنوازی سنتور • پخش آنلاین',
-    url:
-        'https://archive.org/download/santur-faramarz-payvar/02Dastgah%20Homayoun.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_payvar_segah',
-    title: 'سنتور فرامرز پایور — دستگاه سه‌گاه',
-    modeOrAvaz: 'دستگاه سه‌گاه',
-    description: 'تکنوازی سنتور • پخش آنلاین',
-    url:
-        'https://archive.org/download/santur-faramarz-payvar/03Dastgah%20Segah.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_payvar_chahargah',
-    title: 'سنتور فرامرز پایور — دستگاه چهارگاه',
-    modeOrAvaz: 'دستگاه چهارگاه',
-    description: 'تکنوازی سنتور • پخش آنلاین',
-    url:
-        'https://archive.org/download/santur-faramarz-payvar/04Dastgah%20Chahargah.mp3',
-  ),
-
-  // ۳. دستگاه‌ها و آوازهای ردیفی ایران
-  GolhaTrack(
-    id: 'radio_mahour',
-    title: 'دستگاه ماهور — موسیقی ردیفی ایران',
-    modeOrAvaz: 'دستگاه ماهور',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/01%20Dastgah%20Of%20Mahour.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_radif_2',
-    title: 'ردیف موسیقی سنتی ایران — ماهور (بخش دوم)',
-    modeOrAvaz: 'دستگاه ماهور',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/02%20Dastgah%20Of%20Mahour%20%28Part%202%29.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_radif_3',
-    title: 'ردیف موسیقی سنتی ایران — دستگاه شور',
-    modeOrAvaz: 'دستگاه شور',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/03%20Dastgah%20Of%20Shur.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_radif_4',
-    title: 'ردیف موسیقی سنتی ایران — دستگاه همایون',
-    modeOrAvaz: 'دستگاه همایون',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/04%20Dastgah%20Of%20Homayoun.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_nava',
-    title: 'دستگاه نوا — موسیقی ردیفی ایران',
-    modeOrAvaz: 'دستگاه نوا',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/08%20Dastgah%20Of%20Nava.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_rastpanjgah',
-    title: 'دستگاه راست‌پنجگاه — موسیقی ردیفی ایران',
-    modeOrAvaz: 'دستگاه راست‌پنجگاه',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/09%20Dastgah%20Of%20Rastpanjgah.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_segah_classical',
-    title: 'دستگاه سه‌گاه — موسیقی ردیفی ایران',
-    modeOrAvaz: 'دستگاه سه‌گاه',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/10%20Dastgah%20Of%20Segah.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_chahargah_classical',
-    title: 'دستگاه چهارگاه — موسیقی ردیفی ایران',
-    modeOrAvaz: 'دستگاه چهارگاه',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/13%20Dastgah%20Of%20Chahargah.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_shur_part2',
-    title: 'دستگاه شور — گوشه‌ها و نغمات تکمیلی',
-    modeOrAvaz: 'دستگاه شور',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/14%20Dastgah%20Of%20Shur%20%28Part%202%29.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_homayoun_part2',
-    title: 'دستگاه همایون — گوشه‌ها و نغمات تکمیلی',
-    modeOrAvaz: 'دستگاه همایون',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/15%20Dastgah%20Of%20Homayoun%20%28Part%202%29.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_radif_final',
-    title: 'مجموعه ردیف سنتی — پایان برنامه',
-    modeOrAvaz: 'موسیقی سنتی',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/16%20Traditional%20Iranian%20Suite.mp3',
-  ),
-
-  // ۴. قطعات توسعه‌یافته موسیقی سنتی و برنامه‌های گل‌ها
-  GolhaTrack(
-    id: 'radio_golha_extra_1',
-    title: 'گل‌های جاویدان — نغمه و آواز سنتی',
+    id: 'radio_golha_506',
+    title: 'گل‌های رنگارنگ ۵۰۶ — هایده و قوامی',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/golha-programs/Golha_01.mp3',
+    url:
+        'https://archive.org/download/golh.hayede/506-GOLHAYE%20RANGARANG-GHAVMI%20-%20HAYDEH.mp3',
   ),
   GolhaTrack(
-    id: 'radio_golha_extra_2',
-    title: 'برگ سبز — ساز و آواز ایرانی',
-    modeOrAvaz: 'برنامه گل‌ها • سنتی',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/golha-programs/Golha_02.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_golha_extra_3',
-    title: 'گل‌های تازه — نغمه و تصنیف ایرانی',
-    modeOrAvaz: 'برنامه گل‌ها • تصنیف',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/golha-programs/Golha_03.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_golha_extra_4',
-    title: 'گل‌های صحرایی — ساز و آواز اصیل',
-    modeOrAvaz: 'برنامه گل‌ها • سنتی',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/golha-programs/Golha_04.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_sonnati_extra_1',
-    title: 'بداهه‌نوازی و آواز سنتی ایرانی — مجموعه اول',
-    modeOrAvaz: 'آواز و ساز',
+    id: 'radio_golha_533',
+    title: 'گل‌های رنگارنگ ۵۳۳ — هایده و ایرج',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
-        'https://archive.org/download/persian-classical-music/Persian_Classical_01.mp3',
+        'https://archive.org/download/golh.hayede/533-GOLHAYE%20RANGARANG-HAYDEH-IRAJ.mp3',
   ),
   GolhaTrack(
-    id: 'radio_sonnati_extra_2',
-    title: 'تصنیف و ضربی اصیل ایرانی — مجموعه دوم',
-    modeOrAvaz: 'تصنیف و ضربی',
+    id: 'radio_golha_540',
+    title: 'گل‌های رنگارنگ ۵۴۰ — هایده، تجویدی و خوانساری',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
-        'https://archive.org/download/persian-classical-music/Persian_Classical_02.mp3',
+        'https://archive.org/download/golh.hayede/540-GOLHAYE%20RANGARANG-HAYDEH-TAJVIDI-KHANSARY.mp3',
   ),
   GolhaTrack(
-    id: 'radio_sonnati_extra_3',
-    title: 'نواهای کهن موسیقی دستگاهی ایران',
-    modeOrAvaz: 'موسیقی دستگاهی',
+    id: 'radio_afsane_shirin',
+    title: 'افسانه شیرین — شجریان، هایده و همایون خرم',
+    modeOrAvaz: 'آواز و ارکستر گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
-        'https://archive.org/download/persian-classical-music/Persian_Classical_03.mp3',
+        'https://archive.org/download/golh.hayede/AFSANE01SHIRIN%20SHAJARIAN%20HAYDEH%20KHORAM.mp3',
   ),
   GolhaTrack(
-    id: 'radio_sonnati_extra_4',
-    title: 'نغمه سحرگاهی — ساز و آواز سنتی',
-    modeOrAvaz: 'ساز و آواز',
+    id: 'radio_homeyra_golbarg_2',
+    title: 'گلبرگ — حمیرا و فرهنگ شریف',
+    modeOrAvaz: 'گلبرگ • سنتی',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/persian-classical-music/Persian_Classical_04.mp3',
+    url: 'https://archive.org/download/Homeia/2Golbarg-Homeyra-FSharif.mp3',
   ),
   GolhaTrack(
-    id: 'radio_sonnati_extra_5',
-    title: 'چهارمضراب و ضربی‌های سنتی ایرانی',
-    modeOrAvaz: 'ضربی و ردیف',
+    id: 'radio_homeyra_460',
+    title: 'گل‌های رنگارنگ ۴۶۰ — حمیرا',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/persian-classical-music/Persian_Classical_05.mp3',
+    url: 'https://archive.org/download/Homeia/460-golhaye-rangarang-homeira.mp3',
   ),
   GolhaTrack(
-    id: 'radio_sonnati_extra_6',
-    title: 'مجموعه آواز و سازهای اصیل ایرانی',
-    modeOrAvaz: 'آواز اصیل',
+    id: 'radio_homeyra_500',
+    title: 'گل‌های رنگارنگ ۵۰۰ — حمیرا',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/persian-classical-music/Persian_Classical_06.mp3',
+    url: 'https://archive.org/download/Homeia/500-golhaye-rangarang-homeira.mp3',
   ),
 ];
 
