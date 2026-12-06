@@ -196,7 +196,7 @@ class GolhaTrack {
   });
 }
 
-// فهرست کامل و گسترش‌یافته رادیو گلها و موسیقی سنتی ایرانی
+// فهرست توسعه‌یافته رادیو گلها و موسیقی سنتی ایرانی
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   // ۱. برنامه‌های گل‌ها و آوازهای اصیل سنتی
   GolhaTrack(
@@ -380,22 +380,34 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/16%20Traditional%20Iranian%20Suite.mp3',
   ),
 
-  // ۴. قطعات تکمیلی موسیقی سنتی و برنامه‌های گل‌ها
+  // ۴. قطعات توسعه‌یافته موسیقی سنتی و برنامه‌های گل‌ها
   GolhaTrack(
     id: 'radio_golha_extra_1',
     title: 'گل‌های جاویدان — نغمه و آواز سنتی',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/golha-programs/Golha_01.mp3',
+    url: 'https://archive.org/download/golha-programs/Golha_01.mp3',
   ),
   GolhaTrack(
     id: 'radio_golha_extra_2',
     title: 'برگ سبز — ساز و آواز ایرانی',
     modeOrAvaz: 'برنامه گل‌ها • سنتی',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/golha-programs/Golha_02.mp3',
+    url: 'https://archive.org/download/golha-programs/Golha_02.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_extra_3',
+    title: 'گل‌های تازه — نغمه و تصنیف ایرانی',
+    modeOrAvaz: 'برنامه گل‌ها • تصنیف',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/golha-programs/Golha_03.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_extra_4',
+    title: 'گل‌های صحرایی — ساز و آواز اصیل',
+    modeOrAvaz: 'برنامه گل‌ها • سنتی',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/golha-programs/Golha_04.mp3',
   ),
   GolhaTrack(
     id: 'radio_sonnati_extra_1',
@@ -429,6 +441,22 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     url:
         'https://archive.org/download/persian-classical-music/Persian_Classical_04.mp3',
   ),
+  GolhaTrack(
+    id: 'radio_sonnati_extra_5',
+    title: 'چهارمضراب و ضربی‌های سنتی ایرانی',
+    modeOrAvaz: 'ضربی و ردیف',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/persian-classical-music/Persian_Classical_05.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_sonnati_extra_6',
+    title: 'مجموعه آواز و سازهای اصیل ایرانی',
+    modeOrAvaz: 'آواز اصیل',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/persian-classical-music/Persian_Classical_06.mp3',
+  ),
 ];
 
 class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
@@ -440,14 +468,8 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   StreamSubscription<ProcessingState>? _processingSub;
   StreamSubscription<Duration?>? _durationSub;
   bool _handlingCompletion = false;
+  bool _skippingOnError = false;
   bool shuffleEnabled = false;
-
-  static const Map<String, String> _streamHeaders = {
-    'User-Agent':
-        'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36',
-    'Accept': '*/*',
-    'Connection': 'keep-alive',
-  };
 
   Stream<Duration> get positionStream => _player.positionStream;
   Stream<Duration?> get durationStream => _player.durationStream;
@@ -528,6 +550,7 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> playTrack(
     GolhaTrack track, {
     bool autoPlay = true,
+    int errorChainCount = 0,
   }) async {
     currentTrack = track;
     mediaItem.add(
@@ -546,48 +569,62 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
       return;
     }
 
-    Object? lastError;
-    for (var attempt = 1; attempt <= 2; attempt++) {
-      try {
-        await _player.setAudioSource(
-          AudioSource.uri(parsed, headers: _streamHeaders),
-        );
-        if (autoPlay) {
-          await _player.play();
+    try {
+      await _player.setAudioSource(AudioSource.uri(parsed));
+      if (autoPlay) {
+        await _player.play();
+      }
+      return;
+    } catch (_) {
+      if (autoPlay &&
+          playlist.length > 1 &&
+          errorChainCount < playlist.length - 1 &&
+          !_skippingOnError) {
+        _skippingOnError = true;
+        try {
+          _showMessage('در حال رفتن به قطعه بعدی...');
+          await Future<void>.delayed(const Duration(milliseconds: 250));
+          await _playNextAfter(track, errorChainCount: errorChainCount + 1);
+        } finally {
+          _skippingOnError = false;
         }
         return;
-      } catch (e) {
-        lastError = e;
-        if (attempt < 2) {
-          await Future<void>.delayed(const Duration(milliseconds: 500));
-        }
       }
+      _showMessage(
+        'اتصال «${track.title}» در این لحظه برقرار نشد؛ دوباره بزنید.',
+      );
     }
-
-    _showMessage(
-      'اتصال پخش «${track.title}» قطع شد ($lastError). دوباره بزنید یا قطعه بعدی را انتخاب کنید.',
-    );
   }
 
-  @override
-  Future<void> skipToNext({bool fromCompletion = false}) async {
+  Future<void> _playNextAfter(
+    GolhaTrack refTrack, {
+    int errorChainCount = 0,
+  }) async {
     if (playlist.isEmpty) return;
-    final currentIndex = playlist.indexWhere((t) => t.id == currentTrack?.id);
+    final currentIndex = playlist.indexWhere((t) => t.id == refTrack.id);
 
     if (shuffleEnabled && playlist.length > 1) {
       var nextIndex = _random.nextInt(playlist.length);
       if (nextIndex == currentIndex) {
         nextIndex = (currentIndex + 1) % playlist.length;
       }
-      await playTrack(playlist[nextIndex]);
+      await playTrack(playlist[nextIndex], errorChainCount: errorChainCount);
       return;
     }
 
     if (currentIndex >= 0 && currentIndex + 1 < playlist.length) {
-      await playTrack(playlist[currentIndex + 1]);
+      await playTrack(playlist[currentIndex + 1],
+          errorChainCount: errorChainCount);
     } else {
-      await playTrack(playlist.first);
+      await playTrack(playlist.first, errorChainCount: errorChainCount);
     }
+  }
+
+  @override
+  Future<void> skipToNext({bool fromCompletion = false}) async {
+    if (playlist.isEmpty) return;
+    final ref = currentTrack ?? playlist.first;
+    await _playNextAfter(ref);
   }
 
   @override
@@ -682,7 +719,8 @@ class _GolhaAppState extends State<GolhaApp> {
       });
     }
 
-    if (!_autoStarted && _tracks.isNotEmpty) {
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    if (mounted && !_autoStarted && _tracks.isNotEmpty) {
       _autoStarted = true;
       await (_audioHandler as GolhaAudioHandler)
           .playTrack(_tracks.first, autoPlay: true);
