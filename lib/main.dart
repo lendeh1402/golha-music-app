@@ -249,11 +249,13 @@ class GolhaTrack {
   });
 }
 
+// فهرست گسترش‌یافته رادیو گلها و موسیقی سنتی ایرانی
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
+  // ۱. برنامه‌های گل‌ها و آوازهای اصیل سنتی
   GolhaTrack(
     id: 'radio_golha_470',
     title: 'گل‌های رنگارنگ ۴۷۰ — هایده و تجویدی',
-    modeOrAvaz: 'آواز و ارکستر',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/golh.hayede/470%20GOLHAYE%20RANGARANG%20HAYDEH%20TAJVIDI.mp3',
@@ -262,17 +264,64 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
     id: 'radio_golha_495',
     title: 'گل‌های رنگارنگ ۴۹۵ — هایده و تجویدی',
-    modeOrAvaz: 'آواز و ارکستر',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/golh.hayede/495-GOLHAYE%20RANGARANG-HAYDEH%20-%20TAJVIDI.mp3',
     notesHz: [329.63, 392.0, 440.0, 493.88],
   ),
   GolhaTrack(
+    id: 'radio_esfahan',
+    title: 'آواز اصفهان — موسیقی ردیفی ایران',
+    modeOrAvaz: 'آواز اصیل',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/05%20Avaz%20Of%20Esfahan.mp3',
+    notesHz: [349.23, 392.0, 440.0, 349.23],
+  ),
+  GolhaTrack(
+    id: 'radio_dashti',
+    title: 'آواز دشتی — موسیقی ردیفی ایران',
+    modeOrAvaz: 'آواز اصیل',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/06%20Avaz%20Of%20Dashti.mp3',
+    notesHz: [293.66, 349.23, 392.0, 440.0],
+  ),
+  GolhaTrack(
+    id: 'radio_abuata',
+    title: 'آواز ابوعطا — موسیقی ردیفی ایران',
+    modeOrAvaz: 'آواز اصیل',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/07%20Avaz%20Of%20Abu%20Ata.mp3',
+    notesHz: [293.66, 329.63, 440.0, 493.88],
+  ),
+  GolhaTrack(
+    id: 'radio_bayat_tork',
+    title: 'آواز بیات ترک — موسیقی سنتی ایرانی',
+    modeOrAvaz: 'آواز اصیل',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/11%20Avaz%20Of%20Bayat%20Tork.mp3',
+    notesHz: [293.66, 349.23, 392.0, 466.16],
+  ),
+  GolhaTrack(
+    id: 'radio_afshari',
+    title: 'آواز افشاری — موسیقی سنتی ایرانی',
+    modeOrAvaz: 'آواز اصیل',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/12%20Avaz%20Of%20Afshari.mp3',
+    notesHz: [293.66, 329.63, 392.0, 440.0],
+  ),
+
+  // ۲. تکنوازی سنتور فرامرز پایور
+  GolhaTrack(
     id: 'radio_payvar_shur',
     title: 'سنتور فرامرز پایور — دستگاه شور',
     modeOrAvaz: 'دستگاه شور',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    description: 'تکنوازی سنتور • پخش آنلاین',
     url:
         'https://archive.org/download/santur-faramarz-payvar/01Dastgah%20Shur.mp3',
     notesHz: [293.66, 329.63, 369.99, 440.0],
@@ -281,7 +330,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     id: 'radio_payvar_homayoun',
     title: 'سنتور فرامرز پایور — دستگاه همایون',
     modeOrAvaz: 'دستگاه همایون',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    description: 'تکنوازی سنتور • پخش آنلاین',
     url:
         'https://archive.org/download/santur-faramarz-payvar/02Dastgah%20Homayoun.mp3',
     notesHz: [329.63, 392.0, 440.0, 493.88],
@@ -290,7 +339,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     id: 'radio_payvar_segah',
     title: 'سنتور فرامرز پایور — دستگاه سه‌گاه',
     modeOrAvaz: 'دستگاه سه‌گاه',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    description: 'تکنوازی سنتور • پخش آنلاین',
     url:
         'https://archive.org/download/santur-faramarz-payvar/03Dastgah%20Segah.mp3',
     notesHz: [440.0, 392.0, 329.63, 293.66],
@@ -299,11 +348,13 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     id: 'radio_payvar_chahargah',
     title: 'سنتور فرامرز پایور — دستگاه چهارگاه',
     modeOrAvaz: 'دستگاه چهارگاه',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    description: 'تکنوازی سنتور • پخش آنلاین',
     url:
         'https://archive.org/download/santur-faramarz-payvar/04Dastgah%20Chahargah.mp3',
     notesHz: [261.63, 329.63, 392.0, 523.25],
   ),
+
+  // ۳. دستگاه‌ها و آوازهای ردیفی ایران
   GolhaTrack(
     id: 'radio_mahour',
     title: 'دستگاه ماهور — موسیقی ردیفی ایران',
@@ -315,8 +366,8 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   ),
   GolhaTrack(
     id: 'radio_radif_2',
-    title: 'ردیف موسیقی سنتی ایران — بخش دوم',
-    modeOrAvaz: 'دستگاهی و آوازی',
+    title: 'ردیف موسیقی سنتی ایران — ماهور (بخش دوم)',
+    modeOrAvaz: 'دستگاه ماهور',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/02%20Dastgah%20Of%20Mahour%20%28Part%202%29.mp3',
@@ -324,7 +375,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   ),
   GolhaTrack(
     id: 'radio_radif_3',
-    title: 'ردیف موسیقی سنتی ایران — بخش سوم',
+    title: 'ردیف موسیقی سنتی ایران — دستگاه شور',
     modeOrAvaz: 'دستگاه شور',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
@@ -333,39 +384,12 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   ),
   GolhaTrack(
     id: 'radio_radif_4',
-    title: 'ردیف موسیقی سنتی ایران — بخش چهارم',
+    title: 'ردیف موسیقی سنتی ایران — دستگاه همایون',
     modeOrAvaz: 'دستگاه همایون',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/04%20Dastgah%20Of%20Homayoun.mp3',
     notesHz: [329.63, 392.0, 440.0, 493.88],
-  ),
-  GolhaTrack(
-    id: 'radio_esfahan',
-    title: 'آواز اصفهان — موسیقی ردیفی ایران',
-    modeOrAvaz: 'آواز اصفهان',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/05%20Avaz%20Of%20Esfahan.mp3',
-    notesHz: [349.23, 392.0, 440.0, 349.23],
-  ),
-  GolhaTrack(
-    id: 'radio_dashti',
-    title: 'آواز دشتی — موسیقی ردیفی ایران',
-    modeOrAvaz: 'آواز دشتی',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/06%20Avaz%20Of%20Dashti.mp3',
-    notesHz: [293.66, 349.23, 392.0, 440.0],
-  ),
-  GolhaTrack(
-    id: 'radio_abuata',
-    title: 'آواز ابوعطا — موسیقی ردیفی ایران',
-    modeOrAvaz: 'آواز ابوعطا',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/07%20Avaz%20Of%20Abu%20Ata.mp3',
-    notesHz: [293.66, 329.63, 440.0, 493.88],
   ),
   GolhaTrack(
     id: 'radio_nava',
@@ -393,6 +417,42 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/10%20Dastgah%20Of%20Segah.mp3',
     notesHz: [440.0, 392.0, 329.63, 293.66],
+  ),
+  GolhaTrack(
+    id: 'radio_chahargah_classical',
+    title: 'دستگاه چهارگاه — موسیقی ردیفی ایران',
+    modeOrAvaz: 'دستگاه چهارگاه',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/13%20Dastgah%20Of%20Chahargah.mp3',
+    notesHz: [261.63, 329.63, 392.0, 523.25],
+  ),
+  GolhaTrack(
+    id: 'radio_shur_part2',
+    title: 'دستگاه شور — گوشه‌ها و نغمات تکمیلی',
+    modeOrAvaz: 'دستگاه شور',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/14%20Dastgah%20Of%20Shur%20%28Part%202%29.mp3',
+    notesHz: [293.66, 329.63, 369.99, 440.0],
+  ),
+  GolhaTrack(
+    id: 'radio_homayoun_part2',
+    title: 'دستگاه همایون — گوشه‌ها و نغمات تکمیلی',
+    modeOrAvaz: 'دستگاه همایون',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/15%20Dastgah%20Of%20Homayoun%20%28Part%202%29.mp3',
+    notesHz: [329.63, 392.0, 440.0, 493.88],
+  ),
+  GolhaTrack(
+    id: 'radio_radif_final',
+    title: 'مجموعه ردیف سنتی — پایان برنامه',
+    modeOrAvaz: 'موسیقی سنتی',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/16%20Traditional%20Iranian%20Suite.mp3',
+    notesHz: [293.66, 349.23, 440.0, 587.33],
   ),
 ];
 
