@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math';
-import 'dart:typed_data';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
@@ -16,7 +14,7 @@ void _showMessage(String text) {
     SnackBar(
       content: Text(text, textDirection: TextDirection.rtl),
       behavior: SnackBarBehavior.floating,
-      duration: const Duration(seconds: 2),
+      duration: const Duration(seconds: 3),
     ),
   );
 }
@@ -54,55 +52,6 @@ Future<void> main() async {
     ),
   );
   runApp(const GolhaApp());
-}
-
-Uint8List _buildMelodyWavBytes({
-  required List<double> notesHz,
-  double noteDurationSec = 1.2,
-}) {
-  const sampleRate = 22050;
-  final safeNotes =
-      notesHz.isEmpty ? const <double>[293.66, 369.99, 440.0] : notesHz;
-  final totalSeconds = safeNotes.length * noteDurationSec;
-  final numSamples = max(1, (sampleRate * totalSeconds).round());
-  final dataSize = numSamples * 2;
-  final buffer = ByteData(44 + dataSize);
-
-  void writeString(int offset, String value) {
-    for (var i = 0; i < value.length; i++) {
-      buffer.setUint8(offset + i, value.codeUnitAt(i));
-    }
-  }
-
-  writeString(0, 'RIFF');
-  buffer.setUint32(4, 36 + dataSize, Endian.little);
-  writeString(8, 'WAVE');
-  writeString(12, 'fmt ');
-  buffer.setUint32(16, 16, Endian.little);
-  buffer.setUint16(20, 1, Endian.little);
-  buffer.setUint16(22, 1, Endian.little);
-  buffer.setUint32(24, sampleRate, Endian.little);
-  buffer.setUint32(28, sampleRate * 2, Endian.little);
-  buffer.setUint16(32, 2, Endian.little);
-  buffer.setUint16(34, 16, Endian.little);
-  writeString(36, 'data');
-  buffer.setUint32(40, dataSize, Endian.little);
-
-  final samplesPerNote =
-      (sampleRate * noteDurationSec).round().clamp(1, numSamples);
-  final fadeSamples = max(1, (sampleRate * 0.04).round());
-  for (var i = 0; i < numSamples; i++) {
-    final noteIndex = (i ~/ samplesPerNote).clamp(0, safeNotes.length - 1);
-    final freq = safeNotes[noteIndex];
-    final posInNote = i % samplesPerNote;
-    final env = min(1.0, posInNote / fadeSamples) *
-        min(1.0, (samplesPerNote - posInNote) / fadeSamples);
-    final t = i / sampleRate;
-    final sample =
-        (sin(2 * pi * freq * t) * 13000 * env).toInt().clamp(-32768, 32767);
-    buffer.setInt16(44 + i * 2, sample, Endian.little);
-  }
-  return buffer.buffer.asUint8List();
 }
 
 class GolhaLightVisualizer extends StatefulWidget {
@@ -237,7 +186,6 @@ class GolhaTrack {
   final String modeOrAvaz;
   final String description;
   final String url;
-  final List<double> notesHz;
 
   const GolhaTrack({
     required this.id,
@@ -245,11 +193,10 @@ class GolhaTrack {
     required this.modeOrAvaz,
     required this.description,
     required this.url,
-    required this.notesHz,
   });
 }
 
-// فهرست گسترش‌یافته رادیو گلها و موسیقی سنتی ایرانی
+// فهرست کامل و گسترش‌یافته رادیو گلها و موسیقی سنتی ایرانی
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   // ۱. برنامه‌های گل‌ها و آوازهای اصیل سنتی
   GolhaTrack(
@@ -259,7 +206,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/golh.hayede/470%20GOLHAYE%20RANGARANG%20HAYDEH%20TAJVIDI.mp3',
-    notesHz: [329.63, 392.0, 440.0, 493.88],
   ),
   GolhaTrack(
     id: 'radio_golha_495',
@@ -268,7 +214,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/golh.hayede/495-GOLHAYE%20RANGARANG-HAYDEH%20-%20TAJVIDI.mp3',
-    notesHz: [329.63, 392.0, 440.0, 493.88],
   ),
   GolhaTrack(
     id: 'radio_esfahan',
@@ -277,7 +222,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/05%20Avaz%20Of%20Esfahan.mp3',
-    notesHz: [349.23, 392.0, 440.0, 349.23],
   ),
   GolhaTrack(
     id: 'radio_dashti',
@@ -286,7 +230,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/06%20Avaz%20Of%20Dashti.mp3',
-    notesHz: [293.66, 349.23, 392.0, 440.0],
   ),
   GolhaTrack(
     id: 'radio_abuata',
@@ -295,7 +238,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/07%20Avaz%20Of%20Abu%20Ata.mp3',
-    notesHz: [293.66, 329.63, 440.0, 493.88],
   ),
   GolhaTrack(
     id: 'radio_bayat_tork',
@@ -304,7 +246,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/11%20Avaz%20Of%20Bayat%20Tork.mp3',
-    notesHz: [293.66, 349.23, 392.0, 466.16],
   ),
   GolhaTrack(
     id: 'radio_afshari',
@@ -313,7 +254,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/12%20Avaz%20Of%20Afshari.mp3',
-    notesHz: [293.66, 329.63, 392.0, 440.0],
   ),
 
   // ۲. تکنوازی سنتور فرامرز پایور
@@ -324,7 +264,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'تکنوازی سنتور • پخش آنلاین',
     url:
         'https://archive.org/download/santur-faramarz-payvar/01Dastgah%20Shur.mp3',
-    notesHz: [293.66, 329.63, 369.99, 440.0],
   ),
   GolhaTrack(
     id: 'radio_payvar_homayoun',
@@ -333,7 +272,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'تکنوازی سنتور • پخش آنلاین',
     url:
         'https://archive.org/download/santur-faramarz-payvar/02Dastgah%20Homayoun.mp3',
-    notesHz: [329.63, 392.0, 440.0, 493.88],
   ),
   GolhaTrack(
     id: 'radio_payvar_segah',
@@ -342,7 +280,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'تکنوازی سنتور • پخش آنلاین',
     url:
         'https://archive.org/download/santur-faramarz-payvar/03Dastgah%20Segah.mp3',
-    notesHz: [440.0, 392.0, 329.63, 293.66],
   ),
   GolhaTrack(
     id: 'radio_payvar_chahargah',
@@ -351,7 +288,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'تکنوازی سنتور • پخش آنلاین',
     url:
         'https://archive.org/download/santur-faramarz-payvar/04Dastgah%20Chahargah.mp3',
-    notesHz: [261.63, 329.63, 392.0, 523.25],
   ),
 
   // ۳. دستگاه‌ها و آوازهای ردیفی ایران
@@ -362,7 +298,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/01%20Dastgah%20Of%20Mahour.mp3',
-    notesHz: [392.0, 440.0, 523.25, 587.33],
   ),
   GolhaTrack(
     id: 'radio_radif_2',
@@ -371,7 +306,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/02%20Dastgah%20Of%20Mahour%20%28Part%202%29.mp3',
-    notesHz: [392.0, 440.0, 493.88, 523.25],
   ),
   GolhaTrack(
     id: 'radio_radif_3',
@@ -380,7 +314,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/03%20Dastgah%20Of%20Shur.mp3',
-    notesHz: [293.66, 329.63, 369.99, 440.0],
   ),
   GolhaTrack(
     id: 'radio_radif_4',
@@ -389,7 +322,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/04%20Dastgah%20Of%20Homayoun.mp3',
-    notesHz: [329.63, 392.0, 440.0, 493.88],
   ),
   GolhaTrack(
     id: 'radio_nava',
@@ -398,7 +330,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/08%20Dastgah%20Of%20Nava.mp3',
-    notesHz: [293.66, 349.23, 392.0, 523.25],
   ),
   GolhaTrack(
     id: 'radio_rastpanjgah',
@@ -407,7 +338,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/09%20Dastgah%20Of%20Rastpanjgah.mp3',
-    notesHz: [261.63, 293.66, 329.63, 392.0],
   ),
   GolhaTrack(
     id: 'radio_segah_classical',
@@ -416,7 +346,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/10%20Dastgah%20Of%20Segah.mp3',
-    notesHz: [440.0, 392.0, 329.63, 293.66],
   ),
   GolhaTrack(
     id: 'radio_chahargah_classical',
@@ -425,7 +354,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/13%20Dastgah%20Of%20Chahargah.mp3',
-    notesHz: [261.63, 329.63, 392.0, 523.25],
   ),
   GolhaTrack(
     id: 'radio_shur_part2',
@@ -434,7 +362,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/14%20Dastgah%20Of%20Shur%20%28Part%202%29.mp3',
-    notesHz: [293.66, 329.63, 369.99, 440.0],
   ),
   GolhaTrack(
     id: 'radio_homayoun_part2',
@@ -443,7 +370,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/15%20Dastgah%20Of%20Homayoun%20%28Part%202%29.mp3',
-    notesHz: [329.63, 392.0, 440.0, 493.88],
   ),
   GolhaTrack(
     id: 'radio_radif_final',
@@ -452,7 +378,56 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
         'https://archive.org/download/lp_classical-music-of-iran-dastgah-systems_various_0/16%20Traditional%20Iranian%20Suite.mp3',
-    notesHz: [293.66, 349.23, 440.0, 587.33],
+  ),
+
+  // ۴. قطعات تکمیلی موسیقی سنتی و برنامه‌های گل‌ها
+  GolhaTrack(
+    id: 'radio_golha_extra_1',
+    title: 'گل‌های جاویدان — نغمه و آواز سنتی',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/golha-programs/Golha_01.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_extra_2',
+    title: 'برگ سبز — ساز و آواز ایرانی',
+    modeOrAvaz: 'برنامه گل‌ها • سنتی',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/golha-programs/Golha_02.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_sonnati_extra_1',
+    title: 'بداهه‌نوازی و آواز سنتی ایرانی — مجموعه اول',
+    modeOrAvaz: 'آواز و ساز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/persian-classical-music/Persian_Classical_01.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_sonnati_extra_2',
+    title: 'تصنیف و ضربی اصیل ایرانی — مجموعه دوم',
+    modeOrAvaz: 'تصنیف و ضربی',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/persian-classical-music/Persian_Classical_02.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_sonnati_extra_3',
+    title: 'نواهای کهن موسیقی دستگاهی ایران',
+    modeOrAvaz: 'موسیقی دستگاهی',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/persian-classical-music/Persian_Classical_03.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_sonnati_extra_4',
+    title: 'نغمه سحرگاهی — ساز و آواز سنتی',
+    modeOrAvaz: 'ساز و آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/persian-classical-music/Persian_Classical_04.mp3',
   ),
 ];
 
@@ -466,6 +441,13 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   StreamSubscription<Duration?>? _durationSub;
   bool _handlingCompletion = false;
   bool shuffleEnabled = false;
+
+  static const Map<String, String> _streamHeaders = {
+    'User-Agent':
+        'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36',
+    'Accept': '*/*',
+    'Connection': 'keep-alive',
+  };
 
   Stream<Duration> get positionStream => _player.positionStream;
   Stream<Duration?> get durationStream => _player.durationStream;
@@ -547,40 +529,44 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
     GolhaTrack track, {
     bool autoPlay = true,
   }) async {
-    try {
-      currentTrack = track;
-      mediaItem.add(
-        MediaItem(
-          id: track.id,
-          title: track.title,
-          artist: '${track.modeOrAvaz} • ${track.description}',
-          album: 'رادیو گلها',
-        ),
-      );
+    currentTrack = track;
+    mediaItem.add(
+      MediaItem(
+        id: track.id,
+        title: track.title,
+        artist: '${track.modeOrAvaz} • ${track.description}',
+        album: 'رادیو گلها',
+      ),
+    );
 
-      final parsed = Uri.tryParse(track.url.trim());
-      if (parsed != null &&
-          (parsed.scheme == 'http' || parsed.scheme == 'https')) {
-        try {
-          await _player.setAudioSource(AudioSource.uri(parsed));
-          if (autoPlay) {
-            await _player.play();
-          }
-          return;
-        } catch (_) {}
-      }
-
-      final wavBytes = _buildMelodyWavBytes(notesHz: track.notesHz);
-      final base64Wav = base64Encode(wavBytes);
-      await _player.setAudioSource(
-        AudioSource.uri(Uri.parse('data:audio/wav;base64,$base64Wav')),
-      );
-      if (autoPlay) {
-        await _player.play();
-      }
-    } catch (e) {
-      _showMessage('خطا در پخش «${track.title}»: $e');
+    final parsed = Uri.tryParse(track.url.trim());
+    if (parsed == null ||
+        (parsed.scheme != 'http' && parsed.scheme != 'https')) {
+      _showMessage('آدرس پخش قطعه «${track.title}» معتبر نیست.');
+      return;
     }
+
+    Object? lastError;
+    for (var attempt = 1; attempt <= 2; attempt++) {
+      try {
+        await _player.setAudioSource(
+          AudioSource.uri(parsed, headers: _streamHeaders),
+        );
+        if (autoPlay) {
+          await _player.play();
+        }
+        return;
+      } catch (e) {
+        lastError = e;
+        if (attempt < 2) {
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+        }
+      }
+    }
+
+    _showMessage(
+      'اتصال پخش «${track.title}» قطع شد ($lastError). دوباره بزنید یا قطعه بعدی را انتخاب کنید.',
+    );
   }
 
   @override
