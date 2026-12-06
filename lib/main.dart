@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:audio_service/audio_service.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -130,7 +132,7 @@ class GolhaTrack {
 
   String get sourceBadge {
     if (filePath != null && filePath!.trim().isNotEmpty) return 'فایل گوشی';
-    if (url != null && url!.trim().isNotEmpty) return 'لینک مستقیم';
+    if (url != null && url!.trim().isNotEmpty) return 'لینک ابری';
     if (assetPath != null && assetPath!.trim().isNotEmpty) return 'دارایی داخلی';
     return 'نغمه داخلی';
   }
@@ -152,9 +154,9 @@ class GolhaTrack {
         ? rawNotes.map((e) => (e as num).toDouble()).toList()
         : const <double>[293.66, 369.99, 440.0, 587.33];
     return GolhaTrack(
-      id: (map['id'] as String?) ?? 'custom_${DateTime.now().millisecondsSinceEpoch}',
+      id: (map['id'] as String?) ?? 'cloud_${DateTime.now().millisecondsSinceEpoch}',
       title: (map['title'] as String?) ?? 'برنامه گل‌ها',
-      description: (map['description'] as String?) ?? 'برنامه سفارشی گلها',
+      description: (map['description'] as String?) ?? 'برنامه ابری گلها',
       filePath: map['filePath'] as String?,
       url: map['url'] as String?,
       notesHz: notes,
@@ -450,6 +452,7 @@ class _GolhaAppState extends State<GolhaApp> {
   static const String _customTracksKey = 'golha_saved_user_tracks';
   static const String _lastTrackIdKey = 'golha_last_track_id';
   static const String _lastPositionSecKey = 'golha_last_position_sec';
+  static const String _cloudFeedUrlKey = 'golha_cloud_feed_url';
 
   final TextEditingController _searchController = TextEditingController();
   final List<GolhaTrack> _tracks = List<GolhaTrack>.from(_initialGolhaTracks);
@@ -459,6 +462,7 @@ class _GolhaAppState extends State<GolhaApp> {
   bool _shuffle = false;
   GolhaSortMode _sortMode = GolhaSortMode.defaultOrder;
 
+  String _cloudFeedUrl = '';
   String? _lastPlayedTrackId;
   int _lastPlayedSeconds = 0;
   Timer? _checkpointTimer;
@@ -518,6 +522,7 @@ class _GolhaAppState extends State<GolhaApp> {
     final rawCustomTracks = prefs.getStringList(_customTracksKey) ?? const <String>[];
     final lastId = prefs.getString(_lastTrackIdKey);
     final lastSec = prefs.getInt(_lastPositionSecKey) ?? 0;
+    final cloudUrl = prefs.getString(_cloudFeedUrlKey) ?? '';
 
     final loadedCustomTracks = <GolhaTrack>[];
     for (final item in rawCustomTracks) {
@@ -540,6 +545,7 @@ class _GolhaAppState extends State<GolhaApp> {
         ..addAll(_initialGolhaTracks);
       _lastPlayedTrackId = lastId;
       _lastPlayedSeconds = lastSec;
+      _cloudFeedUrl = cloudUrl;
     });
     (_audioHandler as GolhaAudioHandler).updatePlaylist(_tracks);
   }
@@ -554,6 +560,232 @@ class _GolhaAppState extends State<GolhaApp> {
     final customTracks = _tracks.where((t) => t.isCustom).toList();
     final encoded = customTracks.map((t) => jsonEncode(t.toMap())).toList();
     await prefs.setStringList(_customTracksKey, encoded);
+  }
+
+  Future<void> _saveCloudFeedUrl(String url) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_cloudFeedUrlKey, url.trim());
+    if (!mounted) return;
+    setState(() => _cloudFeedUrl = url.trim());
+  }
+
+  String _buildBackupJson() {
+    final customList = _tracks.where((t) => t.isCustom).map((t) => t.toMap()).toList();
+    final payload = {
+      'app': 'golha_music_app',
+      'favorites': _favoriteIds.toList(),
+      'tracks': customList,
+    };
+    return const JsonEncoder.withIndent('  ').convert(payload);
+  }
+
+  Future<int> _importTracksAndFavoritesFromJson(String jsonText) async {
+    final decoded = jsonDecode(jsonText);
+    var addedOrUpdated = 0;
+
+    List<dynamic> rawList = const [];
+    List<dynamic> favList = const [];
+
+    if (decoded is Map<String, dynamic>) {
+      if (decoded['tracks'] is List) rawList = decoded['tracks'] as List<dynamic>;
+      if (decoded['favorites'] is List) favList = decoded['favorites'] as List<dynamic>;
+    } else if (decoded is List) {
+      rawList = decoded;
+    }
+
+    final existingIds = _tracks.map((t) => t.id).toSet();
+    final importedTracks = <GolhaTrack>[];
+
+    for (var i = 0; i < rawList.length; i++) {
+      final item = rawList[i];
+      if (item is Map<String, dynamic>) {
+        final track = GolhaTrack.fromMap(item);
+        if (!existingIds.contains(track.id)) {
+          importedTracks.add(track);
+          existingIds.add(track.id);
+          addedOrUpdated++;
+        }
+      }
+    }
+
+    if (favList.isNotEmpty) {
+      for (final f in favList) {
+        if (f is String && f.trim().isNotEmpty) {
+          _favoriteIds.add(f.trim());
+        }
+      }
+      await _saveFavorites();
+    }
+
+    if (importedTracks.isNotEmpty) {
+      setState(() {
+        _tracks.insertAll(0, importedTracks);
+      });
+      (_audioHandler as GolhaAudioHandler).updatePlaylist(_tracks);
+      await _saveCustomTracks();
+    }
+    return addedOrUpdated;
+  }
+
+  Future<void> _syncFromCloudUrl(String rawUrl) async {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) {
+      _showMessage('لطفاً آدرس JSON فضای ابری را وارد کنید.');
+      return;
+    }
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      _showMessage('آدرس واردشده معتبر نیست.');
+      return;
+    }
+
+    await _saveCloudFeedUrl(trimmed);
+    try {
+      final response = await http.get(uri).timeout(const Duration(seconds: 12));
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        _showMessage('دریافت اطلاعات ابری ناموفق بود (${response.statusCode}).');
+        return;
+      }
+      final count = await _importTracksAndFavoritesFromJson(response.body);
+      _showMessage(
+        count > 0
+            ? '$count برنامه جدید از فضای ابری اضافه شد.'
+            : 'همگام‌سازی ابری انجام شد (آیتم جدیدی نبود).',
+      );
+    } catch (e) {
+      _showMessage('خطا در اتصال به فضای ابری: $e');
+    }
+  }
+
+  Future<void> _showCloudStorageSheet(BuildContext ctx) async {
+    final urlCtrl = TextEditingController(text: _cloudFeedUrl);
+    final jsonCtrl = TextEditingController(text: _buildBackupJson());
+
+    await showModalBottomSheet<void>(
+      context: ctx,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF042928),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (sheetCtx) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: 16,
+              right: 16,
+              top: 14,
+              bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 16,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'فضای ابری و پشتیبان‌گیری اطلاعات',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(0xFFE5B84B),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15.5,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'لینک فایل JSON ابری (شامل لیست برنامه‌ها و لینک‌های صوتی):',
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: urlCtrl,
+                    keyboardType: TextInputType.url,
+                    style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                    decoration: const InputDecoration(
+                      hintText: 'https://.../golha_cloud.json',
+                      hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
+                      filled: true,
+                      fillColor: Color(0xFF0A4F4E),
+                      border: OutlineInputBorder(borderSide: BorderSide.none),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFE5B84B),
+                      foregroundColor: const Color(0xFF042928),
+                    ),
+                    onPressed: () {
+                      final targetUrl = urlCtrl.text;
+                      Navigator.pop(sheetCtx);
+                      _syncFromCloudUrl(targetUrl);
+                    },
+                    icon: const Icon(Icons.cloud_download),
+                    label: const Text('دریافت و همگام‌سازی از فضای ابری'),
+                  ),
+                  const Divider(color: Colors.white12, height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'نسخه پشتیبان JSON (علاقه‌مندی‌ها و موارد سفارشی):',
+                        style: TextStyle(color: Colors.white70, fontSize: 11.5),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: jsonCtrl.text));
+                          _showMessage('متن پشتیبان JSON کپی شد.');
+                        },
+                        child: const Text(
+                          'کپی JSON',
+                          style: TextStyle(color: Color(0xFFE5B84B), fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                  TextField(
+                    controller: jsonCtrl,
+                    maxLines: 5,
+                    style: const TextStyle(color: Colors.white, fontSize: 11),
+                    decoration: const InputDecoration(
+                      filled: true,
+                      fillColor: Color(0xFF0A4F4E),
+                      border: OutlineInputBorder(borderSide: BorderSide.none),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFE5B84B),
+                      side: const BorderSide(color: Color(0xFFE5B84B)),
+                    ),
+                    onPressed: () async {
+                      final text = jsonCtrl.text.trim();
+                      if (text.isEmpty) return;
+                      Navigator.pop(sheetCtx);
+                      try {
+                        final count = await _importTracksAndFavoritesFromJson(text);
+                        _showMessage('پشتیبان بازیابی شد ($count مورد جدید).');
+                      } catch (e) {
+                        _showMessage('خطا در خواندن JSON: $e');
+                      }
+                    },
+                    icon: const Icon(Icons.restore),
+                    label: const Text('بازیابی از متن JSON بالا'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      urlCtrl.dispose();
+      jsonCtrl.dispose();
+    });
   }
 
   Future<void> _removeCustomTrack(GolhaTrack track) async {
@@ -623,7 +855,7 @@ class _GolhaAppState extends State<GolhaApp> {
                     keyboardType: TextInputType.url,
                     style: const TextStyle(color: Colors.white, fontSize: 13),
                     decoration: const InputDecoration(
-                      labelText: 'لینک مستقیم صوتی (اختیاری)',
+                      labelText: 'لینک مستقیم صوتی در فضای ابری (اختیاری)',
                       hintText: 'https://...',
                       hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
                       labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
@@ -652,7 +884,7 @@ class _GolhaAppState extends State<GolhaApp> {
                   }
                   final rawUrl = urlCtrl.text.trim();
                   final desc = descCtrl.text.trim().isEmpty
-                      ? (rawUrl.isEmpty ? 'برنامه افزوده‌شده با نغمه داخلی' : 'پخش از لینک مستقیم')
+                      ? (rawUrl.isEmpty ? 'برنامه افزوده‌شده با نغمه داخلی' : 'پخش از فضای ابری')
                       : descCtrl.text.trim();
                   Navigator.pop(
                     dialogCtx,
@@ -1364,6 +1596,11 @@ class _GolhaAppState extends State<GolhaApp> {
               ),
               centerTitle: true,
               actions: [
+                IconButton(
+                  tooltip: 'فضای ابری و پشتیبان‌گیری',
+                  icon: const Icon(Icons.cloud_sync, color: Color(0xFFE5B84B)),
+                  onPressed: () => _showCloudStorageSheet(innerContext),
+                ),
                 IconButton(
                   tooltip: 'افزودن برنامه یا لینک جدید',
                   icon: const Icon(Icons.add_circle_outline, color: Color(0xFFE5B84B)),
