@@ -35,7 +35,7 @@ String _cleanAudioTitle(String rawName, {int fallbackIndex = 1}) {
     '',
   );
   cleaned = cleaned.replaceAll(RegExp(r'\.\d+$'), '');
-  cleaned = cleaned.replaceAll('_', ' ').trim();
+  cleaned = cleaned.replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
   if (cleaned.isEmpty) {
     return 'فایل صوتی گوشی $fallbackIndex';
   }
@@ -55,6 +55,7 @@ Future<void> main() async {
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'com.example.golha_music_app.channel.audio',
       androidNotificationChannelName: 'پخش صوتی گلها',
+      androidNotificationOngoing: false,
     ),
   );
   runApp(const GolhaApp());
@@ -65,8 +66,9 @@ Uint8List _buildMelodyWavBytes({
   double noteDurationSec = 1.2,
 }) {
   const sampleRate = 22050;
-  final totalSeconds = notesHz.length * noteDurationSec;
-  final numSamples = (sampleRate * totalSeconds).round();
+  final safeNotes = notesHz.isEmpty ? const <double>[293.66, 369.99, 440.0] : notesHz;
+  final totalSeconds = safeNotes.length * noteDurationSec;
+  final numSamples = max(1, (sampleRate * totalSeconds).round());
   final dataSize = numSamples * 2;
   final buffer = ByteData(44 + dataSize);
 
@@ -91,12 +93,13 @@ Uint8List _buildMelodyWavBytes({
   buffer.setUint32(40, dataSize, Endian.little);
 
   final samplesPerNote = (sampleRate * noteDurationSec).round().clamp(1, numSamples);
+  final fadeSamples = max(1, (sampleRate * 0.04).round());
   for (var i = 0; i < numSamples; i++) {
-    final noteIndex = (i ~/ samplesPerNote).clamp(0, notesHz.length - 1);
-    final freq = notesHz[noteIndex];
+    final noteIndex = (i ~/ samplesPerNote).clamp(0, safeNotes.length - 1);
+    final freq = safeNotes[noteIndex];
     final posInNote = i % samplesPerNote;
-    final env = min(1.0, posInNote / (sampleRate * 0.04)) *
-        min(1.0, (samplesPerNote - posInNote) / (sampleRate * 0.04));
+    final env = min(1.0, posInNote / fadeSamples) *
+        min(1.0, (samplesPerNote - posInNote) / fadeSamples);
     final t = i / sampleRate;
     final sample = (sin(2 * pi * freq * t) * 13000 * env).toInt().clamp(-32768, 32767);
     buffer.setInt16(44 + i * 2, sample, Endian.little);
@@ -124,6 +127,13 @@ class GolhaTrack {
     required this.notesHz,
     this.isCustom = false,
   });
+
+  String get sourceBadge {
+    if (filePath != null && filePath!.trim().isNotEmpty) return 'فایل گوشی';
+    if (url != null && url!.trim().isNotEmpty) return 'لینک مستقیم';
+    if (assetPath != null && assetPath!.trim().isNotEmpty) return 'دارایی داخلی';
+    return 'نغمه داخلی';
+  }
 
   Map<String, dynamic> toMap() {
     return {
@@ -200,6 +210,7 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   List<GolhaTrack> playlist = List<GolhaTrack>.from(_initialGolhaTracks);
   GolhaTrack? currentTrack;
   StreamSubscription<ProcessingState>? _processingSub;
+  StreamSubscription<Duration?>? _durationSub;
   bool _handlingCompletion = false;
   bool shuffleEnabled = false;
 
@@ -208,9 +219,24 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   Stream<Duration> get positionStream => _player.positionStream;
   Stream<Duration?> get durationStream => _player.durationStream;
   Stream<LoopMode> get loopModeStream => _player.loopModeStream;
+  Duration get currentPosition => _player.position;
 
   GolhaAudioHandler() {
     _player.playbackEventStream.map(_transformEvent).pipe(playbackState);
+    _durationSub = _player.durationStream.listen((dur) {
+      final track = currentTrack;
+      if (track != null && dur != null) {
+        mediaItem.add(
+          MediaItem(
+            id: track.id,
+            title: track.title,
+            artist: track.description,
+            album: 'گلها',
+            duration: dur,
+          ),
+        );
+      }
+    });
     _processingSub = _player.processingStateStream.listen((state) async {
       if (state == ProcessingState.completed && !_handlingCompletion) {
         if (_player.loopMode == LoopMode.one) return;
@@ -285,7 +311,10 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
 
     final link = track.url?.trim();
     if (link != null && link.isNotEmpty) {
-      return AudioSource.uri(Uri.parse(link));
+      final parsed = Uri.tryParse(link);
+      if (parsed != null && (parsed.scheme == 'http' || parsed.scheme == 'https')) {
+        return AudioSource.uri(parsed);
+      }
     }
 
     final wavBytes = _buildMelodyWavBytes(notesHz: track.notesHz);
@@ -355,6 +384,10 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> skipToPrevious() async {
     if (playlist.isEmpty) return;
+    if (_player.position.inSeconds > 3) {
+      await seek(Duration.zero);
+      return;
+    }
     final currentIndex = playlist.indexWhere((t) => t.id == currentTrack?.id);
     if (currentIndex > 0) {
       await playTrack(playlist[currentIndex - 1]);
@@ -397,8 +430,10 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> onTaskRemoved() async {
+    await _durationSub?.cancel();
     await _processingSub?.cancel();
     await stop();
+    await _player.dispose();
     await super.onTaskRemoved();
   }
 }
@@ -441,9 +476,7 @@ class _GolhaAppState extends State<GolhaApp> {
     _checkpointTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       final current = handler.currentTrack;
       if (current != null) {
-        handler.positionStream.first.then((pos) {
-          _persistPlaybackCheckpoint(current, pos);
-        }).catchError((_) {});
+        _persistPlaybackCheckpoint(current, handler.currentPosition);
       }
     });
   }
@@ -463,7 +496,13 @@ class _GolhaAppState extends State<GolhaApp> {
   Future<void> _resumeLastPlayback() async {
     final lastId = _lastPlayedTrackId;
     if (lastId == null) return;
-    final target = _tracks.where((t) => t.id == lastId).firstOrNull;
+    GolhaTrack? target;
+    for (final t in _tracks) {
+      if (t.id == lastId) {
+        target = t;
+        break;
+      }
+    }
     if (target == null) return;
     final handler = _audioHandler as GolhaAudioHandler;
     await handler.playTrack(
@@ -607,7 +646,10 @@ class _GolhaAppState extends State<GolhaApp> {
                 ),
                 onPressed: () {
                   final title = titleCtrl.text.trim();
-                  if (title.isEmpty) return;
+                  if (title.isEmpty) {
+                    _showMessage('لطفاً عنوان برنامه را وارد کنید.');
+                    return;
+                  }
                   final rawUrl = urlCtrl.text.trim();
                   final desc = descCtrl.text.trim().isEmpty
                       ? (rawUrl.isEmpty ? 'برنامه افزوده‌شده با نغمه داخلی' : 'پخش از لینک مستقیم')
@@ -632,9 +674,11 @@ class _GolhaAppState extends State<GolhaApp> {
       },
     );
 
-    titleCtrl.dispose();
-    descCtrl.dispose();
-    urlCtrl.dispose();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      titleCtrl.dispose();
+      descCtrl.dispose();
+      urlCtrl.dispose();
+    });
 
     if (created == null) return;
     setState(() {
@@ -686,6 +730,15 @@ class _GolhaAppState extends State<GolhaApp> {
     } catch (e) {
       _showMessage('خطا در انتخاب فایل صوتی: $e');
     }
+  }
+
+  void _resetFilters() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _onlyFavorites = false;
+      _sortMode = GolhaSortMode.defaultOrder;
+    });
   }
 
   @override
@@ -823,7 +876,8 @@ class _GolhaAppState extends State<GolhaApp> {
       }
       if (q.isEmpty) return true;
       return track.title.toLowerCase().contains(q) ||
-          track.description.toLowerCase().contains(q);
+          track.description.toLowerCase().contains(q) ||
+          track.sourceBadge.toLowerCase().contains(q);
     }).toList();
 
     if (_sortMode == GolhaSortMode.titleAsc) {
@@ -955,15 +1009,34 @@ class _GolhaAppState extends State<GolhaApp> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            track.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13.5,
-                            ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  track.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13.5,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF063B3A),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: Colors.white24, width: 0.6),
+                                ),
+                                child: Text(
+                                  track.sourceBadge,
+                                  style: const TextStyle(color: Color(0xFFE5B84B), fontSize: 9.5),
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 3),
                           Text(
@@ -1164,10 +1237,16 @@ class _GolhaAppState extends State<GolhaApp> {
     );
   }
 
-  Widget _buildSearchAndFilterBar() {
-    final lastTrack = _lastPlayedTrackId == null
-        ? null
-        : _tracks.where((t) => t.id == _lastPlayedTrackId).firstOrNull;
+  Widget _buildSearchAndFilterBar(int visibleCount) {
+    GolhaTrack? lastTrack;
+    if (_lastPlayedTrackId != null) {
+      for (final t in _tracks) {
+        if (t.id == _lastPlayedTrackId) {
+          lastTrack = t;
+          break;
+        }
+      }
+    }
     final showResume = lastTrack != null &&
         (_audioHandler as GolhaAudioHandler).currentTrack?.id != lastTrack.id;
 
@@ -1222,7 +1301,7 @@ class _GolhaAppState extends State<GolhaApp> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'مرتب‌سازی: $_sortLabel',
+                'مرتب‌سازی: $_sortLabel • $visibleCount برنامه',
                 style: const TextStyle(color: Colors.white70, fontSize: 11.5),
               ),
               TextButton.icon(
@@ -1267,6 +1346,8 @@ class _GolhaAppState extends State<GolhaApp> {
   @override
   Widget build(BuildContext context) {
     final tracks = _filteredTracks;
+    final hasActiveFilter = _query.trim().isNotEmpty || _onlyFavorites || _sortMode != GolhaSortMode.defaultOrder;
+
     return MaterialApp(
       scaffoldMessengerKey: _messengerKey,
       debugShowCheckedModeBanner: false,
@@ -1364,15 +1445,28 @@ class _GolhaAppState extends State<GolhaApp> {
                     ],
                   ),
                 ),
-                _buildSearchAndFilterBar(),
+                _buildSearchAndFilterBar(tracks.length),
                 if (tracks.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 28),
-                    child: Center(
-                      child: Text(
-                        'برنامه‌ای با این مشخصات پیدا نشد.',
-                        style: TextStyle(color: Colors.white70),
-                      ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    child: Column(
+                      children: [
+                        const Text(
+                          'برنامه‌ای با این مشخصات پیدا نشد.',
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                        if (hasActiveFilter) ...[
+                          const SizedBox(height: 10),
+                          TextButton.icon(
+                            onPressed: _resetFilters,
+                            icon: const Icon(Icons.refresh, color: Color(0xFFE5B84B), size: 18),
+                            label: const Text(
+                              'بازنشانی فیلترها',
+                              style: TextStyle(color: Color(0xFFE5B84B)),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   )
                 else
