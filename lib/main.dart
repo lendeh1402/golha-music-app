@@ -28,6 +28,20 @@ String _formatDuration(Duration d) {
   return '$minutes:$seconds';
 }
 
+String _cleanAudioTitle(String rawName, {int fallbackIndex = 1}) {
+  var cleaned = rawName.trim();
+  cleaned = cleaned.replaceAll(
+    RegExp(r'(\.(mp3|wav|m4a|ogg|flac|aac))+$', caseSensitive: false),
+    '',
+  );
+  cleaned = cleaned.replaceAll(RegExp(r'\.\d+$'), '');
+  cleaned = cleaned.replaceAll('_', ' ').trim();
+  if (cleaned.isEmpty) {
+    return 'فایل صوتی گوشی $fallbackIndex';
+  }
+  return cleaned;
+}
+
 enum GolhaSortMode {
   defaultOrder,
   titleAsc,
@@ -98,6 +112,7 @@ class GolhaTrack {
   final String? filePath;
   final String? url;
   final List<double> notesHz;
+  final bool isUserFile;
 
   const GolhaTrack({
     required this.id,
@@ -107,7 +122,33 @@ class GolhaTrack {
     this.filePath,
     this.url,
     required this.notesHz,
+    this.isUserFile = false,
   });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'title': title,
+      'description': description,
+      'filePath': filePath,
+      'notesHz': notesHz,
+    };
+  }
+
+  factory GolhaTrack.fromMap(Map<String, dynamic> map) {
+    final rawNotes = map['notesHz'];
+    final notes = rawNotes is List
+        ? rawNotes.map((e) => (e as num).toDouble()).toList()
+        : const <double>[293.66, 369.99, 440.0, 587.33];
+    return GolhaTrack(
+      id: (map['id'] as String?) ?? 'local_${DateTime.now().millisecondsSinceEpoch}',
+      title: (map['title'] as String?) ?? 'فایل صوتی گوشی',
+      description: (map['description'] as String?) ?? 'فایل صوتی از حافظه گوشی',
+      filePath: map['filePath'] as String?,
+      notesHz: notes,
+      isUserFile: true,
+    );
+  }
 }
 
 const List<GolhaTrack> _initialGolhaTracks = [
@@ -319,6 +360,8 @@ class GolhaApp extends StatefulWidget {
 
 class _GolhaAppState extends State<GolhaApp> {
   static const String _favoritesKey = 'golha_favorite_track_ids';
+  static const String _userFilesKey = 'golha_saved_user_tracks';
+
   final TextEditingController _searchController = TextEditingController();
   final List<GolhaTrack> _tracks = List<GolhaTrack>.from(_initialGolhaTracks);
   final Set<String> _favoriteIds = <String>{};
@@ -333,23 +376,62 @@ class _GolhaAppState extends State<GolhaApp> {
   void initState() {
     super.initState();
     (_audioHandler as GolhaAudioHandler).updatePlaylist(_tracks);
-    _loadFavorites();
+    _loadSavedData();
   }
 
-  Future<void> _loadFavorites() async {
+  Future<void> _loadSavedData() async {
     final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getStringList(_favoritesKey) ?? const <String>[];
+    final savedFavs = prefs.getStringList(_favoritesKey) ?? const <String>[];
+    final rawUserTracks = prefs.getStringList(_userFilesKey) ?? const <String>[];
+
+    final loadedUserTracks = <GolhaTrack>[];
+    for (final item in rawUserTracks) {
+      try {
+        final decoded = jsonDecode(item);
+        if (decoded is Map<String, dynamic>) {
+          loadedUserTracks.add(GolhaTrack.fromMap(decoded));
+        }
+      } catch (_) {}
+    }
+
     if (!mounted) return;
     setState(() {
       _favoriteIds
         ..clear()
-        ..addAll(saved);
+        ..addAll(savedFavs);
+      _tracks
+        ..clear()
+        ..addAll(loadedUserTracks)
+        ..addAll(_initialGolhaTracks);
     });
+    (_audioHandler as GolhaAudioHandler).updatePlaylist(_tracks);
   }
 
   Future<void> _saveFavorites() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_favoritesKey, _favoriteIds.toList());
+  }
+
+  Future<void> _saveUserTracks() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userTracks = _tracks.where((t) => t.isUserFile).toList();
+    final encoded = userTracks.map((t) => jsonEncode(t.toMap())).toList();
+    await prefs.setStringList(_userFilesKey, encoded);
+  }
+
+  Future<void> _removeUserTrack(GolhaTrack track) async {
+    final handler = _audioHandler as GolhaAudioHandler;
+    if (handler.currentTrack?.id == track.id) {
+      await handler.stop();
+    }
+    setState(() {
+      _tracks.removeWhere((t) => t.id == track.id);
+      _favoriteIds.remove(track.id);
+    });
+    handler.updatePlaylist(_tracks);
+    await _saveUserTracks();
+    await _saveFavorites();
+    _showMessage('«${track.title}» از لیست حذف شد.');
   }
 
   Future<void> _pickLocalAudioFiles() async {
@@ -366,15 +448,15 @@ class _GolhaAppState extends State<GolhaApp> {
         final f = files[i];
         final path = f.path;
         if (path.isEmpty) continue;
-        final cleanName =
-            f.name.replaceAll(RegExp(r'\.(mp3|wav|m4a|ogg)$', caseSensitive: false), '');
+        final cleanTitle = _cleanAudioTitle(f.name, fallbackIndex: i + 1);
         added.add(
           GolhaTrack(
             id: 'local_${DateTime.now().millisecondsSinceEpoch}_$i',
-            title: cleanName.isEmpty ? 'فایل صوتی گوشی ${i + 1}' : cleanName,
+            title: cleanTitle,
             description: 'فایل صوتی از حافظه گوشی',
             filePath: path,
             notesHz: const [293.66, 369.99, 440.0, 587.33],
+            isUserFile: true,
           ),
         );
       }
@@ -388,7 +470,8 @@ class _GolhaAppState extends State<GolhaApp> {
         _tracks.insertAll(0, added);
       });
       (_audioHandler as GolhaAudioHandler).updatePlaylist(_tracks);
-      _showMessage('${added.length} فایل صوتی به لیست اضافه شد.');
+      await _saveUserTracks();
+      _showMessage('${added.length} فایل صوتی ذخیره و به لیست اضافه شد.');
     } catch (e) {
       _showMessage('خطا در انتخاب فایل صوتی: $e');
     }
@@ -642,7 +725,11 @@ class _GolhaAppState extends State<GolhaApp> {
                         color: const Color(0xFF063B3A),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.music_note, color: Color(0xFFE5B84B), size: 19),
+                      child: Icon(
+                        track.isUserFile ? Icons.audiotrack : Icons.music_note,
+                        color: const Color(0xFFE5B84B),
+                        size: 19,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -669,6 +756,19 @@ class _GolhaAppState extends State<GolhaApp> {
                         ],
                       ),
                     ),
+                    if (track.isUserFile)
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                        padding: EdgeInsets.zero,
+                        tooltip: 'حذف از لیست',
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          color: Colors.white70,
+                          size: 20,
+                        ),
+                        onPressed: () => _removeUserTrack(track),
+                      ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
