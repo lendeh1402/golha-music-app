@@ -60,6 +60,21 @@ enum GolhaSourceFilter {
   cloudOrLink,
 }
 
+enum GolhaVisualizerTheme {
+  traditionalGold,
+  emeraldTurquoise,
+  warmNight,
+  off,
+}
+
+const List<String> _availableGolhaTags = <String>[
+  'گل‌ها',
+  'دستگاهی',
+  'آوازی',
+  'سنتی',
+  'شبانه',
+];
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   _audioHandler = await AudioService.init(
@@ -124,16 +139,16 @@ Uint8List _buildMelodyWavBytes({
 
 class GolhaLightVisualizer extends StatefulWidget {
   final bool isPlaying;
-  final bool enabled;
+  final GolhaVisualizerTheme theme;
   final int barCount;
   final double height;
 
   const GolhaLightVisualizer({
     super.key,
     required this.isPlaying,
-    required this.enabled,
+    required this.theme,
     this.barCount = 24,
-    this.height = 24,
+    this.height = 22,
   });
 
   @override
@@ -149,9 +164,9 @@ class _GolhaLightVisualizerState extends State<GolhaLightVisualizer>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 920),
     );
-    if (widget.isPlaying && widget.enabled) {
+    if (widget.isPlaying && widget.theme != GolhaVisualizerTheme.off) {
       _controller.repeat();
     }
   }
@@ -159,7 +174,7 @@ class _GolhaLightVisualizerState extends State<GolhaLightVisualizer>
   @override
   void didUpdateWidget(covariant GolhaLightVisualizer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isPlaying && widget.enabled) {
+    if (widget.isPlaying && widget.theme != GolhaVisualizerTheme.off) {
       if (!_controller.isAnimating) {
         _controller.repeat();
       }
@@ -174,11 +189,34 @@ class _GolhaLightVisualizerState extends State<GolhaLightVisualizer>
     super.dispose();
   }
 
+  (Color startColor, Color endColor) _colorsForTheme(GolhaVisualizerTheme t) {
+    return switch (t) {
+      GolhaVisualizerTheme.traditionalGold => (
+          const Color(0xFFE5B84B),
+          const Color(0xFFFBBF24),
+        ),
+      GolhaVisualizerTheme.emeraldTurquoise => (
+          const Color(0xFF10B981),
+          const Color(0xFF22D3EE),
+        ),
+      GolhaVisualizerTheme.warmNight => (
+          const Color(0xFFF97316),
+          const Color(0xFFFACC15),
+        ),
+      GolhaVisualizerTheme.off => (
+          const Color(0xFFE5B84B),
+          const Color(0xFF34D399),
+        ),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (!widget.enabled) {
+    if (widget.theme == GolhaVisualizerTheme.off) {
       return const SizedBox.shrink();
     }
+    final (startColor, endColor) = _colorsForTheme(widget.theme);
+
     return SizedBox(
       height: widget.height,
       child: AnimatedBuilder(
@@ -195,8 +233,8 @@ class _GolhaLightVisualizerState extends State<GolhaLightVisualizer>
                   ? (0.22 + 0.78 * ((wave + 1) * 0.5)).clamp(0.18, 1.0)
                   : 0.16;
               final color = Color.lerp(
-                const Color(0xFFE5B84B),
-                const Color(0xFF34D399),
+                startColor,
+                endColor,
                 ((sin(phase * 0.5 + norm * 3.14) + 1) * 0.5),
               )!;
 
@@ -237,7 +275,10 @@ class _GolhaLightVisualizerState extends State<GolhaLightVisualizer>
 class GolhaTrack {
   final String id;
   final String title;
+  final String modeOrAvaz;
   final String description;
+  final String note;
+  final List<String> tags;
   final String? assetPath;
   final String? filePath;
   final String? url;
@@ -247,7 +288,10 @@ class GolhaTrack {
   const GolhaTrack({
     required this.id,
     required this.title,
+    this.modeOrAvaz = 'دستگاه شور',
     required this.description,
+    this.note = '',
+    this.tags = const <String>['گل‌ها', 'سنتی'],
     this.assetPath,
     this.filePath,
     this.url,
@@ -268,7 +312,10 @@ class GolhaTrack {
   GolhaTrack copyWith({
     String? id,
     String? title,
+    String? modeOrAvaz,
     String? description,
+    String? note,
+    List<String>? tags,
     String? assetPath,
     String? filePath,
     String? url,
@@ -278,7 +325,10 @@ class GolhaTrack {
     return GolhaTrack(
       id: id ?? this.id,
       title: title ?? this.title,
+      modeOrAvaz: modeOrAvaz ?? this.modeOrAvaz,
       description: description ?? this.description,
+      note: note ?? this.note,
+      tags: tags ?? this.tags,
       assetPath: assetPath ?? this.assetPath,
       filePath: filePath ?? this.filePath,
       url: url ?? this.url,
@@ -291,7 +341,10 @@ class GolhaTrack {
     return {
       'id': id,
       'title': title,
+      'modeOrAvaz': modeOrAvaz,
       'description': description,
+      'note': note,
+      'tags': tags,
       'filePath': filePath,
       'url': url,
       'notesHz': notesHz,
@@ -303,11 +356,21 @@ class GolhaTrack {
     final notes = rawNotes is List
         ? rawNotes.map((e) => (e as num).toDouble()).toList()
         : const <double>[293.66, 369.99, 440.0, 587.33];
+    final rawTags = map['tags'];
+    final parsedTags = rawTags is List
+        ? rawTags
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList()
+        : const <String>['سنتی'];
     return GolhaTrack(
       id: (map['id'] as String?) ??
           'cloud_${DateTime.now().millisecondsSinceEpoch}',
       title: (map['title'] as String?) ?? 'برنامه گل‌ها',
+      modeOrAvaz: (map['modeOrAvaz'] as String?) ?? 'موسیقی سنتی',
       description: (map['description'] as String?) ?? 'برنامه ابری گلها',
+      note: (map['note'] as String?) ?? '',
+      tags: parsedTags.isEmpty ? const <String>['سنتی'] : parsedTags,
       filePath: map['filePath'] as String?,
       url: map['url'] as String?,
       notesHz: notes,
@@ -320,40 +383,75 @@ const List<GolhaTrack> _initialGolhaTracks = [
   GolhaTrack(
     id: 'golha_1',
     title: 'برنامه گل‌ها — شماره ۱',
-    description: 'دستگاه شور • فایل داخلی یا نغمه جایگزین',
+    modeOrAvaz: 'دستگاه شور',
+    description: 'درآمد شور و تکنوازی سنتور • نغمه یا فایل داخلی',
+    note: 'مناسب شنیدن آرام شبانه در فضای سنتی',
+    tags: ['گل‌ها', 'دستگاهی', 'شبانه'],
     assetPath: 'assets/audio/golha_demo.wav',
     notesHz: [293.66, 329.63, 369.99, 440.0],
   ),
   GolhaTrack(
     id: 'golha_2',
     title: 'برنامه گل‌ها — شماره ۲',
-    description: 'آواز همایون • قابلیت پخش از لینک یا نغمه داخلی',
-    url: null,
+    modeOrAvaz: 'آواز همایون',
+    description: 'آواز و بیداد با همراهی تار و نی',
+    note: 'فرود دلنشین در گوشه بیداد',
+    tags: ['گل‌ها', 'آوازی', 'سنتی'],
     notesHz: [329.63, 392.0, 440.0, 493.88],
   ),
   GolhaTrack(
     id: 'golha_3',
     title: 'برنامه گل‌ها — شماره ۳',
-    description: 'دستگاه ماهور • نغمه داخلی بدون نیاز به اینترنت',
+    modeOrAvaz: 'دستگاه ماهور',
+    description: 'گشایش ماهور و داد • نغمه داخلی بدون نیاز به اینترنت',
+    note: 'فضای روشن و مجلس‌افروز ماهور',
+    tags: ['گل‌ها', 'دستگاهی', 'سنتی'],
     notesHz: [392.0, 440.0, 523.25, 587.33],
   ),
   GolhaTrack(
     id: 'golha_4',
     title: 'برنامه گل‌ها — شماره ۴',
-    description: 'دستگاه سه‌گاه • نغمه داخلی بدون نیاز به اینترنت',
+    modeOrAvaz: 'دستگاه سه‌گاه',
+    description: 'درآمد سه‌گاه و مخالف • نغمه داخلی بدون نیاز به اینترنت',
+    note: 'حالت تأمل و شعرخوانی همراه با ساز',
+    tags: ['گل‌ها', 'دستگاهی', 'شبانه'],
     notesHz: [440.0, 392.0, 329.63, 293.66],
   ),
   GolhaTrack(
     id: 'golha_5',
     title: 'برنامه گل‌ها — شماره ۵',
-    description: 'دستگاه چهارگاه • نغمه داخلی بدون نیاز به اینترنت',
+    modeOrAvaz: 'دستگاه چهارگاه',
+    description: 'چهارگاه و زابل • نغمه داخلی بدون نیاز به اینترنت',
+    note: 'ریتم پرصلابت و اصیل چهارگاه',
+    tags: ['گل‌ها', 'دستگاهی', 'سنتی'],
     notesHz: [261.63, 329.63, 392.0, 523.25],
   ),
   GolhaTrack(
     id: 'golha_6',
     title: 'برنامه گل‌ها — شماره ۶',
-    description: 'آواز اصفهان • نغمه داخلی بدون نیاز به اینترنت',
+    modeOrAvaz: 'آواز اصفهان',
+    description: 'اصفهان، بیات راجع و جامه‌دران',
+    note: 'لطافت و نرمی آواز اصفهان',
+    tags: ['گل‌ها', 'آوازی', 'شبانه'],
     notesHz: [349.23, 392.0, 440.0, 349.23],
+  ),
+  GolhaTrack(
+    id: 'golha_7',
+    title: 'برنامه گل‌ها — شماره ۷',
+    modeOrAvaz: 'آواز دشتی',
+    description: 'دشتی و غم‌انگیز با تکنوازی کمانچه',
+    note: 'پیشنهاد ویژه برای ساعات پایانی شب',
+    tags: ['گل‌ها', 'آوازی', 'شبانه'],
+    notesHz: [293.66, 349.23, 392.0, 440.0],
+  ),
+  GolhaTrack(
+    id: 'golha_8',
+    title: 'برنامه گل‌ها — شماره ۸',
+    modeOrAvaz: 'آواز ابوعطا',
+    description: 'حجاز و ابوعطا با همراهی سه‌تار',
+    note: 'سادگی و صمیمیت نغمه‌های ابوعطا',
+    tags: ['گل‌ها', 'آوازی', 'سنتی'],
+    notesHz: [293.66, 329.63, 440.0, 493.88],
   ),
 ];
 
@@ -361,7 +459,10 @@ const List<GolhaTrack> _curatedIranianCloudTracks = [
   GolhaTrack(
     id: 'cloud_iran_shur_payvar',
     title: 'سنتور فرامرز پایور — دستگاه شور',
+    modeOrAvaz: 'دستگاه شور',
     description: 'موسیقی سنتی ایرانی • فضای ابری',
+    note: 'اجرای شاخص سنتور در دستگاه شور',
+    tags: ['دستگاهی', 'سنتی'],
     url: 'https://archive.org/details/santur-faramarz-payvar',
     notesHz: [293.66, 329.63, 369.99, 440.0],
     isCustom: true,
@@ -369,7 +470,10 @@ const List<GolhaTrack> _curatedIranianCloudTracks = [
   GolhaTrack(
     id: 'cloud_iran_golha_rangarang',
     title: 'گل‌های رنگارنگ — آرشیو کلاسیک',
+    modeOrAvaz: 'آواز و ارکستر',
     description: 'برنامه گل‌ها • موسیقی سنتی ایرانی',
+    note: 'آرشیو برنامه‌های کلاسیک گل‌ها',
+    tags: ['گل‌ها', 'آوازی', 'سنتی'],
     url: 'https://archive.org/details/golh.hayede',
     notesHz: [329.63, 392.0, 440.0, 493.88],
     isCustom: true,
@@ -377,7 +481,10 @@ const List<GolhaTrack> _curatedIranianCloudTracks = [
   GolhaTrack(
     id: 'cloud_iran_mahur_esfahan',
     title: 'دستگاه ماهور و آواز اصفهان',
+    modeOrAvaz: 'ماهور و اصفهان',
     description: 'موسیقی دستگاهی ایرانی • فضای ابری',
+    note: 'مجموعه ردیف و گوشه‌های دستگاهی',
+    tags: ['دستگاهی', 'آوازی', 'سنتی'],
     url:
         'https://archive.org/details/lp_classical-music-of-iran-dastgah-systems_various_0',
     notesHz: [392.0, 440.0, 523.25, 587.33],
@@ -411,7 +518,7 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
           MediaItem(
             id: track.id,
             title: track.title,
-            artist: track.description,
+            artist: '${track.modeOrAvaz} • ${track.description}',
             album: 'گلها',
             duration: dur,
           ),
@@ -442,7 +549,7 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
         MediaItem(
           id: updated.id,
           title: updated.title,
-          artist: updated.description,
+          artist: '${updated.modeOrAvaz} • ${updated.description}',
           album: 'گلها',
         ),
       );
@@ -529,7 +636,7 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
         MediaItem(
           id: track.id,
           title: track.title,
-          artist: track.description,
+          artist: '${track.modeOrAvaz} • ${track.description}',
           album: 'گلها',
         ),
       );
@@ -647,15 +754,16 @@ class _GolhaAppState extends State<GolhaApp> {
   static const String _lastTrackIdKey = 'golha_last_track_id';
   static const String _lastPositionSecKey = 'golha_last_position_sec';
   static const String _cloudFeedUrlKey = 'golha_cloud_feed_url';
-  static const String _lightVisualizerKey = 'golha_light_visualizer_enabled';
+  static const String _visualizerThemeKey = 'golha_visualizer_theme';
 
   final TextEditingController _searchController = TextEditingController();
   final List<GolhaTrack> _tracks = List<GolhaTrack>.from(_initialGolhaTracks);
   final Set<String> _favoriteIds = <String>{};
   String _query = '';
+  String? _selectedTag;
   bool _onlyFavorites = false;
   bool _shuffle = false;
-  bool _lightVisualizerEnabled = true;
+  GolhaVisualizerTheme _visualizerTheme = GolhaVisualizerTheme.traditionalGold;
   GolhaSortMode _sortMode = GolhaSortMode.defaultOrder;
   GolhaSourceFilter _sourceFilter = GolhaSourceFilter.all;
 
@@ -725,7 +833,13 @@ class _GolhaAppState extends State<GolhaApp> {
     final lastId = prefs.getString(_lastTrackIdKey);
     final lastSec = prefs.getInt(_lastPositionSecKey) ?? 0;
     final cloudUrl = prefs.getString(_cloudFeedUrlKey) ?? '';
-    final visualizerPref = prefs.getBool(_lightVisualizerKey) ?? true;
+    final savedThemeName =
+        prefs.getString(_visualizerThemeKey) ?? GolhaVisualizerTheme.traditionalGold.name;
+
+    final loadedTheme = GolhaVisualizerTheme.values.firstWhere(
+      (e) => e.name == savedThemeName,
+      orElse: () => GolhaVisualizerTheme.traditionalGold,
+    );
 
     final loadedCustomTracks = <GolhaTrack>[];
     for (final item in rawCustomTracks) {
@@ -749,17 +863,32 @@ class _GolhaAppState extends State<GolhaApp> {
       _lastPlayedTrackId = lastId;
       _lastPlayedSeconds = lastSec;
       _cloudFeedUrl = cloudUrl;
-      _lightVisualizerEnabled = visualizerPref;
+      _visualizerTheme = loadedTheme;
     });
     (_audioHandler as GolhaAudioHandler).updatePlaylist(_tracks);
   }
 
-  Future<void> _toggleLightVisualizer() async {
-    final next = !_lightVisualizerEnabled;
-    setState(() => _lightVisualizerEnabled = next);
+  String _visualizerThemeName(GolhaVisualizerTheme t) {
+    return switch (t) {
+      GolhaVisualizerTheme.traditionalGold => 'طلایی سنتی',
+      GolhaVisualizerTheme.emeraldTurquoise => 'زمردی و فیروزه‌ای',
+      GolhaVisualizerTheme.warmNight => 'طیف گرم شبانه',
+      GolhaVisualizerTheme.off => 'خاموش',
+    };
+  }
+
+  Future<void> _cycleVisualizerTheme() async {
+    final next = switch (_visualizerTheme) {
+      GolhaVisualizerTheme.traditionalGold =>
+        GolhaVisualizerTheme.emeraldTurquoise,
+      GolhaVisualizerTheme.emeraldTurquoise => GolhaVisualizerTheme.warmNight,
+      GolhaVisualizerTheme.warmNight => GolhaVisualizerTheme.off,
+      GolhaVisualizerTheme.off => GolhaVisualizerTheme.traditionalGold,
+    };
+    setState(() => _visualizerTheme = next);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_lightVisualizerKey, next);
-    _showMessage(next ? 'رقص نور فعال شد.' : 'رقص نور خاموش شد.');
+    await prefs.setString(_visualizerThemeKey, next.name);
+    _showMessage('رقص نور: ${_visualizerThemeName(next)}');
   }
 
   Future<void> _saveFavorites() async {
@@ -1071,74 +1200,65 @@ class _GolhaAppState extends State<GolhaApp> {
     });
   }
 
-  Future<void> _showEditCustomTrackDialog(
+  Future<void> _showEditTrackMetadataDialog(
     BuildContext ctx,
     GolhaTrack track,
   ) async {
     final titleCtrl = TextEditingController(text: track.title);
+    final modeCtrl = TextEditingController(text: track.modeOrAvaz);
     final descCtrl = TextEditingController(text: track.description);
+    final noteCtrl = TextEditingController(text: track.note);
     final urlCtrl = TextEditingController(text: track.url ?? '');
+    final selectedTags = Set<String>.from(track.tags);
 
     final updated = await showDialog<GolhaTrack>(
       context: ctx,
       builder: (dialogCtx) {
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: AlertDialog(
-            backgroundColor: const Color(0xFF042928),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            title: const Text(
-              'ویرایش مشخصات برنامه',
-              style: TextStyle(
-                color: Color(0xFFE5B84B),
-                fontSize: 15.5,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: titleCtrl,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                    decoration: const InputDecoration(
-                      labelText: 'عنوان برنامه',
-                      labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
-                      enabledBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: Colors.white24),
-                      ),
-                      focusedBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xFFE5B84B)),
-                      ),
-                    ),
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: AlertDialog(
+                backgroundColor: const Color(0xFF042928),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+                title: const Text(
+                  'ویرایش دستگاه، یادداشت و برچسب‌ها',
+                  style: TextStyle(
+                    color: Color(0xFFE5B84B),
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
                   ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: descCtrl,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                    decoration: const InputDecoration(
-                      labelText: 'توضیحات یا دستگاه',
-                      labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
-                      enabledBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: Colors.white24),
-                      ),
-                      focusedBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xFFE5B84B)),
-                      ),
-                    ),
-                  ),
-                  if (!track.hasLocalFile) ...[
-                    const SizedBox(height: 10),
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: TextField(
-                        controller: urlCtrl,
-                        keyboardType: TextInputType.url,
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                ),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (track.isCustom)
+                        TextField(
+                          controller: titleCtrl,
+                          style:
+                              const TextStyle(color: Colors.white, fontSize: 13),
+                          decoration: const InputDecoration(
+                            labelText: 'عنوان برنامه',
+                            labelStyle:
+                                TextStyle(color: Colors.white70, fontSize: 12),
+                            enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.white24),
+                            ),
+                            focusedBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: modeCtrl,
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 13),
                         decoration: const InputDecoration(
-                          labelText: 'Audio URL (https://...)',
+                          labelText: 'دستگاه یا آواز (مثلاً: شور، همایون، ماهور)',
                           labelStyle:
                               TextStyle(color: Colors.white70, fontSize: 12),
                           enabledBorder: UnderlineInputBorder(
@@ -1149,52 +1269,160 @@ class _GolhaAppState extends State<GolhaApp> {
                           ),
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: descCtrl,
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 13),
+                        decoration: const InputDecoration(
+                          labelText: 'توضیحات کوتاه',
+                          labelStyle:
+                              TextStyle(color: Colors.white70, fontSize: 12),
+                          enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white24),
+                          ),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: noteCtrl,
+                        maxLines: 2,
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 13),
+                        decoration: const InputDecoration(
+                          labelText: 'یادداشت شخصی',
+                          labelStyle:
+                              TextStyle(color: Colors.white70, fontSize: 12),
+                          enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white24),
+                          ),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                          ),
+                        ),
+                      ),
+                      if (track.isCustom && !track.hasLocalFile) ...[
+                        const SizedBox(height: 8),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: TextField(
+                            controller: urlCtrl,
+                            keyboardType: TextInputType.url,
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 12.5),
+                            decoration: const InputDecoration(
+                              labelText: 'Audio URL (https://...)',
+                              labelStyle: TextStyle(
+                                  color: Colors.white70, fontSize: 12),
+                              enabledBorder: UnderlineInputBorder(
+                                borderSide: BorderSide(color: Colors.white24),
+                              ),
+                              focusedBorder: UnderlineInputBorder(
+                                borderSide:
+                                    BorderSide(color: Color(0xFFE5B84B)),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      const Text(
+                        'برچسب‌ها:',
+                        style: TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: _availableGolhaTags.map((tag) {
+                          final active = selectedTags.contains(tag);
+                          return FilterChip(
+                            label: Text(tag, style: const TextStyle(fontSize: 11)),
+                            selected: active,
+                            selectedColor: const Color(0xFFE5B84B),
+                            checkmarkColor: const Color(0xFF042928),
+                            backgroundColor: const Color(0xFF0A4F4E),
+                            labelStyle: TextStyle(
+                              color: active
+                                  ? const Color(0xFF042928)
+                                  : Colors.white,
+                              fontWeight:
+                                  active ? FontWeight.bold : FontWeight.normal,
+                            ),
+                            onSelected: (val) {
+                              setDialogState(() {
+                                if (val) {
+                                  selectedTags.add(tag);
+                                } else {
+                                  selectedTags.remove(tag);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogCtx),
+                    child: const Text('انصراف',
+                        style: TextStyle(color: Colors.white70)),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFE5B84B),
+                      foregroundColor: const Color(0xFF042928),
                     ),
-                  ],
+                    onPressed: () {
+                      final nextTitle =
+                          track.isCustom ? titleCtrl.text.trim() : track.title;
+                      if (nextTitle.isEmpty) {
+                        _showMessage('عنوان برنامه نمی‌تواند خالی باشد.');
+                        return;
+                      }
+                      final nextUrl =
+                          track.hasLocalFile ? track.url : urlCtrl.text.trim();
+                      final finalTags = selectedTags.isEmpty
+                          ? const <String>['سنتی']
+                          : selectedTags.toList();
+                      Navigator.pop(
+                        dialogCtx,
+                        track.copyWith(
+                          title: nextTitle,
+                          modeOrAvaz: modeCtrl.text.trim().isEmpty
+                              ? track.modeOrAvaz
+                              : modeCtrl.text.trim(),
+                          description: descCtrl.text.trim().isEmpty
+                              ? track.description
+                              : descCtrl.text.trim(),
+                          note: noteCtrl.text.trim(),
+                          tags: finalTags,
+                          url: nextUrl == null || nextUrl.isEmpty
+                              ? null
+                              : nextUrl,
+                        ),
+                      );
+                    },
+                    child: const Text('ذخیره'),
+                  ),
                 ],
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogCtx),
-                child:
-                    const Text('انصراف', style: TextStyle(color: Colors.white70)),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFE5B84B),
-                  foregroundColor: const Color(0xFF042928),
-                ),
-                onPressed: () {
-                  final nextTitle = titleCtrl.text.trim();
-                  if (nextTitle.isEmpty) {
-                    _showMessage('عنوان برنامه نمی‌تواند خالی باشد.');
-                    return;
-                  }
-                  final nextUrl =
-                      track.hasLocalFile ? track.url : urlCtrl.text.trim();
-                  Navigator.pop(
-                    dialogCtx,
-                    track.copyWith(
-                      title: nextTitle,
-                      description: descCtrl.text.trim().isEmpty
-                          ? track.description
-                          : descCtrl.text.trim(),
-                      url: nextUrl == null || nextUrl.isEmpty ? null : nextUrl,
-                    ),
-                  );
-                },
-                child: const Text('ذخیره'),
-              ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       titleCtrl.dispose();
+      modeCtrl.dispose();
       descCtrl.dispose();
+      noteCtrl.dispose();
       urlCtrl.dispose();
     });
 
@@ -1203,13 +1431,13 @@ class _GolhaAppState extends State<GolhaApp> {
     if (idx < 0) return;
 
     setState(() {
-      _tracks[idx] = updated;
+      _tracks[idx] = updated.copyWith(isCustom: true);
     });
     final handler = _audioHandler as GolhaAudioHandler;
     handler.updatePlaylist(_tracks);
-    handler.syncCurrentTrackMetadata(updated);
+    handler.syncCurrentTrackMetadata(_tracks[idx]);
     await _saveCustomTracks();
-    _showMessage('مشخصات «${updated.title}» به‌روزرسانی شد.');
+    _showMessage('مشخصات «${updated.title}» ذخیره شد.');
   }
 
   Future<void> _removeCustomTrack(GolhaTrack track) async {
@@ -1233,131 +1461,216 @@ class _GolhaAppState extends State<GolhaApp> {
 
   Future<void> _showAddTrackDialog(BuildContext ctx) async {
     final titleCtrl = TextEditingController();
+    final modeCtrl = TextEditingController(text: 'دستگاه شور');
     final descCtrl = TextEditingController();
+    final noteCtrl = TextEditingController();
     final urlCtrl = TextEditingController();
+    final selectedTags = <String>{'گل‌ها', 'سنتی'};
 
     final created = await showDialog<GolhaTrack>(
       context: ctx,
       builder: (dialogCtx) {
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: AlertDialog(
-            backgroundColor: const Color(0xFF042928),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            title: const Text(
-              'افزودن برنامه یا لینک گلها',
-              style: TextStyle(
-                color: Color(0xFFE5B84B),
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: titleCtrl,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                    decoration: const InputDecoration(
-                      labelText: 'عنوان برنامه (الزامی)',
-                      labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
-                      enabledBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: Colors.white24),
-                      ),
-                      focusedBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xFFE5B84B)),
-                      ),
-                    ),
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: AlertDialog(
+                backgroundColor: const Color(0xFF042928),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+                title: const Text(
+                  'افزودن برنامه یا لینک گلها',
+                  style: TextStyle(
+                    color: Color(0xFFE5B84B),
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                   ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: descCtrl,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                    decoration: const InputDecoration(
-                      labelText: 'دستگاه، آواز یا توضیحات',
-                      labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
-                      enabledBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: Colors.white24),
-                      ),
-                      focusedBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xFFE5B84B)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: TextField(
-                      controller: urlCtrl,
-                      keyboardType: TextInputType.url,
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
-                      decoration: const InputDecoration(
-                        labelText: 'Direct Audio URL (https://...)',
-                        hintText: 'https://.../track.mp3',
-                        hintStyle:
-                            TextStyle(color: Colors.white38, fontSize: 12),
-                        labelStyle:
-                            TextStyle(color: Colors.white70, fontSize: 12),
-                        enabledBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white24),
-                        ),
-                        focusedBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                ),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextField(
+                        controller: titleCtrl,
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 13),
+                        decoration: const InputDecoration(
+                          labelText: 'عنوان برنامه (الزامی)',
+                          labelStyle:
+                              TextStyle(color: Colors.white70, fontSize: 12),
+                          enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white24),
+                          ),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                          ),
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: modeCtrl,
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 13),
+                        decoration: const InputDecoration(
+                          labelText: 'دستگاه یا آواز',
+                          labelStyle:
+                              TextStyle(color: Colors.white70, fontSize: 12),
+                          enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white24),
+                          ),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: descCtrl,
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 13),
+                        decoration: const InputDecoration(
+                          labelText: 'توضیحات',
+                          labelStyle:
+                              TextStyle(color: Colors.white70, fontSize: 12),
+                          enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white24),
+                          ),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: noteCtrl,
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 13),
+                        decoration: const InputDecoration(
+                          labelText: 'یادداشت شخصی (اختیاری)',
+                          labelStyle:
+                              TextStyle(color: Colors.white70, fontSize: 12),
+                          enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white24),
+                          ),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: TextField(
+                          controller: urlCtrl,
+                          keyboardType: TextInputType.url,
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 12.5),
+                          decoration: const InputDecoration(
+                            labelText: 'Direct Audio URL (https://...)',
+                            hintText: 'https://.../track.mp3',
+                            hintStyle:
+                                TextStyle(color: Colors.white38, fontSize: 12),
+                            labelStyle:
+                                TextStyle(color: Colors.white70, fontSize: 12),
+                            enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.white24),
+                            ),
+                            focusedBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Color(0xFFE5B84B)),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: _availableGolhaTags.map((tag) {
+                          final active = selectedTags.contains(tag);
+                          return FilterChip(
+                            label: Text(tag, style: const TextStyle(fontSize: 11)),
+                            selected: active,
+                            selectedColor: const Color(0xFFE5B84B),
+                            checkmarkColor: const Color(0xFF042928),
+                            backgroundColor: const Color(0xFF0A4F4E),
+                            labelStyle: TextStyle(
+                              color: active
+                                  ? const Color(0xFF042928)
+                                  : Colors.white,
+                            ),
+                            onSelected: (val) {
+                              setDialogState(() {
+                                if (val) {
+                                  selectedTags.add(tag);
+                                } else {
+                                  selectedTags.remove(tag);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogCtx),
+                    child: const Text('انصراف',
+                        style: TextStyle(color: Colors.white70)),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFE5B84B),
+                      foregroundColor: const Color(0xFF042928),
                     ),
+                    onPressed: () {
+                      final title = titleCtrl.text.trim();
+                      if (title.isEmpty) {
+                        _showMessage('لطفاً عنوان برنامه را وارد کنید.');
+                        return;
+                      }
+                      final rawUrl = urlCtrl.text.trim();
+                      final desc = descCtrl.text.trim().isEmpty
+                          ? (rawUrl.isEmpty
+                              ? 'برنامه افزوده‌شده با نغمه داخلی'
+                              : 'پخش از فضای ابری')
+                          : descCtrl.text.trim();
+                      Navigator.pop(
+                        dialogCtx,
+                        GolhaTrack(
+                          id: 'custom_${DateTime.now().millisecondsSinceEpoch}',
+                          title: title,
+                          modeOrAvaz: modeCtrl.text.trim().isEmpty
+                              ? 'دستگاه شور'
+                              : modeCtrl.text.trim(),
+                          description: desc,
+                          note: noteCtrl.text.trim(),
+                          tags: selectedTags.isEmpty
+                              ? const <String>['سنتی']
+                              : selectedTags.toList(),
+                          url: rawUrl.isEmpty ? null : rawUrl,
+                          notesHz: const [293.66, 392.0, 440.0, 523.25],
+                          isCustom: true,
+                        ),
+                      );
+                    },
+                    child: const Text('افزودن'),
                   ),
                 ],
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogCtx),
-                child:
-                    const Text('انصراف', style: TextStyle(color: Colors.white70)),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFE5B84B),
-                  foregroundColor: const Color(0xFF042928),
-                ),
-                onPressed: () {
-                  final title = titleCtrl.text.trim();
-                  if (title.isEmpty) {
-                    _showMessage('لطفاً عنوان برنامه را وارد کنید.');
-                    return;
-                  }
-                  final rawUrl = urlCtrl.text.trim();
-                  final desc = descCtrl.text.trim().isEmpty
-                      ? (rawUrl.isEmpty
-                          ? 'برنامه افزوده‌شده با نغمه داخلی'
-                          : 'پخش از فضای ابری')
-                      : descCtrl.text.trim();
-                  Navigator.pop(
-                    dialogCtx,
-                    GolhaTrack(
-                      id: 'custom_${DateTime.now().millisecondsSinceEpoch}',
-                      title: title,
-                      description: desc,
-                      url: rawUrl.isEmpty ? null : rawUrl,
-                      notesHz: const [293.66, 392.0, 440.0, 523.25],
-                      isCustom: true,
-                    ),
-                  );
-                },
-                child: const Text('افزودن'),
-              ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       titleCtrl.dispose();
+      modeCtrl.dispose();
       descCtrl.dispose();
+      noteCtrl.dispose();
       urlCtrl.dispose();
     });
 
@@ -1390,7 +1703,10 @@ class _GolhaAppState extends State<GolhaApp> {
           GolhaTrack(
             id: 'local_${DateTime.now().millisecondsSinceEpoch}_$i',
             title: cleanTitle,
+            modeOrAvaz: 'فایل صوتی گوشی',
             description: 'فایل صوتی از حافظه گوشی',
+            note: 'افزوده‌شده از حافظه داخلی',
+            tags: const <String>['سنتی'],
             filePath: path,
             notesHz: const [293.66, 369.99, 440.0, 587.33],
             isCustom: true,
@@ -1418,6 +1734,7 @@ class _GolhaAppState extends State<GolhaApp> {
     _searchController.clear();
     setState(() {
       _query = '';
+      _selectedTag = null;
       _onlyFavorites = false;
       _sourceFilter = GolhaSourceFilter.all;
       _sortMode = GolhaSortMode.defaultOrder;
@@ -1585,9 +1902,15 @@ class _GolhaAppState extends State<GolhaApp> {
       if (_sourceFilter == GolhaSourceFilter.cloudOrLink && !track.hasCloudUrl) {
         return false;
       }
+      if (_selectedTag != null && !track.tags.contains(_selectedTag)) {
+        return false;
+      }
       if (q.isEmpty) return true;
       return track.title.toLowerCase().contains(q) ||
+          track.modeOrAvaz.toLowerCase().contains(q) ||
           track.description.toLowerCase().contains(q) ||
+          track.note.toLowerCase().contains(q) ||
+          track.tags.any((tag) => tag.toLowerCase().contains(q)) ||
           track.sourceBadge.toLowerCase().contains(q);
     }).toList();
 
@@ -1709,6 +2032,7 @@ class _GolhaAppState extends State<GolhaApp> {
               ),
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
@@ -1759,6 +2083,20 @@ class _GolhaAppState extends State<GolhaApp> {
                                 ),
                               ),
                               const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 5, vertical: 1.5),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF063B3A),
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: Text(
+                                  track.modeOrAvaz,
+                                  style: const TextStyle(
+                                      color: Colors.white70, fontSize: 9.5),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
                                   track.description,
@@ -1773,20 +2111,20 @@ class _GolhaAppState extends State<GolhaApp> {
                         ],
                       ),
                     ),
-                    if (track.isCustom) ...[
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        constraints:
-                            const BoxConstraints(minWidth: 30, minHeight: 30),
-                        padding: EdgeInsets.zero,
-                        tooltip: 'ویرایش مشخصات',
-                        icon: const Icon(
-                          Icons.edit_outlined,
-                          color: Colors.white70,
-                          size: 18,
-                        ),
-                        onPressed: () => _showEditCustomTrackDialog(ctx, track),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      constraints:
+                          const BoxConstraints(minWidth: 30, minHeight: 30),
+                      padding: EdgeInsets.zero,
+                      tooltip: 'ویرایش دستگاه، یادداشت و برچسب',
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        color: Colors.white70,
+                        size: 18,
                       ),
+                      onPressed: () => _showEditTrackMetadataDialog(ctx, track),
+                    ),
+                    if (track.isCustom)
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         constraints:
@@ -1800,7 +2138,6 @@ class _GolhaAppState extends State<GolhaApp> {
                         ),
                         onPressed: () => _removeCustomTrack(track),
                       ),
-                    ],
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       constraints:
@@ -1828,13 +2165,47 @@ class _GolhaAppState extends State<GolhaApp> {
                     ),
                   ],
                 ),
+                if (track.note.trim().isNotEmpty || track.tags.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 5,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      for (final tag in track.tags)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF063B3A),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                                color: const Color(0x55E5B84B), width: 0.7),
+                          ),
+                          child: Text(
+                            '#$tag',
+                            style: const TextStyle(
+                                color: Color(0xFFE5B84B), fontSize: 10),
+                          ),
+                        ),
+                      if (track.note.trim().isNotEmpty)
+                        Text(
+                          track.note,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: Colors.white60, fontSize: 10.5),
+                        ),
+                    ],
+                  ),
+                ],
                 if (isCurrentTrack) ...[
                   const SizedBox(height: 6),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: GolhaLightVisualizer(
                       isPlaying: isPlaying,
-                      enabled: _lightVisualizerEnabled,
+                      theme: _visualizerTheme,
                       barCount: 22,
                       height: 20,
                     ),
@@ -1875,12 +2246,12 @@ class _GolhaAppState extends State<GolhaApp> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (_lightVisualizerEnabled)
+                  if (_visualizerTheme != GolhaVisualizerTheme.off)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 5),
                       child: GolhaLightVisualizer(
                         isPlaying: isPlaying,
-                        enabled: _lightVisualizerEnabled,
+                        theme: _visualizerTheme,
                         barCount: 28,
                         height: 18,
                       ),
@@ -1907,7 +2278,7 @@ class _GolhaAppState extends State<GolhaApp> {
                                 ),
                               ),
                               Text(
-                                activeTrack.description,
+                                '${activeTrack.modeOrAvaz} • ${activeTrack.description}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -1921,15 +2292,16 @@ class _GolhaAppState extends State<GolhaApp> {
                           constraints:
                               const BoxConstraints(minWidth: 28, minHeight: 28),
                           padding: EdgeInsets.zero,
-                          tooltip: 'رقص نور',
+                          tooltip:
+                              'رقص نور (${_visualizerThemeName(_visualizerTheme)})',
                           icon: Icon(
                             Icons.auto_awesome,
                             size: 17,
-                            color: _lightVisualizerEnabled
+                            color: _visualizerTheme != GolhaVisualizerTheme.off
                                 ? const Color(0xFFE5B84B)
                                 : Colors.white54,
                           ),
-                          onPressed: _toggleLightVisualizer,
+                          onPressed: _cycleVisualizerTheme,
                         ),
                         IconButton(
                           visualDensity: VisualDensity.compact,
@@ -2054,6 +2426,7 @@ class _GolhaAppState extends State<GolhaApp> {
         border: Border.all(color: Colors.white24),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
@@ -2064,9 +2437,9 @@ class _GolhaAppState extends State<GolhaApp> {
                   controller: _searchController,
                   style: const TextStyle(color: Colors.white, fontSize: 13),
                   decoration: InputDecoration(
-                    hintText: 'جستجو در برنامه‌های گلها...',
+                    hintText: 'جستجو در نام، دستگاه، یادداشت یا برچسب...',
                     hintStyle:
-                        const TextStyle(color: Colors.white54, fontSize: 12.5),
+                        const TextStyle(color: Colors.white54, fontSize: 12),
                     border: InputBorder.none,
                     isDense: true,
                     suffixIcon: _query.isNotEmpty
@@ -2138,6 +2511,36 @@ class _GolhaAppState extends State<GolhaApp> {
               ),
             ],
           ),
+          const SizedBox(height: 4),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: _availableGolhaTags.map((tag) {
+                final isSelected = _selectedTag == tag;
+                return Padding(
+                  padding: const EdgeInsets.only(left: 6),
+                  child: ChoiceChip(
+                    label: Text(tag, style: const TextStyle(fontSize: 10.5)),
+                    selected: isSelected,
+                    selectedColor: const Color(0xFFE5B84B),
+                    backgroundColor: const Color(0xFF063B3A),
+                    labelStyle: TextStyle(
+                      color: isSelected
+                          ? const Color(0xFF042928)
+                          : Colors.white70,
+                      fontWeight:
+                          isSelected ? FontWeight.bold : FontWeight.normal,
+                    ),
+                    onSelected: (sel) {
+                      setState(() {
+                        _selectedTag = sel ? tag : null;
+                      });
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
           if (showResume) ...[
             const Divider(color: Colors.white12, height: 8),
             Row(
@@ -2175,6 +2578,7 @@ class _GolhaAppState extends State<GolhaApp> {
   Widget build(BuildContext context) {
     final tracks = _filteredTracks;
     final hasActiveFilter = _query.trim().isNotEmpty ||
+        _selectedTag != null ||
         _onlyFavorites ||
         _sourceFilter != GolhaSourceFilter.all ||
         _sortMode != GolhaSortMode.defaultOrder;
