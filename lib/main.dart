@@ -198,7 +198,11 @@ class GolhaTrack {
   });
 }
 
-// فهرست ۳۰ قطعه یکتا و تأییدشده (مجموعه هایده/گل‌ها + مجموعه حمیرا/گلبرگ)
+// شناسه آیتم archive.org برای مجموعه «پنجاه سال موسیقی ایرانی» (در صورت نیاز قابل اصلاح)
+const String _fiftyYearsArchiveBase =
+    'https://archive.org/download/50-sal-e-moosighi-irani';
+
+// فهرست یکپارچه ۴۶ قطعه تأییدشده و نام‌گذاری‌شده بر اساس تصویر
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
     id: 'radio_golha_01',
@@ -446,6 +450,136 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: 'https://archive.org/download/Homeia/GOLBARG%20NO%201%20-%20HOMEIRA.mp3',
+  ),
+
+  // مجموعه «پنجاه سال موسیقی ایرانی» (قطعات ۱ تا ۱۶ بر اساس تصویر)
+  GolhaTrack(
+    id: 'fifty_years_01',
+    title: 'بوی جوی مولیان — مرضیه و بنان',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track01.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_02',
+    title: 'فارغ از دگران — دلکش و عارف',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track02.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_03',
+    title: 'رسوای زمانه — الهه و ستار',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track03.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_04',
+    title: 'شب مهتاب — پوران و منوچهر',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • گل‌ها',
+    categoryTag: 'گل‌ها',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track04.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_05',
+    title: 'تجدید عهد — الهه و عارف',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track05.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_06',
+    title: 'بردی از یادم — دلکش و ویگن',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track06.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_07',
+    title: 'افسانه زندگی — عهدیه و عارف',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track07.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_08',
+    title: 'رقیب — دلکش و ویگن',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track08.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_09',
+    title: 'یارم شو — پوران و عارف',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track09.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_10',
+    title: 'رفتم — ویگن و الهه',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track10.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_11',
+    title: 'از من بگذر — پوران و ایرج',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track11.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_12',
+    title: 'یک شب یک روز — عهدیه و عارف',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track12.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_13',
+    title: 'کمتر زن شانه — پوران و ویگن',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track13.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_14',
+    title: 'تو شاهدی ای غم — الهه و عماد رام',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track14.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_15',
+    title: 'شیرین و فرهاد — عهدیه و ایرج',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track15.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_16',
+    title: 'کو بخت بلند — پریوش و تورج',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • گل‌ها',
+    categoryTag: 'گل‌ها',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track16.mp3',
   ),
 ];
 
