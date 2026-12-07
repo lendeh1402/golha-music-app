@@ -239,7 +239,11 @@ const String _fiftyYears7ArchiveBase = 'https://archive.org/download/50sal7';
 const String _fiftyYears8ArchiveBase =
     'https://dn711305.ca.archive.org/0/items/50salmusic8';
 
-// فهرست یکپارچه ۹۵ قطعه تأییدشده
+// آدرس مستقیم پوشه مجموعه «پنجاه سال موسیقی ایرانی ۱» (50salmusic)
+const String _fiftyYears1ArchiveBase =
+    'https://dn720900.ca.archive.org/0/items/50salmusic';
+
+// فهرست یکپارچه ۱۰۵ قطعه تأییدشده
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
     id: 'radio_golha_01',
@@ -1209,6 +1213,108 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     singers: ['کوروش یغمایی'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_fiftyYears8ArchiveBase/Track16.mp3',
+  ),
+
+  // مجموعه «پنجاه سال موسیقی ایرانی ۱» (50salmusic — Track1 تا Track10)
+  GolhaTrack(
+    id: 'fifty_years_1_01',
+    title: 'مرضیه — بهار دلنشین',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['مرضیه'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track1.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_02',
+    title: 'هایده — سوغاتی',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['هایده'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track2.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_03',
+    title: 'حمیرا — در به در',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['حمیرا'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track3.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_04',
+    title: 'مهستی — سپیده دم',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['مهستی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track4.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_05',
+    title: 'الهه — گل گندم',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • گل‌ها',
+    categoryTag: 'گل‌ها',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['الهه'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track5.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_06',
+    title: 'سیمین غانم — گل پونه‌ها',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • گل‌ها',
+    categoryTag: 'گل‌ها',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['سیمین غانم'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track6.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_07',
+    title: 'سیما بینا — لالایی',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['سیما بینا'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track7.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_08',
+    title: 'دلکش — الهه ناز',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['دلکش'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track8.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_09',
+    title: 'پوران — خزان',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['پوران'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track9.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_10',
+    title: 'عهدیه — بوی عیدی',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['عهدیه'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track10.mp3',
   ),
 ];
 
