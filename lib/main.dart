@@ -216,7 +216,11 @@ const String _marziehArchiveBase = 'https://archive.org/download/Marzieh';
 // آدرس مستقیم پوشه مجموعه «پنجاه سال موسیقی ایرانی ۷» (50sal7)
 const String _fiftyYears7ArchiveBase = 'https://archive.org/download/50sal7';
 
-// فهرست یکپارچه ۷۹ قطعه تأییدشده
+// آدرس مستقیم پوشه مجموعه «پنجاه سال موسیقی ایرانی ۸» (50salmusic8)
+const String _fiftyYears8ArchiveBase =
+    'https://dn711305.ca.archive.org/0/items/50salmusic8';
+
+// فهرست یکپارچه ۹۵ قطعه تأییدشده
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
     id: 'radio_golha_01',
@@ -866,6 +870,136 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_fiftyYears7ArchiveBase/Track11.mp3',
+  ),
+
+  // مجموعه «پنجاه سال موسیقی ایرانی ۸» (50salmusic8 — قطعات ۱ تا ۱۶)
+  GolhaTrack(
+    id: 'fifty_years_8_01',
+    title: 'حسن گل نراقی — مرا ببوس',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track01.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_02',
+    title: 'جمشید شیبانی — سیمین بری',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track02.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_03',
+    title: 'حسن گل نراقی — ستاره مرد',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track03.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_04',
+    title: 'عباس مهرپویا — مرگ قو',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track04.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_05',
+    title: 'محمد نوری — آرزوها',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track05.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_06',
+    title: 'ویگن — مهتاب',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • گل‌ها',
+    categoryTag: 'گل‌ها',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track06.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_07',
+    title: 'منوچهر سخایی — نامزدی',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track07.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_08',
+    title: 'روانبخش — بدگمان',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track08.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_09',
+    title: 'آرتوش — سنگ قبر آرزو',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track09.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_10',
+    title: 'عارف — دریاچه نور',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track10.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_11',
+    title: 'ستار — همسفر',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track11.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_12',
+    title: 'داریوش — رهگذار عمر',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track12.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_13',
+    title: 'فرامرز اصلانی — آهوی وحشی',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track13.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_14',
+    title: 'فریدون فروغی — نیاز',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track14.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_15',
+    title: 'عماد رام — فرنگیس',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track15.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_16',
+    title: 'کوروش یغمایی — گل یخ',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track16.mp3',
   ),
 ];
 
