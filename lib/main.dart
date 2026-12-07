@@ -198,11 +198,15 @@ class GolhaTrack {
   });
 }
 
-// آدرس مستقیم پوشه مجموعه «پنجاه سال موسیقی ایرانی» (50salmusic6)
+// شناسه واقعی آیتم archive.org برای مجموعه «پنجاه سال موسیقی ایرانی» (50salmusic6)
 const String _fiftyYearsArchiveBase =
     'https://dn711004.ca.archive.org/0/items/50salmusic6';
 
-// فهرست یکپارچه ۴۶ قطعه تأییدشده
+// آدرس مستقیم پوشه مجموعه پریسا
+const String _parisaArchiveBase =
+    'https://dn710707.ca.archive.org/0/items/Parisa';
+
+// فهرست یکپارچه ۵۴ قطعه تأییدشده
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
     id: 'radio_golha_01',
@@ -580,6 +584,72 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_fiftyYearsArchiveBase/Track16.mp3',
+  ),
+
+  // مجموعه پریسا (قطعات ۱ تا ۸)
+  GolhaTrack(
+    id: 'parisa_01',
+    title: 'قطعه اول — آواز و موسیقی سنتی (پریسا)',
+    modeOrAvaz: 'آواز سنتی • پریسا',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_parisaArchiveBase/Track%20%201.mp3',
+  ),
+  GolhaTrack(
+    id: 'parisa_02',
+    title: 'قطعه دوم — آواز و موسیقی سنتی (پریسا)',
+    modeOrAvaz: 'آواز سنتی • پریسا',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_parisaArchiveBase/Track%20%202.mp3',
+  ),
+  GolhaTrack(
+    id: 'parisa_03',
+    title: 'قطعه سوم — آواز و موسیقی سنتی (پریسا)',
+    modeOrAvaz: 'آواز سنتی • پریسا',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_parisaArchiveBase/Track%20%203.mp3',
+  ),
+  GolhaTrack(
+    id: 'parisa_04',
+    title: 'قطعه چهارم — آواز و موسیقی سنتی (پریسا)',
+    modeOrAvaz: 'آواز سنتی • پریسا',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_parisaArchiveBase/Track%20%204.mp3',
+  ),
+  GolhaTrack(
+    id: 'parisa_05',
+    title: 'قطعه پنجم — آواز و موسیقی سنتی (پریسا)',
+    modeOrAvaz: 'آواز سنتی • پریسا',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_parisaArchiveBase/Track%20%205.mp3',
+  ),
+  GolhaTrack(
+    id: 'parisa_06',
+    title: 'قطعه ششم — آواز و موسیقی سنتی (پریسا)',
+    modeOrAvaz: 'آواز سنتی • پریسا',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_parisaArchiveBase/Track%20%206.mp3',
+  ),
+  GolhaTrack(
+    id: 'parisa_07',
+    title: 'قطعه هفتم — آواز و موسیقی سنتی (پریسا)',
+    modeOrAvaz: 'آواز سنتی • پریسا',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_parisaArchiveBase/Track%20%207.mp3',
+  ),
+  GolhaTrack(
+    id: 'parisa_08',
+    title: 'قطعه هشتم — آواز و موسیقی سنتی (پریسا)',
+    modeOrAvaz: 'آواز سنتی • پریسا',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_parisaArchiveBase/Track%20%208.mp3',
   ),
 ];
 
