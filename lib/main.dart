@@ -198,7 +198,7 @@ class GolhaTrack {
   });
 }
 
-// فهرست یکپارچه ۱۷ قطعه تأییدشده (۱۴ قطعه مجموعه + ۳ قطعه سالم حمیرا)
+// فهرست ۳۰ قطعه یکتا و تأییدشده (مجموعه هایده/گل‌ها + مجموعه حمیرا/گلبرگ)
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
     id: 'radio_golha_01',
@@ -321,7 +321,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   ),
   GolhaTrack(
     id: 'radio_homeyra_golbarg_2',
-    title: 'گلبرگ — حمیرا و فرهنگ شریف',
+    title: 'گلبرگ ۲ — حمیرا و فرهنگ شریف',
     modeOrAvaz: 'گلبرگ • آواز و ساز',
     categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
@@ -342,6 +342,110 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: 'https://archive.org/download/Homeia/500-golhaye-rangarang-homeira.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_dard_jodaee_1',
+    title: 'درد جدایی ۱ — حمیرا',
+    modeOrAvaz: 'آواز و تصنیف',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/DARDJODAEE%20no1%20-%20homeira.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_golbarg_malek_1',
+    title: 'گلبرگ ۱ — حمیرا و استاد ملک',
+    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/01GOLBARG%20OSTAD%20MALEK.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_golha_mohabat',
+    title: 'گل‌های محبت — حمیرا',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/golha%20mohabat%20-%20homeira.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_dard_jodaee_2',
+    title: 'درد جدایی ۲ — حمیرا',
+    modeOrAvaz: 'آواز و تصنیف',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/DARDJODAEE%20.no2%20-%20homeira.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_golbarg_2_1',
+    title: 'گلبرگ ۲ (بخش اول) — حمیرا',
+    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/2-1GOLBARG%20NUMBER.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_golbarg_2_2',
+    title: 'گلبرگ ۲ (بخش دوم) — حمیرا',
+    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/2-2GOLBARG%20NUMBER.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_golbarg_2_3',
+    title: 'گلبرگ ۲ (بخش سوم) — حمیرا',
+    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/2-3GOLBARG%20NUMBER.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_golbarg_3_1',
+    title: 'گلبرگ ۳ (بخش اول) — حمیرا',
+    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/3-1GOLBARG.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_golbarg_3_2',
+    title: 'گلبرگ ۳ (بخش دوم) — حمیرا',
+    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/3-2GOLBARG.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_golbarg_3_3',
+    title: 'گلبرگ ۳ (بخش سوم) — حمیرا',
+    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/3-3GOLBARG.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_golbarg_3_4',
+    title: 'گلبرگ ۳ (بخش چهارم) — حمیرا',
+    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/3-4GOLBARG.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_farsmusic_special',
+    title: 'مجموعه ویژه آواز و تصنیف — حمیرا',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/www.farsmusic.ir%20-%20Homeira.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_golbarg_no1',
+    title: 'گلبرگ شماره ۱ — حمیرا',
+    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/GOLBARG%20NO%201%20-%20HOMEIRA.mp3',
   ),
 ];
 
