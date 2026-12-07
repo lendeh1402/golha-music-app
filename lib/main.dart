@@ -198,10 +198,10 @@ class GolhaTrack {
   });
 }
 
-// فهرست قطعات یکتای برنامه‌های گل‌ها و آوازهای سنتی ایرانی
+// فهرست ۱۴ قطعه یکتا و تأییدشده برنامه‌های گل‌ها و آوازهای سنتی ایرانی
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
-    id: 'radio_golha_470',
+    id: 'radio_golha_01',
     title: 'گل‌های رنگارنگ ۴۷۰ — هایده و تجویدی',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
@@ -210,7 +210,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
         'https://archive.org/download/golh.hayede/470%20GOLHAYE%20RANGARANG%20HAYDEH%20TAJVIDI.mp3',
   ),
   GolhaTrack(
-    id: 'radio_golha_495',
+    id: 'radio_golha_02',
     title: 'گل‌های رنگارنگ ۴۹۵ — هایده و تجویدی',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
@@ -219,7 +219,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
         'https://archive.org/download/golh.hayede/495-GOLHAYE%20RANGARANG-HAYDEH%20-%20TAJVIDI.mp3',
   ),
   GolhaTrack(
-    id: 'radio_golha_506',
+    id: 'radio_golha_03',
     title: 'گل‌های رنگارنگ ۵۰۶ — هایده و قوامی',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
@@ -228,7 +228,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
         'https://archive.org/download/golh.hayede/506-GOLHAYE%20RANGARANG-GHAVMI%20-%20HAYDEH.mp3',
   ),
   GolhaTrack(
-    id: 'radio_golha_533',
+    id: 'radio_golha_04',
     title: 'گل‌های رنگارنگ ۵۳۳ — هایده و ایرج',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
@@ -237,7 +237,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
         'https://archive.org/download/golh.hayede/533-GOLHAYE%20RANGARANG-HAYDEH-IRAJ.mp3',
   ),
   GolhaTrack(
-    id: 'radio_golha_540',
+    id: 'radio_golha_05',
     title: 'گل‌های رنگارنگ ۵۴۰ — هایده، تجویدی و خوانساری',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
@@ -246,7 +246,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
         'https://archive.org/download/golh.hayede/540-GOLHAYE%20RANGARANG-HAYDEH-TAJVIDI-KHANSARY.mp3',
   ),
   GolhaTrack(
-    id: 'radio_afsane_shirin',
+    id: 'radio_golha_06',
     title: 'افسانه شیرین — شجریان، هایده و همایون خرم',
     modeOrAvaz: 'آواز و ارکستر گل‌ها',
     categoryTag: 'آواز',
@@ -255,7 +255,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
         'https://archive.org/download/golh.hayede/AFSANE01SHIRIN%20SHAJARIAN%20HAYDEH%20KHORAM.mp3',
   ),
   GolhaTrack(
-    id: 'radio_homeyra_golbarg_2',
+    id: 'radio_golha_07',
     title: 'گلبرگ — حمیرا و فرهنگ شریف',
     modeOrAvaz: 'گلبرگ • آواز و ساز',
     categoryTag: 'آواز',
@@ -263,7 +263,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     url: 'https://archive.org/download/Homeia/2Golbarg-Homeyra-FSharif.mp3',
   ),
   GolhaTrack(
-    id: 'radio_homeyra_460',
+    id: 'radio_golha_08',
     title: 'گل‌های رنگارنگ ۴۶۰ — حمیرا',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
@@ -271,7 +271,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     url: 'https://archive.org/download/Homeia/460-golhaye-rangarang-homeira.mp3',
   ),
   GolhaTrack(
-    id: 'radio_homeyra_500',
+    id: 'radio_golha_09',
     title: 'گل‌های رنگارنگ ۵۰۰ — حمیرا',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
@@ -279,7 +279,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     url: 'https://archive.org/download/Homeia/500-golhaye-rangarang-homeira.mp3',
   ),
   GolhaTrack(
-    id: 'radio_golha_471',
+    id: 'radio_golha_10',
     title: 'گل‌های رنگارنگ ۴۷۱ — هایده',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
@@ -288,7 +288,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
         'https://archive.org/download/golh.hayede/471%20GOLHAYE%20RANGARANG%20HAYDEH.mp3',
   ),
   GolhaTrack(
-    id: 'radio_golha_482',
+    id: 'radio_golha_11',
     title: 'گل‌های رنگارنگ ۴۸۲ — هایده',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
@@ -297,7 +297,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
         'https://archive.org/download/golh.hayede/482%20GOLHAYE%20RANGARANG%20HAYDEH.mp3',
   ),
   GolhaTrack(
-    id: 'radio_golha_515',
+    id: 'radio_golha_12',
     title: 'گل‌های رنگارنگ ۵۱۵ — هایده',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
@@ -306,7 +306,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
         'https://archive.org/download/golh.hayede/515%20GOLHAYE%20RANGARANG%20HAYDEH.mp3',
   ),
   GolhaTrack(
-    id: 'radio_golha_522',
+    id: 'radio_golha_13',
     title: 'گل‌های رنگارنگ ۵۲۲ — هایده',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
@@ -315,20 +315,12 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
         'https://archive.org/download/golh.hayede/522%20GOLHAYE%20RANGARANG%20HAYDEH.mp3',
   ),
   GolhaTrack(
-    id: 'radio_homeyra_golbarg_1',
+    id: 'radio_golha_14',
     title: 'گلبرگ ۱ — حمیرا',
     modeOrAvaz: 'گلبرگ • آواز و ساز',
     categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: 'https://archive.org/download/Homeia/1Golbarg-Homeyra.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_homeyra_golbarg_3',
-    title: 'گلبرگ ۳ — حمیرا',
-    modeOrAvaz: 'گلبرگ • آواز و ساز',
-    categoryTag: 'آواز',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/Homeia/3Golbarg-Homeyra.mp3',
   ),
 ];
 
