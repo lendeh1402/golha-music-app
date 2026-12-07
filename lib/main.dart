@@ -198,7 +198,7 @@ class GolhaTrack {
   });
 }
 
-// فهرست ۱۴ قطعه واقعی مجموعه با عنوان فارسی
+// فهرست یکپارچه ۱۷ قطعه تأییدشده (۱۴ قطعه مجموعه + ۳ قطعه سالم حمیرا)
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
     id: 'radio_golha_01',
@@ -251,8 +251,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     modeOrAvaz: 'آواز و ارکستر گل‌ها',
     categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/golh.hayede/AFSANE%20SHIRIN.mp3',
+    url: 'https://archive.org/download/golh.hayede/AFSANE%20SHIRIN.mp3',
   ),
   GolhaTrack(
     id: 'radio_golha_07',
@@ -319,6 +318,30 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: 'https://archive.org/download/golh.hayede/hayedeh.golhaye1-3ghorbat.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_golbarg_2',
+    title: 'گلبرگ — حمیرا و فرهنگ شریف',
+    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/2Golbarg-Homeyra-FSharif.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_460',
+    title: 'گل‌های رنگارنگ ۴۶۰ — حمیرا',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/460-golhaye-rangarang-homeira.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_homeyra_500',
+    title: 'گل‌های رنگارنگ ۵۰۰ — حمیرا',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/Homeia/500-golhaye-rangarang-homeira.mp3',
   ),
 ];
 
