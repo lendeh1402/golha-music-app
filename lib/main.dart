@@ -198,7 +198,7 @@ class GolhaTrack {
   });
 }
 
-// شناسه واقعی آیتم archive.org برای مجموعه «پنجاه سال موسیقی ایرانی» (50salmusic6)
+// شناسه واقعی آیتم archive.org برای مجموعه «پنجاه سال موسیقی ایرانی ۶» (50salmusic6)
 const String _fiftyYearsArchiveBase =
     'https://dn711004.ca.archive.org/0/items/50salmusic6';
 
@@ -210,7 +210,13 @@ const String _parisaArchiveBase =
 const String _radioIran37Cd4Base =
     'https://dn710605.ca.archive.org/0/items/Farsmusic.37Sal.radio.iran-cd.no-4';
 
-// فهرست یکپارچه ۶۲ قطعه تأییدشده
+// آدرس مستقیم پوشه مجموعه مرضیه
+const String _marziehArchiveBase = 'https://archive.org/download/Marzieh';
+
+// آدرس مستقیم پوشه مجموعه «پنجاه سال موسیقی ایرانی ۷» (50sal7)
+const String _fiftyYears7ArchiveBase = 'https://archive.org/download/50sal7';
+
+// فهرست یکپارچه ۷۹ قطعه تأییدشده
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
     id: 'radio_golha_01',
@@ -460,7 +466,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     url: 'https://archive.org/download/Homeia/GOLBARG%20NO%201%20-%20HOMEIRA.mp3',
   ),
 
-  // مجموعه «پنجاه سال موسیقی ایرانی» (50salmusic6)
+  // مجموعه «پنجاه سال موسیقی ایرانی ۶» (50salmusic6)
   GolhaTrack(
     id: 'fifty_years_01',
     title: 'بوی جوی مولیان — مرضیه و بنان',
@@ -720,6 +726,146 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_radioIran37Cd4Base/08%20-%20Nader%20Golchin%20-%20Morghe%20Sahar.mp3',
+  ),
+
+  // مجموعه مرضیه (قطعات ۱ تا ۶)
+  GolhaTrack(
+    id: 'marzieh_01',
+    title: 'قطعه اول — آواز و موسیقی سنتی (مرضیه)',
+    modeOrAvaz: 'آواز سنتی • مرضیه',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_marziehArchiveBase/Track%20%201.mp3',
+  ),
+  GolhaTrack(
+    id: 'marzieh_02',
+    title: 'قطعه دوم — آواز و موسیقی سنتی (مرضیه)',
+    modeOrAvaz: 'آواز سنتی • مرضیه',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_marziehArchiveBase/Track%20%202.mp3',
+  ),
+  GolhaTrack(
+    id: 'marzieh_03',
+    title: 'قطعه سوم — آواز و موسیقی سنتی (مرضیه)',
+    modeOrAvaz: 'آواز سنتی • مرضیه',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_marziehArchiveBase/Track%20%203.mp3',
+  ),
+  GolhaTrack(
+    id: 'marzieh_04',
+    title: 'قطعه چهارم — آواز و موسیقی سنتی (مرضیه)',
+    modeOrAvaz: 'آواز سنتی • مرضیه',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_marziehArchiveBase/Track%20%204.mp3',
+  ),
+  GolhaTrack(
+    id: 'marzieh_05',
+    title: 'قطعه پنجم — آواز و موسیقی سنتی (مرضیه)',
+    modeOrAvaz: 'آواز سنتی • مرضیه',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_marziehArchiveBase/Track%20%205.mp3',
+  ),
+  GolhaTrack(
+    id: 'marzieh_06',
+    title: 'قطعه ششم — آواز و موسیقی سنتی (مرضیه)',
+    modeOrAvaz: 'آواز سنتی • مرضیه',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_marziehArchiveBase/Track%20%206.mp3',
+  ),
+
+  // مجموعه «پنجاه سال موسیقی ایرانی ۷» (50sal7 — قطعات ۱ تا ۱۱)
+  GolhaTrack(
+    id: 'fifty_years_7_01',
+    title: 'عزیز بنشین به کنارم — سیما بینا',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track01.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_02',
+    title: 'به کنارم بنشین — دلکش',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track02.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_03',
+    title: 'موسم گل — هنگامه اخوان',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • گل‌ها',
+    categoryTag: 'گل‌ها',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track03.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_04',
+    title: 'تنها تو بمان — پریسا',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track04.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_05',
+    title: 'امشب شب مهتابه — سیما مافیها',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • گل‌ها',
+    categoryTag: 'گل‌ها',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track05.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_06',
+    title: 'اشک من هویدا شد — مرضیه',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track06.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_07',
+    title: 'سوزان — سیمین غانم',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track07.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_08',
+    title: 'فروغ وفا — رامش',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track08.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_09',
+    title: 'شمع سوزان — عهدیه',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track09.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_10',
+    title: 'نم‌نم بارونه امشب — فرشته',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track10.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_11',
+    title: 'عاشقه — گیتی',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track11.mp3',
   ),
 ];
 
