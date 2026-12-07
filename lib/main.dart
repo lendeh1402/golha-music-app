@@ -198,9 +198,9 @@ class GolhaTrack {
   });
 }
 
-// شناسه واقعی آیتم archive.org برای مجموعه «پنجاه سال موسیقی ایرانی» (50salmusic)
+// آدرس مستقیم پوشه مجموعه «پنجاه سال موسیقی ایرانی» (50salmusic6)
 const String _fiftyYearsArchiveBase =
-    'https://archive.org/download/50salmusic';
+    'https://dn711004.ca.archive.org/0/items/50salmusic6';
 
 // فهرست یکپارچه ۴۶ قطعه تأییدشده
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
@@ -452,7 +452,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     url: 'https://archive.org/download/Homeia/GOLBARG%20NO%201%20-%20HOMEIRA.mp3',
   ),
 
-  // مجموعه «پنجاه سال موسیقی ایرانی» (50salmusic)
+  // مجموعه «پنجاه سال موسیقی ایرانی» (50salmusic6)
   GolhaTrack(
     id: 'fifty_years_01',
     title: 'بوی جوی مولیان — مرضیه و بنان',
