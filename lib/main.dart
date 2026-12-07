@@ -206,7 +206,11 @@ const String _fiftyYearsArchiveBase =
 const String _parisaArchiveBase =
     'https://dn710707.ca.archive.org/0/items/Parisa';
 
-// فهرست یکپارچه ۵۴ قطعه تأییدشده
+// آدرس مستقیم پوشه مجموعه «۳۷ سال رادیو ایران — CD 4»
+const String _radioIran37Cd4Base =
+    'https://dn710605.ca.archive.org/0/items/Farsmusic.37Sal.radio.iran-cd.no-4';
+
+// فهرست یکپارچه ۶۲ قطعه تأییدشده
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
     id: 'radio_golha_01',
@@ -650,6 +654,72 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_parisaArchiveBase/Track%20%208.mp3',
+  ),
+
+  // مجموعه «۳۷ سال رادیو ایران — CD 4» (قطعات ۱ تا ۸)
+  GolhaTrack(
+    id: 'radio_iran_37_cd4_01',
+    title: 'رویا — دل بی‌گناه',
+    modeOrAvaz: '۳۷ سال رادیو ایران • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_radioIran37Cd4Base/01%20-%20Roya%20-%20Dele%20Bi%20Gonah.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_iran_37_cd4_02',
+    title: 'عارف — شهر سکوت',
+    modeOrAvaz: '۳۷ سال رادیو ایران • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_radioIran37Cd4Base/02%20-%20Aref%20-%20Shahre%20Sokoot.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_iran_37_cd4_03',
+    title: 'مهستی — آنکه دلم',
+    modeOrAvaz: '۳۷ سال رادیو ایران • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_radioIran37Cd4Base/03%20-%20Mahasti%20-%20Anke%20Delam.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_iran_37_cd4_04',
+    title: 'وفایی — ستاره بخت',
+    modeOrAvaz: '۳۷ سال رادیو ایران • گل‌ها',
+    categoryTag: 'گل‌ها',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_radioIran37Cd4Base/04%20-%20Vafayi%20-%20Setareye%20Bakht.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_iran_37_cd4_05',
+    title: 'گیتی — تعبیر',
+    modeOrAvaz: '۳۷ سال رادیو ایران • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_radioIran37Cd4Base/05%20-%20Giti%20-%20Taebir.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_iran_37_cd4_06',
+    title: 'شجریان — چشم نرگس',
+    modeOrAvaz: '۳۷ سال رادیو ایران • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_radioIran37Cd4Base/06%20-%20Shajarian%20-%20Chashme%20Narges.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_iran_37_cd4_07',
+    title: 'هایده — آزاده',
+    modeOrAvaz: '۳۷ سال رادیو ایران • گل‌ها',
+    categoryTag: 'گل‌ها',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_radioIran37Cd4Base/07%20-%20Hayede%20-%20Azadeh.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_iran_37_cd4_08',
+    title: 'نادر گلچین — مرغ سحر',
+    modeOrAvaz: '۳۷ سال رادیو ایران • آواز',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_radioIran37Cd4Base/08%20-%20Nader%20Golchin%20-%20Morghe%20Sahar.mp3',
   ),
 ];
 
