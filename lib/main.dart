@@ -198,7 +198,7 @@ class GolhaTrack {
   });
 }
 
-// فهرست ۱۴ قطعه یکتا و تأییدشده برنامه‌های گل‌ها و آوازهای سنتی ایرانی
+// فهرست ۱۴ قطعه واقعی مجموعه با عنوان فارسی
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
     id: 'radio_golha_01',
@@ -220,7 +220,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   ),
   GolhaTrack(
     id: 'radio_golha_03',
-    title: 'گل‌های رنگارنگ ۵۰۶ — هایده و قوامی',
+    title: 'گل‌های رنگارنگ ۵۰۶ — قوامی و هایده',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
@@ -247,7 +247,16 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   ),
   GolhaTrack(
     id: 'radio_golha_06',
-    title: 'افسانه شیرین — شجریان، هایده و همایون خرم',
+    title: 'افسانه شیرین — اجرای ارکستری و آوازی',
+    modeOrAvaz: 'آواز و ارکستر گل‌ها',
+    categoryTag: 'آواز',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/AFSANE%20SHIRIN.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_07',
+    title: 'افسانه شیرین ۱ — شجریان، هایده و همایون خرم',
     modeOrAvaz: 'آواز و ارکستر گل‌ها',
     categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
@@ -255,72 +264,61 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
         'https://archive.org/download/golh.hayede/AFSANE01SHIRIN%20SHAJARIAN%20HAYDEH%20KHORAM.mp3',
   ),
   GolhaTrack(
-    id: 'radio_golha_07',
-    title: 'گلبرگ — حمیرا و فرهنگ شریف',
-    modeOrAvaz: 'گلبرگ • آواز و ساز',
+    id: 'radio_golha_08',
+    title: 'افسانه شیرین ۲ — شجریان، هایده و همایون خرم',
+    modeOrAvaz: 'آواز و ارکستر گل‌ها',
     categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/Homeia/2Golbarg-Homeyra-FSharif.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_golha_08',
-    title: 'گل‌های رنگارنگ ۴۶۰ — حمیرا',
-    modeOrAvaz: 'برنامه گل‌ها • آواز',
-    categoryTag: 'گل‌ها',
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/Homeia/460-golhaye-rangarang-homeira.mp3',
+    url:
+        'https://archive.org/download/golh.hayede/AFSANE02SHIRIN%20SHAJARIAN%20HAYDEH%20KHORAM.mp3',
   ),
   GolhaTrack(
     id: 'radio_golha_09',
-    title: 'گل‌های رنگارنگ ۵۰۰ — حمیرا',
-    modeOrAvaz: 'برنامه گل‌ها • آواز',
-    categoryTag: 'گل‌ها',
+    title: 'قلبم گرفت — اجرای آوازی و سنتی',
+    modeOrAvaz: 'آواز و تصنیف',
+    categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/Homeia/500-golhaye-rangarang-homeira.mp3',
+    url: 'https://archive.org/download/golh.hayede/GHALBAM%20GEREGFT.mp3',
   ),
   GolhaTrack(
     id: 'radio_golha_10',
-    title: 'گل‌های رنگارنگ ۴۷۱ — هایده',
-    modeOrAvaz: 'برنامه گل‌ها • آواز',
-    categoryTag: 'گل‌ها',
+    title: 'بزم ۱ (بخش اول) — ستار و مهستی',
+    modeOrAvaz: 'بزم و آواز',
+    categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/golh.hayede/471%20GOLHAYE%20RANGARANG%20HAYDEH.mp3',
+    url: 'https://archive.org/download/golh.hayede/bazm1-1satar-mahasti.mp3',
   ),
   GolhaTrack(
     id: 'radio_golha_11',
-    title: 'گل‌های رنگارنگ ۴۸۲ — هایده',
-    modeOrAvaz: 'برنامه گل‌ها • آواز',
-    categoryTag: 'گل‌ها',
+    title: 'بزم ۱ (بخش دوم) — ستار و مهستی',
+    modeOrAvaz: 'بزم و آواز',
+    categoryTag: 'آواز',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/golh.hayede/482%20GOLHAYE%20RANGARANG%20HAYDEH.mp3',
+    url: 'https://archive.org/download/golh.hayede/bazm1-2satar-mahasti.mp3',
   ),
   GolhaTrack(
     id: 'radio_golha_12',
-    title: 'گل‌های رنگارنگ ۵۱۵ — هایده',
+    title: 'گل‌های غربت ۱ (بخش اول) — هایده',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/golh.hayede/515%20GOLHAYE%20RANGARANG%20HAYDEH.mp3',
+    url: 'https://archive.org/download/golh.hayede/hayedeh.golhaye1-1ghorbat.mp3',
   ),
   GolhaTrack(
     id: 'radio_golha_13',
-    title: 'گل‌های رنگارنگ ۵۲۲ — هایده',
+    title: 'گل‌های غربت ۱ (بخش دوم) — هایده',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/golh.hayede/522%20GOLHAYE%20RANGARANG%20HAYDEH.mp3',
+    url: 'https://archive.org/download/golh.hayede/hayedeh.golhaye1-2ghorbat.mp3',
   ),
   GolhaTrack(
     id: 'radio_golha_14',
-    title: 'گلبرگ ۱ — حمیرا',
-    modeOrAvaz: 'گلبرگ • آواز و ساز',
-    categoryTag: 'آواز',
+    title: 'گل‌های غربت ۱ (بخش سوم) — هایده',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/Homeia/1Golbarg-Homeyra.mp3',
+    url: 'https://archive.org/download/golh.hayede/hayedeh.golhaye1-3ghorbat.mp3',
   ),
 ];
 
