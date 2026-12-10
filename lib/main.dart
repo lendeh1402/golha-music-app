@@ -217,37 +217,206 @@ class GolhaTrack {
   });
 }
 
-// شناسه واقعی آیتم archive.org برای مجموعه «پنجاه سال موسیقی ایرانی ۶» (50salmusic6)
 const String _fiftyYearsArchiveBase =
     'https://dn711004.ca.archive.org/0/items/50salmusic6';
-
-// آدرس مستقیم پوشه مجموعه پریسا
 const String _parisaArchiveBase =
     'https://dn710707.ca.archive.org/0/items/Parisa';
-
-// آدرس مستقیم پوشه مجموعه «۳۷ سال رادیو ایران — CD 4»
 const String _radioIran37Cd4Base =
     'https://dn710605.ca.archive.org/0/items/Farsmusic.37Sal.radio.iran-cd.no-4';
-
-// آدرس مستقیم پوشه مجموعه مرضیه
 const String _marziehArchiveBase = 'https://archive.org/download/Marzieh';
-
-// آدرس مستقیم پوشه مجموعه «پنجاه سال موسیقی ایرانی ۷» (50sal7)
 const String _fiftyYears7ArchiveBase = 'https://archive.org/download/50sal7';
-
-// آدرس مستقیم پوشه مجموعه «پنجاه سال موسیقی ایرانی ۸» (50salmusic8)
 const String _fiftyYears8ArchiveBase =
     'https://dn711305.ca.archive.org/0/items/50salmusic8';
-
-// آدرس مستقیم پوشه مجموعه «پنجاه سال موسیقی ایرانی ۱» (50salmusic)
 const String _fiftyYears1ArchiveBase =
     'https://dn720900.ca.archive.org/0/items/50salmusic';
-
-// آدرس مستقیم پوشه مجموعه «هایده و ستار» (hayede.satar)
 const String _hayedehSatarArchiveBase =
     'https://dn710709.ca.archive.org/0/items/hayede.satar';
+const String _bargSabzShajarianBase =
+    'https://archive.org/download/barg_sabz_shajarian';
 
-// فهرست یکپارچه قطعات تأییدشده
+const List<GolhaTrack> _bargSabzShajarianTracks = [
+  GolhaTrack(
+    id: 'barg_sabz_shajarian_01',
+    title: 'برگ سبز — ما سرخوشان مست دل از دست داده‌ایم',
+    modeOrAvaz: 'آواز با سنتور • شجریان و رضا ورزنده',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'رضا ورزنده'],
+    description: 'شعر: حافظ (غزل) • مطلع: ما سرخوشانِ مستِ دل از دست داده‌ایم',
+    url: '$_bargSabzShajarianBase/barg_sabz_01.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_242',
+    title: 'برگ سبز ۲۴۲ — بیات ترک',
+    modeOrAvaz: 'آواز با سه‌تار • شجریان و احمد عبادی',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'احمد عبادی'],
+    description: 'شعر: حافظ (غزل) • مطلع: ما ورد سحر در رهِ میخانه نهادیم',
+    url: '$_bargSabzShajarianBase/barg_sabz_242.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_246',
+    title: 'برگ سبز ۲۴۶ — افشاری',
+    modeOrAvaz: 'آواز با سه‌تار • شجریان و احمد عبادی',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'احمد عبادی'],
+    description: 'شعر: سعدی (غزل) • مطلع: یک روز به شیدایی در زلفِ تو آویزم',
+    url: '$_bargSabzShajarianBase/barg_sabz_246.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_247',
+    title: 'برگ سبز ۲۴۷ — همایون',
+    modeOrAvaz: 'آواز با سه‌تار • شجریان و احمد عبادی',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'احمد عبادی'],
+    description: 'شعر: فرصت (غزل) • مطلع: دیدنِ روی تو و دادنِ جان مطلبِ ماست',
+    url: '$_bargSabzShajarianBase/barg_sabz_247.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_248',
+    title: 'برگ سبز ۲۴۸ — چهارگاه',
+    modeOrAvaz: 'آواز با سه‌تار • شجریان و احمد عبادی',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'احمد عبادی'],
+    description: 'شعر: حافظ (غزل) • مطلع: شهریست پُر حریفان وز هر طرف نگاری',
+    url: '$_bargSabzShajarianBase/barg_sabz_248.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_249',
+    title: 'برگ سبز ۲۴۹ — شور',
+    modeOrAvaz: 'آواز با سه‌تار • شجریان و احمد عبادی',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'احمد عبادی'],
+    description: 'شعر: حزنی اصفهانی (غزل) • مطلع: ای خسرو خوبان نظری سوی گدا کن',
+    url: '$_bargSabzShajarianBase/barg_sabz_249.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_250',
+    title: 'برگ سبز ۲۵۰ — اصفهان',
+    modeOrAvaz: 'آواز با تار • شجریان و لطف‌الله مجد',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'لطف‌الله مجد'],
+    description: 'شعر: حافظ (غزل) • مطلع: مخمور جام عشقم ساقی بده شرابی',
+    url: '$_bargSabzShajarianBase/barg_sabz_250.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_251',
+    title: 'برگ سبز ۲۵۱ — ابوعطا',
+    modeOrAvaz: 'آواز با سه‌تار • شجریان و احمد عبادی',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'احمد عبادی'],
+    description: 'شعر: حافظ (غزل) • مطلع: هوا خواهِ تو ام جانا و میدانم که میدانی',
+    url: '$_bargSabzShajarianBase/barg_sabz_251.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_255',
+    title: 'برگ سبز ۲۵۵ — شور',
+    modeOrAvaz: 'آواز با سه‌تار • شجریان و احمد عبادی',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'احمد عبادی'],
+    description: 'شعر: سعدی (غزل) • مطلع: گفتمش سیر ببینم مگر از دل برود',
+    url: '$_bargSabzShajarianBase/barg_sabz_255.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_258',
+    title: 'برگ سبز ۲۵۸ — سه‌گاه',
+    modeOrAvaz: 'آواز با ویولن • شجریان و همایون خرم',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'همایون خرم'],
+    description: 'شعر: سعدی (غزل) • مطلع: خبرت هست که بی روی تو آرامم نیست',
+    url: '$_bargSabzShajarianBase/barg_sabz_258.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_261',
+    title: 'برگ سبز ۲۶۱ — افشاری',
+    modeOrAvaz: 'آواز با سنتور • شجریان و رضا ورزنده',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'رضا ورزنده'],
+    description: 'شعر: سعدی (غزل) • مطلع: از تو دل بر نکنم تا دل و جانم باشد',
+    url: '$_bargSabzShajarianBase/barg_sabz_261.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_271',
+    title: 'برگ سبز ۲۷۱ — ابوعطا',
+    modeOrAvaz: 'آواز با سه‌تار • شجریان و احمد عبادی',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'احمد عبادی'],
+    description: 'شعر: سعدی (غزل) • مطلع: شب فراق که داند که تا سحر چندست',
+    url: '$_bargSabzShajarianBase/barg_sabz_271.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_279',
+    title: 'برگ سبز ۲۷۹ — بیات ترک',
+    modeOrAvaz: 'آواز با سه‌تار • شجریان و احمد عبادی',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'احمد عبادی'],
+    description: 'شعر: سایه (غزل) • مطلع: نشود فاش کسی آنچه میان من وتوست',
+    url: '$_bargSabzShajarianBase/barg_sabz_279.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_283',
+    title: 'برگ سبز ۲۸۳ — سه‌گاه',
+    modeOrAvaz: 'آواز با سه‌تار • شجریان و احمد عبادی',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'احمد عبادی'],
+    description: 'شعر: توحیدی (غزل) • مطلع: بازی زلفِ تو امشب ز سرِ شانه ز چیست',
+    url: '$_bargSabzShajarianBase/barg_sabz_283.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_287',
+    title: 'برگ سبز ۲۸۷ — ماهور',
+    modeOrAvaz: 'آواز با سه‌تار • شجریان و احمد عبادی',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'احمد عبادی'],
+    description: 'شعر: عماد خراسانی (غزل) • مطلع: امشب ندانم ای بت زیبا چه میکنی',
+    url: '$_bargSabzShajarianBase/barg_sabz_287.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_288',
+    title: 'برگ سبز ۲۸۸ — بیات ترک',
+    modeOrAvaz: 'آواز با تار • شجریان و جلیل شهناز',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'جلیل شهناز'],
+    description: 'شعر: فرصت (غزل) • مطلع: زلف چون دوش رها تا بسر دوش مکن',
+    url: '$_bargSabzShajarianBase/barg_sabz_288.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_292',
+    title: 'برگ سبز ۲۹۲ — همایون',
+    modeOrAvaz: 'آواز با سنتور و نی • شجریان، صارمی و موسوی',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'منصور صارمی', 'محمد موسوی'],
+    description: 'شعر: سیف فرغانی (غزل) • مطلع: دل بی رخ خوب تو سر خویش ندارد',
+    url: '$_bargSabzShajarianBase/barg_sabz_292.mp3',
+  ),
+  GolhaTrack(
+    id: 'barg_sabz_306',
+    title: 'برگ سبز ۳۰۶ — سه‌گاه',
+    modeOrAvaz: 'آواز با سه‌تار • شجریان و احمد عبادی',
+    categoryTag: 'آواز',
+    albumName: 'برگ سبز — محمدرضا شجریان',
+    singers: ['محمدرضا شجریان', 'احمد عبادی'],
+    description: 'برنامه برگ سبز ۳۰۶ (سه‌گاه) • آواز با سه‌تار',
+    url: '$_bargSabzShajarianBase/barg_sabz_306.mp3',
+  ),
+];
+
 const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   GolhaTrack(
     id: 'radio_golha_01',
@@ -556,8 +725,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: 'https://archive.org/download/Homeia/GOLBARG%20NO%201%20-%20HOMEIRA.mp3',
   ),
-
-  // مجموعه «پنجاه سال موسیقی ایرانی ۶» (50salmusic6)
   GolhaTrack(
     id: 'fifty_years_01',
     title: 'بوی جوی مولیان — مرضیه و بنان',
@@ -718,8 +885,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_fiftyYearsArchiveBase/Track16.mp3',
   ),
-
-  // مجموعه پریسا (قطعات ۱ تا ۸)
   GolhaTrack(
     id: 'parisa_01',
     title: 'قطعه اول — آواز و موسیقی سنتی (پریسا)',
@@ -800,8 +965,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_parisaArchiveBase/Track%20%208.mp3',
   ),
-
-  // مجموعه «۳۷ سال رادیو ایران — CD 4» (قطعات ۱ تا ۸)
   GolhaTrack(
     id: 'radio_iran_37_cd4_01',
     title: 'رویا — دل بی‌گناه',
@@ -882,8 +1045,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_radioIran37Cd4Base/08%20-%20Nader%20Golchin%20-%20Morghe%20Sahar.mp3',
   ),
-
-  // مجموعه مرضیه (قطعات ۱ تا ۶)
   GolhaTrack(
     id: 'marzieh_01',
     title: 'قطعه اول — آواز و موسیقی سنتی (مرضیه)',
@@ -944,8 +1105,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_marziehArchiveBase/Track%20%206.mp3',
   ),
-
-  // مجموعه «پنجاه سال موسیقی ایرانی ۷» (50sal7 — قطعات ۱ تا ۱۱)
   GolhaTrack(
     id: 'fifty_years_7_01',
     title: 'عزیز بنشین به کنارم — سیما بینا',
@@ -1056,8 +1215,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_fiftyYears7ArchiveBase/Track11.mp3',
   ),
-
-  // مجموعه «پنجاه سال موسیقی ایرانی ۸» (50salmusic8 — قطعات ۱ تا ۱۶)
   GolhaTrack(
     id: 'fifty_years_8_01',
     title: 'حسن گل نراقی — مرا ببوس',
@@ -1218,8 +1375,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_fiftyYears8ArchiveBase/Track16.mp3',
   ),
-
-  // مجموعه «پنجاه سال موسیقی ایرانی ۱» (50salmusic — Track1 تا Track10)
   GolhaTrack(
     id: 'fifty_years_1_01',
     title: 'شد خزان — جواد بدیع‌زاده',
@@ -1320,8 +1475,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_fiftyYears1ArchiveBase/Track10.mp3',
   ),
-
-  // مجموعه «هایده و ستار» (قطعات ۱ تا ۱۹)
   GolhaTrack(
     id: 'hayedeh_satar_01',
     title: 'منم آن‌که برای تو می‌میرم (۰۵:۲۴)',
@@ -1517,6 +1670,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_hayedehSatarArchiveBase/19-Hayedeh%20-%20Raftam.mp3',
   ),
+  ..._bargSabzShajarianTracks,
 ];
 
 const List<String> _availableCategories = [
