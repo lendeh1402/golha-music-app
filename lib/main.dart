@@ -224,6 +224,8 @@ const String _parisaArchiveBase =
 const String _radioIran37Cd4Base =
     'https://dn710605.ca.archive.org/0/items/Farsmusic.37Sal.radio.iran-cd.no-4';
 const String _marziehArchiveBase = 'https://archive.org/download/Marzieh';
+const String _fiftyYears3ArchiveBase =
+    'https://dn711003.ca.archive.org/0/items/50sal';
 const String _fiftyYears4ArchiveBase = 'https://archive.org/download/50sal4';
 const String _fiftyYears7ArchiveBase = 'https://archive.org/download/50sal7';
 const String _fiftyYears8ArchiveBase =
@@ -237,6 +239,140 @@ const String _fiftyYears9ArchiveBase =
 const String _fiftyYears5ArchiveBase = 'https://archive.org/download/50sal5';
 const String _fiftyYears10ArchiveBase =
     'https://dn710305.ca.archive.org/0/items/50sal.music10_201309';
+
+// مجموعه «پنجاه سال موسیقی ایرانی ۳» (50sal — ۱۳ قطعه مطابق تصویر جلد و فهرست)
+const List<GolhaTrack> _fiftyYears3Tracks = [
+  GolhaTrack(
+    id: 'fifty_years_3_01',
+    title: 'مرضیه — خدا کنه که خوابم نبره (۰۴:۴۲)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',
+    singers: ['مرضیه'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears3ArchiveBase/Track1.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_3_02',
+    title: 'حمیرا — به دنبال دل (۰۵:۲۰)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',
+    singers: ['حمیرا'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears3ArchiveBase/Track10.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_3_03',
+    title: 'مهستی — آن که دلم را (۰۳:۱۲)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',
+    singers: ['مهستی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears3ArchiveBase/Track11.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_3_04',
+    title: 'هایده — رفتم (۰۳:۰۲)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',
+    singers: ['هایده'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears3ArchiveBase/Track12.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_3_05',
+    title: 'پوران — کیه کیه در می‌زنه (۰۳:۰۰)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',
+    singers: ['پوران'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears3ArchiveBase/Track13.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_3_06',
+    title: 'الهه — کعبه دل‌ها (۰۷:۲۲)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • گل‌ها',
+    categoryTag: 'گل‌ها',
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',
+    singers: ['الهه'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears3ArchiveBase/Track2.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_3_07',
+    title: 'پروین — غوغای ستارگان (۰۸:۴۳)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',
+    singers: ['پروین'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears3ArchiveBase/Track3.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_3_08',
+    title: 'یاسمین — هر که دیدم یاری داره (۰۵:۵۶)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',
+    singers: ['یاسمین'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears3ArchiveBase/Track4.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_3_09',
+    title: 'فرح — انتظار (۰۳:۵۹)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',
+    singers: ['فرح'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears3ArchiveBase/Track5.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_3_10',
+    title: 'دلکش — مهمانت کنم (۰۷:۲۱)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',
+    singers: ['دلکش'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears3ArchiveBase/Track6.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_3_11',
+    title: 'شمس — نرگس شیراز (۰۶:۲۶)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • گل‌ها',
+    categoryTag: 'گل‌ها',
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',
+    singers: ['شمس'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears3ArchiveBase/Track7.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_3_12',
+    title: 'ملوک ضرابی — رعنا (۰۶:۴۸)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',
+    singers: ['ملوک ضرابی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears3ArchiveBase/Track8.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_3_13',
+    title: 'روح‌بخش — دم کاراز بودم (۰۷:۰۲)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',
+    singers: ['روح‌بخش'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears3ArchiveBase/Track9.mp3',
+  ),
+];
 
 // مجموعه «پنجاه سال موسیقی ایرانی ۴» (50sal4 — ۱۲ قطعه مطابق تصویر جلد)
 const List<GolhaTrack> _fiftyYears4Tracks = [
@@ -2067,6 +2203,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_hayedehSatarArchiveBase/19-Hayedeh%20-%20Raftam.mp3',
   ),
+  ..._fiftyYears3Tracks,
   ..._fiftyYears4Tracks,
   ..._fiftyYears5Tracks,
   ..._fiftyYears9Tracks,
