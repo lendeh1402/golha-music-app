@@ -234,6 +234,152 @@ const String _hayedehSatarArchiveBase =
 const String _fiftyYears9ArchiveBase =
     'https://dn710701.ca.archive.org/0/items/50salmusic9';
 const String _fiftyYears5ArchiveBase = 'https://archive.org/download/50sal5';
+const String _javadYasariArchiveBase =
+    'https://archive.org/download/Javad_yasari';
+
+// مجموعه جواد یساری (Javad_yasari — ۱۴ قطعه)
+const List<GolhaTrack> _javadYasariTracks = [
+  GolhaTrack(
+    id: 'javad_yasari_01',
+    title: 'جواد یساری — بت (۰۵:۴۰)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/01%20bot%20-%20Javad%20Yasari.mp3',
+  ),
+  GolhaTrack(
+    id: 'javad_yasari_02',
+    title: 'جواد یساری — بت ۲ (۰۵:۵۵)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/02%20bot%20-%20Javad%20Yasari.mp3',
+  ),
+  GolhaTrack(
+    id: 'javad_yasari_03',
+    title: 'جواد یساری — بچه‌ها (۰۵:۲۴)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/03%20bacheha%20-%20yasari.mp3',
+  ),
+  GolhaTrack(
+    id: 'javad_yasari_04',
+    title: 'جواد یساری — اسیر غم (۰۵:۰۳)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/04%20asir%20gham%20-%20yasari.mp3',
+  ),
+  GolhaTrack(
+    id: 'javad_yasari_05',
+    title: 'جواد یساری — سپیده‌دم (۰۵:۰۰)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/05%20sepideh%20dam%20-%20yasari.mp3',
+  ),
+  GolhaTrack(
+    id: 'javad_yasari_06',
+    title: 'جواد یساری — سپیده‌دم ۲ (۱۰:۳۴)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/06%20sepideh%20dam%20-%20yasari.mp3',
+  ),
+  GolhaTrack(
+    id: 'javad_yasari_07',
+    title: 'جواد یساری — اسیر غم ۲ (۰۶:۲۰)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/07%20asir%20gham%20-%20yasari.mp3',
+  ),
+  GolhaTrack(
+    id: 'javad_yasari_08',
+    title: 'جواد یساری — قطعه ۸ (۰۴:۵۷)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/08%20yasari08%20-%20yasari.mp3',
+  ),
+  GolhaTrack(
+    id: 'javad_yasari_09',
+    title: 'جواد یساری — هفت آسمان (۰۵:۰۱)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/09%207asemon%20-%20YASAAR.mp3',
+  ),
+  GolhaTrack(
+    id: 'javad_yasari_10',
+    title: 'جواد یساری — هفت آسمان ۲ (۰۶:۰۵)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/10%207asemon%20-%20YASAAR.mp3',
+  ),
+  GolhaTrack(
+    id: 'javad_yasari_11',
+    title: 'جواد یساری — اسیر غم ۳ (۰۷:۳۳)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/11%20asir%20gham%20-%20yasari.mp3',
+  ),
+  GolhaTrack(
+    id: 'javad_yasari_12',
+    title: 'جواد یساری — قطعه ۱۲ (۱۱:۱۴)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/12%208%20-%20TRACK.mp3',
+  ),
+  GolhaTrack(
+    id: 'javad_yasari_13',
+    title: 'جواد یساری — اسیر غم ۴ (۰۷:۲۸)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/13%20asir%20gham%20-%20yasari.mp3',
+  ),
+  GolhaTrack(
+    id: 'javad_yasari_14',
+    title: 'جواد یساری — اسیر غم ۵ (۰۶:۲۱)',
+    modeOrAvaz: 'جواد یساری • آواز',
+    categoryTag: 'آواز',
+    albumName: 'جواد یساری',
+    singers: ['جواد یساری'],
+    description: 'پخش آنلاین موسیقی سنتی و کوچه بازاری ایرانی',
+    url: '$_javadYasariArchiveBase/14%20asir%20gham%20-%20yasari.mp3',
+  ),
+];
 
 // مجموعه «پنجاه سال موسیقی ایرانی ۵» (50sal5 — ۱۳ قطعه مطابق تصویر جلد)
 const List<GolhaTrack> _fiftyYears5Tracks = [
@@ -369,11 +515,11 @@ const List<GolhaTrack> _fiftyYears5Tracks = [
   ),
 ];
 
-// مجموعه «پنجاه سال موسیقی ایرانی ۹» (50salmusic9 — ۱۲ قطعه مطابق تصویر جلد)
+// مجموعه «پنجاه سال موسیقی ایرانی ۹» (50salmusic9 — اصلاح‌شده مطابق فهرست درخواستی)
 const List<GolhaTrack> _fiftyYears9Tracks = [
   GolhaTrack(
     id: 'fifty_years_9_01',
-    title: 'الهه — فریب (۰۳:۳۶)',
+    title: 'الهه - فریب (۰۳:۳۶)',
     modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۹ • آواز',
     categoryTag: 'آواز',
     albumName: 'پنجاه سال موسیقی ایرانی ۹',
@@ -383,7 +529,7 @@ const List<GolhaTrack> _fiftyYears9Tracks = [
   ),
   GolhaTrack(
     id: 'fifty_years_9_02',
-    title: 'دلکش — عاشقم من (۰۵:۲۴)',
+    title: 'دلکش -عاشقم من (۰۵:۲۴)',
     modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۹ • آواز',
     categoryTag: 'آواز',
     albumName: 'پنجاه سال موسیقی ایرانی ۹',
@@ -393,7 +539,7 @@ const List<GolhaTrack> _fiftyYears9Tracks = [
   ),
   GolhaTrack(
     id: 'fifty_years_9_03',
-    title: 'سیمین غانم — از تو تنها شدم (۰۶:۰۸)',
+    title: 'سیمین غانم - از تو تنها شدم (۰۶:۰۸)',
     modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۹ • آواز',
     categoryTag: 'آواز',
     albumName: 'پنجاه سال موسیقی ایرانی ۹',
@@ -403,7 +549,7 @@ const List<GolhaTrack> _fiftyYears9Tracks = [
   ),
   GolhaTrack(
     id: 'fifty_years_9_04',
-    title: 'پری زنگنه — پاییز (۰۳:۵۴)',
+    title: 'پری زنگنه - پاییز (۰۳:۵۴)',
     modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۹ • گل‌ها',
     categoryTag: 'گل‌ها',
     albumName: 'پنجاه سال موسیقی ایرانی ۹',
@@ -413,7 +559,7 @@ const List<GolhaTrack> _fiftyYears9Tracks = [
   ),
   GolhaTrack(
     id: 'fifty_years_9_05',
-    title: 'گوگوش — دل تنگم بناله (۰۶:۰۷)',
+    title: 'گوگوش - دل تنگم بنابه (۰۶:۰۷)',
     modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۹ • آواز',
     categoryTag: 'آواز',
     albumName: 'پنجاه سال موسیقی ایرانی ۹',
@@ -423,7 +569,7 @@ const List<GolhaTrack> _fiftyYears9Tracks = [
   ),
   GolhaTrack(
     id: 'fifty_years_9_06',
-    title: 'هایده — تنها با گل‌ها (۰۵:۰۷)',
+    title: 'هایده - تنها با گلها (۰۵:۰۷)',
     modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۹ • گل‌ها',
     categoryTag: 'گل‌ها',
     albumName: 'پنجاه سال موسیقی ایرانی ۹',
@@ -433,7 +579,7 @@ const List<GolhaTrack> _fiftyYears9Tracks = [
   ),
   GolhaTrack(
     id: 'fifty_years_9_07',
-    title: 'عهدیه — عاشق شدم من (۰۵:۳۲)',
+    title: 'عهدیه - عاشق شدم من (۰۵:۳۲)',
     modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۹ • آواز',
     categoryTag: 'آواز',
     albumName: 'پنجاه سال موسیقی ایرانی ۹',
@@ -443,7 +589,7 @@ const List<GolhaTrack> _fiftyYears9Tracks = [
   ),
   GolhaTrack(
     id: 'fifty_years_9_08',
-    title: 'پوران — زندگی (۰۵:۵۶)',
+    title: 'پوران -زندگی (۰۵:۵۶)',
     modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۹ • آواز',
     categoryTag: 'آواز',
     albumName: 'پنجاه سال موسیقی ایرانی ۹',
@@ -1746,6 +1892,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_hayedehSatarArchiveBase/19-Hayedeh%20-%20Raftam.mp3',
   ),
+  ..._javadYasariTracks,
   ..._fiftyYears5Tracks,
   ..._fiftyYears9Tracks,
 ];
