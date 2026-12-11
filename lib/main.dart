@@ -2072,7 +2072,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   ..._fiftyYears9Tracks,
   ..._fiftyYears10Tracks,
 ];
-
 const List<String> _availableCategories = [
   'همه',
   'گل‌ها',
