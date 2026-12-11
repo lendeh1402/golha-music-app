@@ -224,6 +224,7 @@ const String _parisaArchiveBase =
 const String _radioIran37Cd4Base =
     'https://dn710605.ca.archive.org/0/items/Farsmusic.37Sal.radio.iran-cd.no-4';
 const String _marziehArchiveBase = 'https://archive.org/download/Marzieh';
+const String _fiftyYears4ArchiveBase = 'https://archive.org/download/50sal4';
 const String _fiftyYears7ArchiveBase = 'https://archive.org/download/50sal7';
 const String _fiftyYears8ArchiveBase =
     'https://dn711305.ca.archive.org/0/items/50salmusic8';
@@ -236,6 +237,130 @@ const String _fiftyYears9ArchiveBase =
 const String _fiftyYears5ArchiveBase = 'https://archive.org/download/50sal5';
 const String _fiftyYears10ArchiveBase =
     'https://dn710305.ca.archive.org/0/items/50sal.music10_201309';
+
+// مجموعه «پنجاه سال موسیقی ایرانی ۴» (50sal4 — ۱۲ قطعه مطابق تصویر جلد)
+const List<GolhaTrack> _fiftyYears4Tracks = [
+  GolhaTrack(
+    id: 'fifty_years_4_01',
+    title: 'امین‌الله رشیدی — سپیده (۰۴:۱۹)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۴ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۴',
+    singers: ['امین‌الله رشیدی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears4ArchiveBase/Track01.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_4_02',
+    title: 'عبدالوهاب شهیدی — از تو بگذشتم (۰۸:۴۰)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۴ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۴',
+    singers: ['عبدالوهاب شهیدی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears4ArchiveBase/Track02.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_4_03',
+    title: 'سیاوش شجریان — سایه‌لرزان (۰۶:۰۶)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۴ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۴',
+    singers: ['سیاوش شجریان'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears4ArchiveBase/Track03.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_4_04',
+    title: 'اکبر گلپایگانی — هوس میکده (۰۵:۰۴)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۴ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۴',
+    singers: ['اکبر گلپایگانی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears4ArchiveBase/Track04.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_4_05',
+    title: 'محمودی خوانساری — دعای دل (۰۶:۴۲)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۴ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۴',
+    singers: ['محمودی خوانساری'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears4ArchiveBase/Track05.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_4_06',
+    title: 'حسین قوامی — جوانی (۰۷:۲۷)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۴ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۴',
+    singers: ['حسین قوامی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears4ArchiveBase/Track06.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_4_07',
+    title: 'غلامحسین بنان — هستی (۰۷:۲۳)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۴ • گل‌ها',
+    categoryTag: 'گل‌ها',
+    albumName: 'پنجاه سال موسیقی ایرانی ۴',
+    singers: ['غلامحسین بنان'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears4ArchiveBase/Track07.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_4_08',
+    title: 'عبدالعلی وزیری — بی‌خبر (۰۶:۵۷)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۴ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۴',
+    singers: ['عبدالعلی وزیری'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears4ArchiveBase/Track08.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_4_09',
+    title: 'داریوش رفیعی — شب انتظار (۰۳:۵۰)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۴ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۴',
+    singers: ['داریوش رفیعی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears4ArchiveBase/Track09.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_4_10',
+    title: 'جواد بدیع‌زاده — گل پونه (۰۳:۴۰)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۴ • گل‌ها',
+    categoryTag: 'گل‌ها',
+    albumName: 'پنجاه سال موسیقی ایرانی ۴',
+    singers: ['جواد بدیع‌زاده'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears4ArchiveBase/Track10.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_4_11',
+    title: 'تاج اصفهانی — رنگ‌های طبیعت (۰۶:۱۸)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۴ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۴',
+    singers: ['تاج اصفهانی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears4ArchiveBase/Track11.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_4_12',
+    title: 'اقبال آذر — چه شورها (۰۳:۵۰)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۴ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۴',
+    singers: ['اقبال آذر'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears4ArchiveBase/Track12.mp3',
+  ),
+];
 
 // مجموعه «پنجاه سال موسیقی ایرانی ۱۰» (50sal.music10_201309 — ۱۹ قطعه مطابق تصویر جلد)
 const List<GolhaTrack> _fiftyYears10Tracks = [
@@ -1942,6 +2067,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_hayedehSatarArchiveBase/19-Hayedeh%20-%20Raftam.mp3',
   ),
+  ..._fiftyYears4Tracks,
   ..._fiftyYears5Tracks,
   ..._fiftyYears9Tracks,
   ..._fiftyYears10Tracks,
