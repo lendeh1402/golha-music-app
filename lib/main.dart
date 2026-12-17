@@ -239,6 +239,151 @@ const String _fiftyYears9ArchiveBase =
 const String _fiftyYears5ArchiveBase = 'https://archive.org/download/50sal5';
 const String _fiftyYears10ArchiveBase =
     'https://dn710305.ca.archive.org/0/items/50sal.music10_201309';
+const String _golhaProgramBase = 'https://music.golhaprogram.com';
+
+// برنامه‌های گل‌های رنگارنگ (آذر — ۱۴ قطعه یکتا)
+const List<GolhaTrack> _golhaRangarangAzarTracks = [
+  GolhaTrack(
+    id: 'gr_564',
+    title: 'گل‌های رنگارنگ ۵۶۴ — سه‌گاه (محمودی خوانساری، عهدیه)',
+    modeOrAvaz: 'گل‌های رنگارنگ • سه‌گاه • ۱۳۵۰',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['محمودی خوانساری', 'عهدیه'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_564.mp3',
+  ),
+  GolhaTrack(
+    id: 'gr_545',
+    title: 'گل‌های رنگارنگ ۵۴۵ — بیات اصفهان (اکبر گلپایگانی، مهستی)',
+    modeOrAvaz: 'گل‌های رنگارنگ • بیات اصفهان • ۱۳۴۹',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['اکبر گلپایگانی', 'مهستی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_545.mp3',
+  ),
+  GolhaTrack(
+    id: 'gr_510',
+    title: 'گل‌های رنگارنگ ۵۱۰ — سه‌گاه (الهه، ایرج)',
+    modeOrAvaz: 'گل‌های رنگارنگ • سه‌گاه • ۱۳۴۸',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['الهه', 'ایرج'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_510.mp3',
+  ),
+  GolhaTrack(
+    id: 'gr_488',
+    title: 'گل‌های رنگارنگ ۴۸۸ — شور (رویا، محمودی خوانساری)',
+    modeOrAvaz: 'گل‌های رنگارنگ • شور • ۱۳۴۷',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['رویا', 'محمودی خوانساری'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_488.mp3',
+  ),
+  GolhaTrack(
+    id: 'gr_453',
+    title: 'گل‌های رنگارنگ ۴۵۳ — ماهور (سیما بینا، اکبر گلپایگانی)',
+    modeOrAvaz: 'گل‌های رنگارنگ • ماهور • ۱۳۴۶',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['سیما بینا', 'اکبر گلپایگانی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_453.mp3',
+  ),
+  GolhaTrack(
+    id: 'gr_417',
+    title: 'گل‌های رنگارنگ ۴۱۷ — شور (حمیرا)',
+    modeOrAvaz: 'گل‌های رنگارنگ • شور • ۱۳۴۵',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['حمیرا'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_417.mp3',
+  ),
+  GolhaTrack(
+    id: 'gr_392',
+    title: 'گل‌های رنگارنگ ۳۹۲ — سه‌گاه (ناهید دایی‌جواد، حسین قوامی)',
+    modeOrAvaz: 'گل‌های رنگارنگ • سه‌گاه • ۱۳۴۴',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['ناهید دایی‌جواد', 'حسین قوامی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_392.mp3',
+  ),
+  GolhaTrack(
+    id: 'gr_329',
+    title: 'گل‌های رنگارنگ ۳۲۹ — افشاری (عبدالوهاب شهیدی)',
+    modeOrAvaz: 'گل‌های رنگارنگ • افشاری • ۱۳۴۲',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['عبدالوهاب شهیدی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_329.mp3',
+  ),
+  GolhaTrack(
+    id: 'gr_309',
+    title: 'گل‌های رنگارنگ ۳۰۹ — شور (پوران، عبدالوهاب شهیدی)',
+    modeOrAvaz: 'گل‌های رنگارنگ • شور • ۱۳۴۱',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['پوران', 'عبدالوهاب شهیدی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_309.mp3',
+  ),
+  GolhaTrack(
+    id: 'gr_256',
+    title: 'گل‌های رنگارنگ ۲۵۶ — شور (بنان)',
+    modeOrAvaz: 'گل‌های رنگارنگ • شور • ۱۳۴۰',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['بنان'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_256.mp3',
+  ),
+  GolhaTrack(
+    id: 'gr_236',
+    title: 'گل‌های رنگارنگ ۲۳۶ — دشتی (حسین قوامی)',
+    modeOrAvaz: 'گل‌های رنگارنگ • دشتی • ۱۳۳۹',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['حسین قوامی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_236.mp3',
+  ),
+  GolhaTrack(
+    id: 'gr_219b',
+    title: 'گل‌های رنگارنگ ۲۱۹ب — شور (بنان)',
+    modeOrAvaz: 'گل‌های رنگارنگ • شور • ۱۳۳۸',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['بنان'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_219B.mp3',
+  ),
+  GolhaTrack(
+    id: 'gr_201',
+    title: 'گل‌های رنگارنگ ۲۰۱ — ابوعطا (بنان)',
+    modeOrAvaz: 'گل‌های رنگارنگ • ابوعطا • ۱۳۳۷',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['بنان'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_201.mp3',
+  ),
+  GolhaTrack(
+    id: 'gr_172',
+    title: 'گل‌های رنگارنگ ۱۷۲ — شور (بنان)',
+    modeOrAvaz: 'گل‌های رنگارنگ • شور • ۱۳۳۶',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['بنان'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_golhaProgramBase/GR_172.mp3',
+  ),
+];
 
 // مجموعه «پنجاه سال موسیقی ایرانی ۳» (50sal — ۱۳ قطعه مطابق تصویر جلد و فهرست)
 const List<GolhaTrack> _fiftyYears3Tracks = [
@@ -2203,6 +2348,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_hayedehSatarArchiveBase/19-Hayedeh%20-%20Raftam.mp3',
   ),
+  ..._golhaRangarangAzarTracks,
   ..._fiftyYears3Tracks,
   ..._fiftyYears4Tracks,
   ..._fiftyYears5Tracks,
@@ -2718,8 +2864,8 @@ class _GolhaAppState extends State<GolhaApp> {
       final albumOk =
           _selectedAlbum == 'همه مجموعه‌ها' || t.albumName == _selectedAlbum;
       final singerOk = _selectedSinger == 'همه خوانندگان' ||
-          t.singers
-              .any((s) => _normalizePersian(s) == _normalizePersian(_selectedSinger));
+          t.singers.any(
+              (s) => _normalizePersian(s) == _normalizePersian(_selectedSinger));
 
       final searchOk = q.isEmpty ||
           _normalizePersian(t.title).contains(q) ||
