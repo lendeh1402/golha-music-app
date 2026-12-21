@@ -697,17 +697,10 @@ const List<GolhaTrack> _golhaRangarangBatch11Tracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_golhaProgramBase/GR_450.mp3',
   ),
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_golhaProgramBase/GR_438.mp3',
-  ),
-  
     albumName: 'پنجاه سال موسیقی ایرانی ۷',
     singers: ['سیما بینا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_fiftyYears7ArchiveBase/Track01.mp3',
-  ),
-  GolhaTrack(
-    id: 'fifty_years_8_01',
     title: 'حسن گل نراقی — مرا ببوس',
     modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
     categoryTag: 'آواز',
