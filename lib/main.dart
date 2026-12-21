@@ -698,7 +698,7 @@ const List<GolhaTrack> _golhaRangarangBatch11Tracks = [
     url: '$_golhaProgramBase/GR_450.mp3',
   ),
 ];
-// برنامه‌های گل‌های رنگارنگ (سری یازدهم — ۳۰ قطعه یکتا)
+
 const List<GolhaTrack> _golhaRangarangBatch11Tracks = [
   GolhaTrack(
     id: 'gr_batch11_421',
