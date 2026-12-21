@@ -1,34 +1,25 @@
 name: golha_music_app
-description: "اپلیکیشن آفلاین موسیقی سنتی ایرانی و برنامه‌های گل‌ها"
-publish_to: 'none'
-
-version: 1.0.0+1
+description: اپلیکیشن جامع موسیقی سنتی و آرشیوی گلها با پخش پس‌زمینه، تایمر خواب و دانلود آفلاین.
+publish_to: "none"
+version: 2.0.0+2
 
 environment:
-  sdk: '>=3.3.0 <4.0.0'
+  sdk: ">=3.3.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
   just_audio: ^0.9.40
+  just_audio_background: ^0.0.1-beta.13
   audio_service: ^0.18.15
-  shared_preferences: ^2.3.3
-  file_selector: ^1.0.3
-  http: ^1.6.0
+  http: ^1.2.2
+  path_provider: ^2.1.4
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
-  flutter_launcher_icons: ^0.13.1
-
-flutter_launcher_icons:
-  android: true
-  ios: false
-  image_path: "assets/app_icon.png"
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/audio/golha_demo.wav
-    - assets/app_icon.png
