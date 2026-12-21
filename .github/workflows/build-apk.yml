@@ -38,6 +38,43 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+      - name: Ensure launcher icon exists
+        run: |
+          mkdir -p assets
+          if [ ! -f assets/icon.png ]; then
+            python3 - <<'EOF'
+          import math, struct, zlib
+
+          w = h = 512
+          cx = cy = 256.0
+          raw = bytearray()
+          for y in range(h):
+              raw.append(0)
+              for x in range(w):
+                  dx = x - cx
+                  dy = y - cy
+                  r = math.hypot(dx, dy)
+                  ring = 158 <= r <= 176
+                  dot = r <= 34
+                  if ring or dot:
+                      raw.extend((212, 175, 55, 255))
+                  else:
+                      raw.extend((18, 15, 13, 255))
+
+          def chunk(tag, data):
+              return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+          ihdr = struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)
+          png = (
+              b"\x89PNG\r\n\x1a\n"
+              + chunk(b"IHDR", ihdr)
+              + chunk(b"IDAT", zlib.compress(bytes(raw), level=6))
+              + chunk(b"IEND", b"")
+          )
+          with open("assets/icon.png", "wb") as f:
+              f.write(png)
+          EOF
+          fi
 
       - name: Generate launcher icons
         run: dart run flutter_launcher_icons
