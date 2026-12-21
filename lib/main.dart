@@ -236,7 +236,7 @@ const String _fiftyYears1ArchiveBase =
 const String _hayedehSatarArchiveBase =
     'https://dn710709.ca.archive.org/0/items/hayede.satar';
 const String _fiftyYears9ArchiveBase =
-    'https://dn710701.ca.archive.org/0/items/50salmusic9';
+    'https://dn711001.ca.archive.org/0/items/50salmusic9';
 const String _fiftyYears5ArchiveBase = 'https://archive.org/download/50sal5';
 const String _fiftyYears10ArchiveBase =
     'https://dn710305.ca.archive.org/0/items/50sal.music10_201309';
@@ -385,7 +385,8 @@ const List<GolhaTrack> _golhaRangarangAzarTracks = [
     url: '$_golhaProgramBase/GR_172.mp3',
   ),
 ];
-// برنامه‌های گل‌های رنگارنگ (سری یازدهم — ۳۰ قطعه یکتا)
+
+// برنامه‌های گل‌های رنگارنگ (سری یازدهم + قطعات تکمیلی)
 const List<GolhaTrack> _golhaRangarangBatch11Tracks = [
   GolhaTrack(
     id: 'gr_batch11_421',
@@ -739,6 +740,12 @@ const List<GolhaTrack> _golhaRangarangBatch11Tracks = [
         '$_hayedehSatarArchiveBase/01%20Manem%20Onkeh%20Baraye%20Toh%20Mimiram.mp3',
   ),
 ];
+
+const List<GolhaTrack> _autoOnlineTraditionalTracks = [
+  ..._golhaRangarangAzarTracks,
+  ..._golhaRangarangBatch11Tracks,
+];
+
 class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   final AudioPlayer _player = AudioPlayer();
   List<GolhaTrack> _queueTracks = [];
@@ -1154,6 +1161,9 @@ class _GolhaHomeScreenState extends State<GolhaHomeScreen> {
   final Set<String> _cachingIds = <String>{};
   final Set<String> _cachedIds = <String>{};
 
+  Timer? _sleepTimer;
+  Duration? _remainingSleep;
+
   @override
   void initState() {
     super.initState();
@@ -1167,8 +1177,69 @@ class _GolhaHomeScreenState extends State<GolhaHomeScreen> {
 
   @override
   void dispose() {
+    _sleepTimer?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _setSleepTimer(int minutes) {
+    _sleepTimer?.cancel();
+    if (minutes <= 0) {
+      setState(() => _remainingSleep = null);
+      _showMessage('تایمر خواب لغو شد');
+      return;
+    }
+    setState(() => _remainingSleep = Duration(minutes: minutes));
+    _showMessage('تایمر خواب روی $minutes دقیقه تنظیم شد');
+    _sleepTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_remainingSleep == null || _remainingSleep!.inSeconds <= 1) {
+        timer.cancel();
+        unawaited(_handler.pause());
+        if (mounted) setState(() => _remainingSleep = null);
+      } else if (mounted) {
+        setState(() {
+          _remainingSleep = _remainingSleep! - const Duration(seconds: 1);
+        });
+      }
+    });
+  }
+
+  void _openSleepTimerDialog() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF121B24),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text(
+                'تایمر خواب',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            for (final min in [15, 30, 45, 60])
+              ListTile(
+                title: Text('$min دقیقه'),
+                onTap: () {
+                  _setSleepTimer(min);
+                  Navigator.pop(ctx);
+                },
+              ),
+            ListTile(
+              title: const Text(
+                'لغو تایمر',
+                style: TextStyle(color: Color(0xFFE5B84B)),
+              ),
+              onTap: () {
+                _setSleepTimer(0);
+                Navigator.pop(ctx);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _loadInitialData() async {
@@ -1299,6 +1370,8 @@ class _GolhaHomeScreenState extends State<GolhaHomeScreen> {
         favoriteIdsStreamSafe: () => _favoriteIds,
         onToggleFavorite: _toggleFavorite,
         displayTitle: _displayTitle,
+        remainingSleep: _remainingSleep,
+        onOpenSleepTimer: _openSleepTimerDialog,
       ),
     );
   }
@@ -1315,6 +1388,14 @@ class _GolhaHomeScreenState extends State<GolhaHomeScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
+          IconButton(
+            tooltip: 'تایمر خواب',
+            onPressed: _openSleepTimerDialog,
+            icon: Icon(
+              Icons.bedtime,
+              color: _remainingSleep != null ? const Color(0xFFE5B84B) : null,
+            ),
+          ),
           IconButton(
             tooltip: 'فقط علاقه‌مندی‌ها',
             onPressed: () => setState(() => _onlyFavorites = !_onlyFavorites),
@@ -1350,6 +1431,16 @@ class _GolhaHomeScreenState extends State<GolhaHomeScreen> {
       ),
       body: Column(
         children: [
+          if (_remainingSleep != null)
+            Container(
+              width: double.infinity,
+              color: const Color(0xFF1F2A1D),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              child: Text(
+                'تایمر خواب: ${_formatDuration(_remainingSleep!)} باقی‌مانده',
+                style: const TextStyle(color: Color(0xFFE5B84B), fontSize: 12),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
             child: TextField(
@@ -1654,6 +1745,8 @@ class _FullPlayerSheet extends StatelessWidget {
   final Set<String> Function() favoriteIdsStreamSafe;
   final Future<void> Function(GolhaTrack) onToggleFavorite;
   final String Function(GolhaTrack) displayTitle;
+  final Duration? remainingSleep;
+  final VoidCallback onOpenSleepTimer;
 
   const _FullPlayerSheet({
     required this.handler,
@@ -1662,6 +1755,8 @@ class _FullPlayerSheet extends StatelessWidget {
     required this.favoriteIdsStreamSafe,
     required this.onToggleFavorite,
     required this.displayTitle,
+    required this.remainingSleep,
+    required this.onOpenSleepTimer,
   });
 
   @override
@@ -1760,6 +1855,16 @@ class _FullPlayerSheet extends StatelessWidget {
                     icon: Icon(
                       isFav ? Icons.favorite : Icons.favorite_border,
                       color: isFav ? const Color(0xFFF43F5E) : null,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'تایمر خواب',
+                    onPressed: onOpenSleepTimer,
+                    icon: Icon(
+                      Icons.bedtime,
+                      color: remainingSleep != null
+                          ? const Color(0xFFE5B84B)
+                          : null,
                     ),
                   ),
                   IconButton(
