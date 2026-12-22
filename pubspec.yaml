@@ -1,5 +1,6 @@
+
 name: golha_music_app
-description: اپلیکیشن جامع موسیقی سنتی و آرشیوی گلها با پخش پس‌زمینه، تایمر خواب و دانلود آفلاین.
+description: اپلیکیشن جامع موسیقی سنتی و گلها با پخش آنلاین و دانلود قطعات
 publish_to: "none"
 version: 2.1.0+3
 
@@ -24,6 +25,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
   assets:
     - assets/app_icon.png
 
@@ -31,5 +33,5 @@ flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/app_icon.png"
-  adaptive_icon_background: "#120F0D"
-  adaptive_icon_foreground: "assets/icon.png"
+  adaptive_icon_background: "#120F00"
+  adaptive_icon_foreground: "assets/app_icon.png"
