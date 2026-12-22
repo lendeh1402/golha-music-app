@@ -60,6 +60,19 @@ List<GolhaTrack> _dedupeTracksById(List<GolhaTrack> items) {
   return result;
 }
 
+List<GolhaTrack> _dedupeTracksByUrl(List<GolhaTrack> items) {
+  final seenIds = <String>{};
+  final seenUrls = <String>{};
+  final result = <GolhaTrack>[];
+  for (final item in items) {
+    final normalizedUrl = item.url.trim().toLowerCase();
+    if (seenIds.add(item.id) && seenUrls.add(normalizedUrl)) {
+      result.add(item);
+    }
+  }
+  return result;
+}
+
 enum GolhaVisualizerTheme {
   traditionalGold,
   emeraldTurquoise,
@@ -4867,32 +4880,10 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     singers: ['هایده', 'ایرج'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
-        'https://archive.org/download/golh.hayede/533-GOLHAYE%20RANGARANG-HAYDEH-IRAJ.mp3',
+        'https://archive.org/download/golh.hayede/533-GOLHAYE%20RANGARANG-HAYDEH%20-%20IRAJ.mp3',
   ),
   GolhaTrack(
     id: 'radio_golha_05',
-    title: 'گل‌های رنگارنگ ۵۴۰ — هایده، تجویدی و خوانساری',
-    modeOrAvaz: 'برنامه گل‌ها • آواز',
-    categoryTag: 'گل‌ها',
-    albumName: 'گل‌های رنگارنگ و آوازها',
-    singers: ['هایده', 'تجویدی', 'خوانساری'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/golh.hayede/540-GOLHAYE%20RANGARANG-HAYDEH-TAJVIDI-KHONSARI.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_golha_06',
-    title: 'گل‌های رنگارنگ ۵۴۸ — هایده و تجویدی',
-    modeOrAvaz: 'برنامه گل‌ها • آواز',
-    categoryTag: 'گل‌ها',
-    albumName: 'گل‌های رنگارنگ و آوازها',
-    singers: ['هایده', 'تجویدی'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/golh.hayede/548-GOLHAYE%20RANGARANG-HAYDEH-TAJVIDI.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_golha_07',
     title: 'گل‌های رنگارنگ ۵۵۳ — هایده و ایرج',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
@@ -4900,21 +4891,10 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     singers: ['هایده', 'ایرج'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
-        'https://archive.org/download/golh.hayede/553-GOLHAYE%20RANGARANG-HAYDEH-IRAJ.mp3',
+        'https://archive.org/download/golh.hayede/553-GOLHAYE%20RANGARANG-HAYDEH%20-%20IRAJ.mp3',
   ),
   GolhaTrack(
-    id: 'radio_golha_08',
-    title: 'گل‌های رنگارنگ ۵۶۱ — هایده و تجویدی',
-    modeOrAvaz: 'برنامه گل‌ها • آواز',
-    categoryTag: 'گل‌ها',
-    albumName: 'گل‌های رنگارنگ و آوازها',
-    singers: ['هایده', 'تجویدی'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url:
-        'https://archive.org/download/golh.hayede/561-GOLHAYE%20RANGARANG-HAYDEH-TAJVIDI.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_golha_09',
+    id: 'radio_golha_06',
     title: 'گل‌های رنگارنگ ۵۷۹ — هایده و تجویدی',
     modeOrAvaz: 'برنامه گل‌ها • آواز',
     categoryTag: 'گل‌ها',
@@ -4922,7 +4902,94 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     singers: ['هایده', 'تجویدی'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
-        'https://archive.org/download/golh.hayede/579-GOLHAYE%20RANGARANG-HAYDEH-TAJVIDI.mp3',
+        'https://archive.org/download/golh.hayede/579-GOLHAYE%20RANGARANG-HAYDEH%20-%20TAJVIDI.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_07',
+    title: 'گل‌های رنگارنگ ۵۸۰ — هایده و شجریان',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['هایده', 'شجریان'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/580-GOLHAYE%20RANGARANG-HAYDEH%20-%20SHAJARIAN.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_08',
+    title: 'گل‌های رنگارنگ ۵۸۰ب — هایده و شجریان',
+    modeOrAvaz: 'برنامه گل‌ها • آواز',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['هایده', 'شجریان'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/580B-GOLHAYE%20RANGARANG-HAYDEH%20-%20SHAJARIAN.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_09',
+    title: 'گل‌های تازه ۱۱۷ — هایده و شجریان',
+    modeOrAvaz: 'برنامه گل‌ها • گل‌های تازه',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['هایده', 'شجریان'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/117-GOLHAYE%20TAZEH-HAYDEH%20-%20SHAJARIAN.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_10',
+    title: 'گل‌های تازه ۱۷۵ — هایده و تجویدی',
+    modeOrAvaz: 'برنامه گل‌ها • گل‌های تازه',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['هایده', 'تجویدی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/175-GOLHAYE%20TAZEH-HAYDEH%20-%20TAJVIDI.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_11',
+    title: 'گل‌های تازه ۱۸۲ — هایده و تجویدی',
+    modeOrAvaz: 'برنامه گل‌ها • گل‌های تازه',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['هایده', 'تجویدی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/182-GOLHAYE%20TAZEH-HAYDEH%20-%20TAJVIDI.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_12',
+    title: 'گل‌های تازه ۱۹۰ — هایده و شجریان',
+    modeOrAvaz: 'برنامه گل‌ها • گل‌های تازه',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['هایده', 'شجریان'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/190-GOLHAYE%20TAZEH-HAYDEH%20-%20SHAJARIAN.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_13',
+    title: 'گل‌های تازه ۱۶۳ — الهه و تجویدی',
+    modeOrAvaz: 'برنامه گل‌ها • گل‌های تازه',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['الهه', 'تجویدی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url:
+        'https://archive.org/download/golh.hayede/163-GOLHAYE%20TAZEH-ELAHEH%20-%20TAJVIDI.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_golha_14',
+    title: 'شاخه گل ۴۵۲ — الهه',
+    modeOrAvaz: 'برنامه گل‌ها • شاخه گل',
+    categoryTag: 'گل‌ها',
+    albumName: 'گل‌های رنگارنگ و آوازها',
+    singers: ['الهه'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: 'https://archive.org/download/golh.hayede/452-SHAKHEH%20GOL-ELAHEH.mp3',
   ),
   ..._golhaRangarangAzarTracks,
   ..._golhaRangarang421To510Tracks,
@@ -4944,390 +5011,633 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
   ..._fiftyYears10Tracks,
   GolhaTrack(
     id: 'fifty_years_01',
-    title: 'پنجاه سال موسیقی ایرانی — قطعه ۱ (سنتور و تار)',
-    modeOrAvaz: 'آلبوم آرشیوی • ساز و آواز',
-    categoryTag: 'ساز و آواز',
+    title: 'شجریان — دل مجنون (پنجاه سال موسیقی ایرانی)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
     albumName: 'پنجاه سال موسیقی ایرانی',
-    singers: ['آرشیوی'],
+    singers: ['شجریان'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_fiftyYearsArchiveBase/01.mp3',
+    url: '$_fiftyYearsArchiveBase/Track01.mp3',
   ),
   GolhaTrack(
     id: 'fifty_years_02',
-    title: 'پنجاه سال موسیقی ایرانی — قطعه ۲',
-    modeOrAvaz: 'آلبوم آرشیوی • آواز',
-    categoryTag: 'آواز',
+    title: 'بنان — ای امید دل (پنجاه سال موسیقی ایرانی)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • گل‌ها',
+    categoryTag: 'گل‌ها',
     albumName: 'پنجاه سال موسیقی ایرانی',
-    singers: ['آرشیوی'],
+    singers: ['بنان'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_fiftyYearsArchiveBase/02.mp3',
+    url: '$_fiftyYearsArchiveBase/Track02.mp3',
   ),
   GolhaTrack(
     id: 'fifty_years_03',
-    title: 'پنجاه سال موسیقی ایرانی — قطعه ۳',
-    modeOrAvaz: 'آلبوم آرشیوی • گل‌ها',
-    categoryTag: 'گل‌ها',
+    title: 'قوامی — نسیم سحر (پنجاه سال موسیقی ایرانی)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
     albumName: 'پنجاه سال موسیقی ایرانی',
-    singers: ['آرشیوی'],
+    singers: ['قوامی'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_fiftyYearsArchiveBase/03.mp3',
+    url: '$_fiftyYearsArchiveBase/Track03.mp3',
   ),
   GolhaTrack(
     id: 'fifty_years_04',
-    title: 'پنجاه سال موسیقی ایرانی — قطعه ۴',
-    modeOrAvaz: 'آلبوم آرشیوی • بیکلام',
-    categoryTag: 'بیکلام',
+    title: 'مرضیه — راز دل (پنجاه سال موسیقی ایرانی)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
     albumName: 'پنجاه سال موسیقی ایرانی',
-    singers: ['بیکلام'],
+    singers: ['مرضیه'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_fiftyYearsArchiveBase/04.mp3',
+    url: '$_fiftyYearsArchiveBase/Track04.mp3',
   ),
   GolhaTrack(
     id: 'fifty_years_05',
-    title: 'پنجاه سال موسیقی ایرانی — قطعه ۵',
-    modeOrAvaz: 'آلبوم آرشیوی • آواز',
-    categoryTag: 'آواز',
+    title: 'الهه — بهار دلکش (پنجاه سال موسیقی ایرانی)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • گل‌ها',
+    categoryTag: 'گل‌ها',
     albumName: 'پنجاه سال موسیقی ایرانی',
-    singers: ['آرشیوی'],
+    singers: ['الهه'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_fiftyYearsArchiveBase/05.mp3',
+    url: '$_fiftyYearsArchiveBase/Track05.mp3',
   ),
   GolhaTrack(
     id: 'fifty_years_06',
-    title: 'پنجاه سال موسیقی ایرانی — قطعه ۶',
-    modeOrAvaz: 'آلبوم آرشیوی • گل‌ها',
-    categoryTag: 'گل‌ها',
+    title: 'گلپایگانی — نوا و بیداد (پنجاه سال موسیقی ایرانی)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
     albumName: 'پنجاه سال موسیقی ایرانی',
-    singers: ['آرشیوی'],
+    singers: ['گلپایگانی'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_fiftyYearsArchiveBase/06.mp3',
+    url: '$_fiftyYearsArchiveBase/Track06.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_07',
+    title: 'شهیدی — خلوت گزیده (پنجاه سال موسیقی ایرانی)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی',
+    singers: ['شهیدی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track07.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_08',
+    title: 'ایرج — ساقی نامه (پنجاه سال موسیقی ایرانی)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی',
+    singers: ['ایرج'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track08.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_09',
+    title: 'هایده — سوغاتی (پنجاه سال موسیقی ایرانی)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی',
+    singers: ['هایده'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track09.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_10',
+    title: 'درخشانی و سنتور — بداهه‌نوازی (پنجاه سال موسیقی ایرانی)',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی • ساز و آواز',
+    categoryTag: 'ساز و آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی',
+    singers: ['درخشانی'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYearsArchiveBase/Track10.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_01',
+    title: 'پنجاه سال موسیقی ایرانی ۷ — قطعه ۰۱',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۷',
+    singers: ['مجموعه ۷'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track01.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_02',
+    title: 'پنجاه سال موسیقی ایرانی ۷ — قطعه ۰۲',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۷',
+    singers: ['مجموعه ۷'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track02.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_03',
+    title: 'پنجاه سال موسیقی ایرانی ۷ — قطعه ۰۳',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۷',
+    singers: ['مجموعه ۷'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track03.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_04',
+    title: 'پنجاه سال موسیقی ایرانی ۷ — قطعه ۰۴',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۷',
+    singers: ['مجموعه ۷'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track04.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_05',
+    title: 'پنجاه سال موسیقی ایرانی ۷ — قطعه ۰۵',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۷',
+    singers: ['مجموعه ۷'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track05.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_06',
+    title: 'پنجاه سال موسیقی ایرانی ۷ — قطعه ۰۶',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۷',
+    singers: ['مجموعه ۷'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track06.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_07',
+    title: 'پنجاه سال موسیقی ایرانی ۷ — قطعه ۰۷',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۷',
+    singers: ['مجموعه ۷'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track07.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_08',
+    title: 'پنجاه سال موسیقی ایرانی ۷ — قطعه ۰۸',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۷',
+    singers: ['مجموعه ۷'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track08.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_09',
+    title: 'پنجاه سال موسیقی ایرانی ۷ — قطعه ۰۹',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۷',
+    singers: ['مجموعه ۷'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track09.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_10',
+    title: 'پنجاه سال موسیقی ایرانی ۷ — قطعه ۱۰',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۷',
+    singers: ['مجموعه ۷'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track10.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_11',
+    title: 'پنجاه سال موسیقی ایرانی ۷ — قطعه ۱۱',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۷',
+    singers: ['مجموعه ۷'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track11.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_7_12',
+    title: 'پنجاه سال موسیقی ایرانی ۷ — قطعه ۱۲',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۷ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۷',
+    singers: ['مجموعه ۷'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears7ArchiveBase/Track12.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_01',
+    title: 'پنجاه سال موسیقی ایرانی ۸ — قطعه ۰۱',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۸',
+    singers: ['مجموعه ۸'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track01.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_02',
+    title: 'پنجاه سال موسیقی ایرانی ۸ — قطعه ۰۲',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۸',
+    singers: ['مجموعه ۸'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track02.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_03',
+    title: 'پنجاه سال موسیقی ایرانی ۸ — قطعه ۰۳',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۸',
+    singers: ['مجموعه ۸'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track03.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_04',
+    title: 'پنجاه سال موسیقی ایرانی ۸ — قطعه ۰۴',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۸',
+    singers: ['مجموعه ۸'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track04.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_05',
+    title: 'پنجاه سال موسیقی ایرانی ۸ — قطعه ۰۵',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۸',
+    singers: ['مجموعه ۸'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track05.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_06',
+    title: 'پنجاه سال موسیقی ایرانی ۸ — قطعه ۰۶',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۸',
+    singers: ['مجموعه ۸'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track06.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_07',
+    title: 'پنجاه سال موسیقی ایرانی ۸ — قطعه ۰۷',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۸',
+    singers: ['مجموعه ۸'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track07.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_08',
+    title: 'پنجاه سال موسیقی ایرانی ۸ — قطعه ۰۸',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۸',
+    singers: ['مجموعه ۸'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track08.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_09',
+    title: 'پنجاه سال موسیقی ایرانی ۸ — قطعه ۰۹',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۸',
+    singers: ['مجموعه ۸'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track09.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_8_10',
+    title: 'پنجاه سال موسیقی ایرانی ۸ — قطعه ۱۰',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۸ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۸',
+    singers: ['مجموعه ۸'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears8ArchiveBase/Track10.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_01',
+    title: 'پنجاه سال موسیقی ایرانی ۱ — قطعه ۰۱',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['مجموعه ۱'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track01.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_02',
+    title: 'پنجاه سال موسیقی ایرانی ۱ — قطعه ۰۲',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['مجموعه ۱'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track02.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_03',
+    title: 'پنجاه سال موسیقی ایرانی ۱ — قطعه ۰۳',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['مجموعه ۱'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track03.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_04',
+    title: 'پنجاه سال موسیقی ایرانی ۱ — قطعه ۰۴',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['مجموعه ۱'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track04.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_05',
+    title: 'پنجاه سال موسیقی ایرانی ۱ — قطعه ۰۵',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['مجموعه ۱'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track05.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_06',
+    title: 'پنجاه سال موسیقی ایرانی ۱ — قطعه ۰۶',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['مجموعه ۱'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track06.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_07',
+    title: 'پنجاه سال موسیقی ایرانی ۱ — قطعه ۰۷',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['مجموعه ۱'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track07.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_08',
+    title: 'پنجاه سال موسیقی ایرانی ۱ — قطعه ۰۸',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['مجموعه ۱'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track08.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_09',
+    title: 'پنجاه سال موسیقی ایرانی ۱ — قطعه ۰۹',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['مجموعه ۱'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track09.mp3',
+  ),
+  GolhaTrack(
+    id: 'fifty_years_1_10',
+    title: 'پنجاه سال موسیقی ایرانی ۱ — قطعه ۱۰',
+    modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۱ • آواز',
+    categoryTag: 'آواز',
+    albumName: 'پنجاه سال موسیقی ایرانی ۱',
+    singers: ['مجموعه ۱'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_fiftyYears1ArchiveBase/Track10.mp3',
   ),
   GolhaTrack(
     id: 'parisa_01',
-    title: 'پریسا — آواز و تصنیف سنتی (بخش ۱)',
-    modeOrAvaz: 'آواز ایرانی • پریسا',
+    title: 'پریسا — آواز و تصنیف (مجموعه پریسا ۰۱)',
+    modeOrAvaz: 'مجموعه پریسا • آواز',
     categoryTag: 'آواز',
-    albumName: 'آثار پریسا',
+    albumName: 'مجموعه پریسا',
     singers: ['پریسا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_parisaArchiveBase/01.mp3',
   ),
   GolhaTrack(
     id: 'parisa_02',
-    title: 'پریسا — آواز و تصنیف سنتی (بخش ۲)',
-    modeOrAvaz: 'آواز ایرانی • پریسا',
+    title: 'پریسا — آواز و تصنیف (مجموعه پریسا ۰۲)',
+    modeOrAvaz: 'مجموعه پریسا • آواز',
     categoryTag: 'آواز',
-    albumName: 'آثار پریسا',
+    albumName: 'مجموعه پریسا',
     singers: ['پریسا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_parisaArchiveBase/02.mp3',
   ),
   GolhaTrack(
     id: 'parisa_03',
-    title: 'پریسا — آواز و تصنیف سنتی (بخش ۳)',
-    modeOrAvaz: 'آواز ایرانی • پریسا',
+    title: 'پریسا — آواز و تصنیف (مجموعه پریسا ۰۳)',
+    modeOrAvaz: 'مجموعه پریسا • آواز',
     categoryTag: 'آواز',
-    albumName: 'آثار پریسا',
+    albumName: 'مجموعه پریسا',
     singers: ['پریسا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_parisaArchiveBase/03.mp3',
   ),
   GolhaTrack(
-    id: 'radio_iran_37_01',
-    title: '۳۷ سال رادیو ایران — سی‌دی ۴ (بخش ۱)',
-    modeOrAvaz: 'آرشیو رادیو ایران • سنتی',
-    categoryTag: 'گل‌ها',
+    id: 'parisa_04',
+    title: 'پریسا — آواز و تصنیف (مجموعه پریسا ۰۴)',
+    modeOrAvaz: 'مجموعه پریسا • آواز',
+    categoryTag: 'آواز',
+    albumName: 'مجموعه پریسا',
+    singers: ['پریسا'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_parisaArchiveBase/04.mp3',
+  ),
+  GolhaTrack(
+    id: 'parisa_05',
+    title: 'پریسا — آواز و تصنیف (مجموعه پریسا ۰۵)',
+    modeOrAvaz: 'مجموعه پریسا • آواز',
+    categoryTag: 'آواز',
+    albumName: 'مجموعه پریسا',
+    singers: ['پریسا'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_parisaArchiveBase/05.mp3',
+  ),
+  GolhaTrack(
+    id: 'radio_iran_cd4_01',
+    title: '۳۷ سال رادیو ایران (CD 4) — قطعه ۰۱',
+    modeOrAvaz: '۳۷ سال رادیو ایران • آرشیو',
+    categoryTag: 'آرشیو رادیو',
     albumName: '۳۷ سال رادیو ایران',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_radioIran37Cd4Base/01.mp3',
   ),
   GolhaTrack(
-    id: 'radio_iran_37_02',
-    title: '۳۷ سال رادیو ایران — سی‌دی ۴ (بخش ۲)',
-    modeOrAvaz: 'آرشیو رادیو ایران • سنتی',
-    categoryTag: 'گل‌ها',
+    id: 'radio_iran_cd4_02',
+    title: '۳۷ سال رادیو ایران (CD 4) — قطعه ۰۲',
+    modeOrAvaz: '۳۷ سال رادیو ایران • آرشیو',
+    categoryTag: 'آرشیو رادیو',
     albumName: '۳۷ سال رادیو ایران',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_radioIran37Cd4Base/02.mp3',
   ),
   GolhaTrack(
+    id: 'radio_iran_cd4_03',
+    title: '۳۷ سال رادیو ایران (CD 4) — قطعه ۰۳',
+    modeOrAvaz: '۳۷ سال رادیو ایران • آرشیو',
+    categoryTag: 'آرشیو رادیو',
+    albumName: '۳۷ سال رادیو ایران',
+    singers: ['آرشیو رادیو'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_radioIran37Cd4Base/03.mp3',
+  ),
+  GolhaTrack(
     id: 'marzieh_01',
-    title: 'مرضیه — مجموعه آواز سنتی (بخش ۱)',
-    modeOrAvaz: 'آواز ایرانی • مرضیه',
+    title: 'مرضیه — منتخب آواز و تصنیف ۰۱',
+    modeOrAvaz: 'مجموعه مرضیه • آواز',
     categoryTag: 'آواز',
-    albumName: 'آثار مرضیه',
+    albumName: 'مجموعه مرضیه',
     singers: ['مرضیه'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_marziehArchiveBase/01.mp3',
   ),
   GolhaTrack(
     id: 'marzieh_02',
-    title: 'مرضیه — مجموعه آواز سنتی (بخش ۲)',
-    modeOrAvaz: 'آواز ایرانی • مرضیه',
+    title: 'مرضیه — منتخب آواز و تصنیف ۰۲',
+    modeOrAvaz: 'مجموعه مرضیه • آواز',
     categoryTag: 'آواز',
-    albumName: 'آثار مرضیه',
+    albumName: 'مجموعه مرضیه',
     singers: ['مرضیه'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_marziehArchiveBase/02.mp3',
   ),
   GolhaTrack(
-    id: 'fifty_years_7_01',
-    title: 'پنجاه سال موسیقی ایرانی ۷ — قطعه ۱',
-    modeOrAvaz: 'آلبوم آرشیوی • سنتی',
-    categoryTag: 'آواز',
-    albumName: 'پنجاه سال موسیقی ایرانی ۷',
-    singers: ['آرشیوی'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_fiftyYears7ArchiveBase/01.mp3',
-  ),
-  GolhaTrack(
-    id: 'fifty_years_8_01',
-    title: 'پنجاه سال موسیقی ایرانی ۸ — قطعه ۱',
-    modeOrAvaz: 'آلبوم آرشیوی • سنتی',
-    categoryTag: 'گل‌ها',
-    albumName: 'پنجاه سال موسیقی ایرانی ۸',
-    singers: ['آرشیوی'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_fiftyYears8ArchiveBase/01.mp3',
-  ),
-  GolhaTrack(
-    id: 'fifty_years_1_01',
-    title: 'پنجاه سال موسیقی ایرانی ۱ — قطعه ۱',
-    modeOrAvaz: 'آلبوم آرشیوی • سنتی',
-    categoryTag: 'ساز و آواز',
-    albumName: 'پنجاه سال موسیقی ایرانی ۱',
-    singers: ['آرشیوی'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_fiftyYears1ArchiveBase/01.mp3',
-  ),
-  GolhaTrack(
     id: 'hayedeh_satar_01',
-    title: 'هایده و ستار — مجموعه منتخب (بخش ۱)',
-    modeOrAvaz: 'آواز ایرانی • هایده و ستار',
+    title: 'هایده و ستار — منتخب آواز ۰۱',
+    modeOrAvaz: 'هایده و ستار • آواز',
     categoryTag: 'آواز',
-    albumName: 'منتخب هایده و ستار',
+    albumName: 'هایده و ستار',
     singers: ['هایده', 'ستار'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_hayedehSatarArchiveBase/01.mp3',
   ),
+  GolhaTrack(
+    id: 'hayedeh_satar_02',
+    title: 'هایده و ستار — منتخب آواز ۰۲',
+    modeOrAvaz: 'هایده و ستار • آواز',
+    categoryTag: 'آواز',
+    albumName: 'هایده و ستار',
+    singers: ['هایده', 'ستار'],
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',
+    url: '$_hayedehSatarArchiveBase/02.mp3',
+  ),
 ];
+
+final List<GolhaTrack> _uniqueAutoOnlineTraditionalTracks =
+    _dedupeTracksByUrl(_autoOnlineTraditionalTracks);
 
 class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
   final AudioPlayer _player = AudioPlayer();
-  final Map<String, String> _localFilePaths = {};
-  List<GolhaTrack> _queueTracks = const [];
-  int _currentIndex = -1;
-  bool _isLoadingSource = false;
-  bool _loopCurrentTrack = false;
-  bool _shuffleEnabled = false;
-  int _lastPlayRequestSeq = 0;
+  List<GolhaTrack> _playlist = const [];
+  int _currentIndex = 0;
 
   GolhaAudioHandler() {
-    _init();
-  }
-
-  Future<void> _init() async {
-    await _loadDownloadedMap();
-
-    _player.playbackEventStream.listen((event) {
-      _broadcastState();
-    });
-
+    _player.playbackEventStream.listen(_broadcastState);
     _player.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed) {
-        if (_loopCurrentTrack) {
-          _player.seek(Duration.zero);
-          _player.play();
-        } else {
-          skipToNext();
-        }
-      } else {
-        _broadcastState();
+        skipToNext();
       }
     });
-
-    _player.positionStream.listen((_) {
-      _broadcastState();
-    });
   }
 
-  Future<void> _loadDownloadedMap() async {
-    final prefs = await SharedPreferences.getInstance();
-    final keys = prefs.getKeys().where((k) => k.startsWith('dl_path_'));
-    for (final k in keys) {
-      final id = k.replaceFirst('dl_path_', '');
-      final path = prefs.getString(k);
-      if (path != null && File(path).existsSync()) {
-        _localFilePaths[id] = path;
-      }
+  Future<void> updatePlaylist(List<GolhaTrack> tracks) async {
+    _playlist = _dedupeTracksById(tracks);
+    if (_currentIndex >= _playlist.length) {
+      _currentIndex = 0;
     }
   }
 
-  Future<void> setDownloadedPath(String trackId, String? path) async {
-    final prefs = await SharedPreferences.getInstance();
-    final key = 'dl_path_$trackId';
-    if (path == null) {
-      _localFilePaths.remove(trackId);
-      await prefs.remove(key);
-    } else {
-      _localFilePaths[trackId] = path;
-      await prefs.setString(key, path);
-    }
-    _broadcastState();
-  }
-
-  String? getDownloadedPath(String trackId) {
-    final path = _localFilePaths[trackId];
-    if (path != null && File(path).existsSync()) {
-      return path;
-    }
-    return null;
-  }
-
-  bool get loopCurrentTrack => _loopCurrentTrack;
-  bool get shuffleEnabled => _shuffleEnabled;
-
-  Future<void> setLoopCurrentTrack(bool value) async {
-    _loopCurrentTrack = value;
-    await _player.setLoopMode(value ? LoopMode.one : LoopMode.off);
-    _broadcastState();
-  }
-
-  Future<void> setShuffleEnabled(bool value) async {
-    _shuffleEnabled = value;
-    _broadcastState();
-  }
-
-  Future<void> playQueueTrack(List<GolhaTrack> tracks, int index) async {
-    final uniqueTracks = _dedupeTracksById(tracks);
-    if (uniqueTracks.isEmpty || index < 0 || index >= uniqueTracks.length) {
-      return;
-    }
-    final reqSeq = ++_lastPlayRequestSeq;
-    _queueTracks = uniqueTracks;
-    _currentIndex = index;
-    final track = _queueTracks[_currentIndex];
+  Future<void> playTrackAt(
+    int index,
+    List<GolhaTrack> tracks, {
+    String? localFilePath,
+  }) async {
+    _playlist = _dedupeTracksById(tracks);
+    if (_playlist.isEmpty) return;
+    _currentIndex = index.clamp(0, _playlist.length - 1);
+    final track = _playlist[_currentIndex];
 
     mediaItem.add(
       MediaItem(
         id: track.id,
-        title: track.title,
-        artist: track.singers.isNotEmpty ? track.singers.join('، ') : track.albumName,
         album: track.albumName,
-        extras: {
-          'url': track.url,
-          'modeOrAvaz': track.modeOrAvaz,
-          'categoryTag': track.categoryTag,
-        },
+        title: track.title,
+        artist: track.singers.join('، '),
+        extras: {'url': track.url, 'localPath': localFilePath ?? ''},
       ),
     );
 
-    _isLoadingSource = true;
-    _broadcastState();
-
     try {
-      final localPath = getDownloadedPath(track.id);
-      if (localPath != null) {
-        await _player.setFilePath(localPath);
+      if (localFilePath != null && localFilePath.isNotEmpty) {
+        await _player.setFilePath(localFilePath);
       } else {
         await _player.setUrl(track.url);
       }
-      if (reqSeq != _lastPlayRequestSeq) return;
-      await _player.setLoopMode(_loopCurrentTrack ? LoopMode.one : LoopMode.off);
       await _player.play();
     } catch (e) {
-      if (reqSeq != _lastPlayRequestSeq) return;
-      _showMessage('خطا در پخش «${track.title}»: $e');
-    } finally {
-      if (reqSeq == _lastPlayRequestSeq) {
-        _isLoadingSource = false;
-        _broadcastState();
-      }
+      _showMessage('خطا در پخش قطعه: $e');
     }
   }
 
   @override
-  Future<void> play() async {
-    if (_queueTracks.isEmpty) {
-      final deduped = _dedupeTracksById(_autoOnlineTraditionalTracks);
-      if (deduped.isNotEmpty) {
-        await playQueueTrack(deduped, 0);
-      }
-      return;
-    }
-    await _player.play();
-    _broadcastState();
-  }
+  Future<void> play() => _player.play();
 
   @override
-  Future<void> pause() async {
-    await _player.pause();
-    _broadcastState();
-  }
+  Future<void> pause() => _player.pause();
+
+  @override
+  Future<void> seek(Duration position) => _player.seek(position);
 
   @override
   Future<void> stop() async {
     await _player.stop();
-    _broadcastState();
     await super.stop();
   }
 
   @override
-  Future<void> seek(Duration position) async {
-    await _player.seek(position);
-    _broadcastState();
-  }
-
-  @override
   Future<void> skipToNext() async {
-    if (_queueTracks.isEmpty) return;
-    if (_loopCurrentTrack) {
-      await _player.seek(Duration.zero);
-      await _player.play();
-      return;
-    }
-    int nextIndex;
-    if (_shuffleEnabled && _queueTracks.length > 1) {
-      final rng = Random();
-      nextIndex = rng.nextInt(_queueTracks.length);
-      if (nextIndex == _currentIndex) {
-        nextIndex = (_currentIndex + 1) % _queueTracks.length;
-      }
-    } else {
-      nextIndex = (_currentIndex + 1) % _queueTracks.length;
-    }
-    await playQueueTrack(_queueTracks, nextIndex);
+    if (_playlist.isEmpty) return;
+    final next = (_currentIndex + 1) % _playlist.length;
+    await playTrackAt(next, _playlist);
   }
 
   @override
   Future<void> skipToPrevious() async {
-    if (_queueTracks.isEmpty) return;
-    if (_player.position.inSeconds > 5) {
-      await _player.seek(Duration.zero);
-      return;
-    }
-    final prevIndex =
-        (_currentIndex - 1 + _queueTracks.length) % _queueTracks.length;
-    await playQueueTrack(_queueTracks, prevIndex);
+    if (_playlist.isEmpty) return;
+    final prev = (_currentIndex - 1 + _playlist.length) % _playlist.length;
+    await playTrackAt(prev, _playlist);
   }
 
-  void _broadcastState() {
+  void _broadcastState(PlaybackEvent event) {
     final playing = _player.playing;
-    AudioProcessingState procState;
-    if (_isLoadingSource) {
-      procState = AudioProcessingState.loading;
-    } else {
-      procState = switch (_player.processingState) {
-        ProcessingState.idle => AudioProcessingState.idle,
-        ProcessingState.loading => AudioProcessingState.loading,
-        ProcessingState.buffering => AudioProcessingState.buffering,
-        ProcessingState.ready => AudioProcessingState.ready,
-        ProcessingState.completed => AudioProcessingState.completed,
-      };
-    }
-
     playbackState.add(
       PlaybackState(
         controls: [
@@ -5342,19 +5652,20 @@ class GolhaAudioHandler extends BaseAudioHandler with SeekHandler {
           MediaAction.seekBackward,
         },
         androidCompactActionIndices: const [0, 1, 2],
-        processingState: procState,
+        processingState: switch (_player.processingState) {
+          ProcessingState.idle => AudioProcessingState.idle,
+          ProcessingState.loading => AudioProcessingState.loading,
+          ProcessingState.buffering => AudioProcessingState.buffering,
+          ProcessingState.ready => AudioProcessingState.ready,
+          ProcessingState.completed => AudioProcessingState.completed,
+        },
         playing: playing,
         updatePosition: _player.position,
         bufferedPosition: _player.bufferedPosition,
         speed: _player.speed,
-        queueIndex: _currentIndex >= 0 ? _currentIndex : null,
+        queueIndex: _currentIndex,
       ),
     );
-  }
-
-  @override
-  Future<void> onTaskRemoved() async {
-    await stop();
   }
 }
 
@@ -5364,22 +5675,18 @@ class GolhaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      scaffoldMessengerKey: _messengerKey,
       title: 'اپ گلها',
       debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.dark,
-      darkTheme: ThemeData(
+      scaffoldMessengerKey: _messengerKey,
+      theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0B1017),
+        scaffoldBackgroundColor: const Color(0xFF0E1116),
         colorScheme: const ColorScheme.dark(
           primary: Color(0xFFE5B84B),
           secondary: Color(0xFF10B981),
-          surface: Color(0xFF131B26),
+          surface: Color(0xFF161B22),
         ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF0B1017),
-          elevation: 0,
-        ),
+        useMaterial3: true,
       ),
       home: const Directionality(
         textDirection: TextDirection.rtl,
@@ -5397,149 +5704,157 @@ class GolhaHomePage extends StatefulWidget {
 }
 
 class _GolhaHomePageState extends State<GolhaHomePage> {
+  final List<GolhaTrack> _tracks = _uniqueAutoOnlineTraditionalTracks;
   final TextEditingController _searchController = TextEditingController();
+
   String _searchQuery = '';
   String _selectedAlbum = 'همه';
-  String _selectedCategory = 'همه';
-  String _selectedSinger = 'همه';
-  int _navIndex = 0;
-
-  final Set<String> _favorites = <String>{};
-  final Set<String> _downloadingIds = <String>{};
-  final Map<String, double> _downloadProgress = <String, double>{};
+  int _currentIndex = 0;
+  bool _isPlaying = false;
+  Duration _position = Duration.zero;
+  Duration _duration = Duration.zero;
   GolhaVisualizerTheme _visualizerTheme = GolhaVisualizerTheme.traditionalGold;
 
-  late final List<GolhaTrack> _allTracks;
+  Set<String> _favorites = <String>{};
+  Map<String, String> _downloadedPaths = <String, String>{};
+  final Set<String> _downloadingIds = <String>{};
+
+  StreamSubscription<PlaybackState>? _playbackSub;
+  StreamSubscription<MediaItem?>? _mediaSub;
 
   @override
   void initState() {
     super.initState();
-    _allTracks = _dedupeTracksById(_autoOnlineTraditionalTracks);
     _loadPrefs();
+    _initHandler();
+    _playbackSub = _audioHandler.playbackState.listen((state) {
+      if (!mounted) return;
+      setState(() {
+        _isPlaying = state.playing;
+        _position = state.updatePosition;
+        final qIdx = state.queueIndex;
+        if (qIdx != null && qIdx >= 0 && qIdx < _tracks.length) {
+          _currentIndex = qIdx;
+        }
+      });
+    });
+    _mediaSub = _audioHandler.mediaItem.listen((item) {
+      if (!mounted || item == null) return;
+      final idx = _tracks.indexWhere((t) => t.id == item.id);
+      if (idx != -1) {
+        setState(() {
+          _currentIndex = idx;
+          if (item.duration != null) {
+            _duration = item.duration!;
+          }
+        });
+      }
+    });
+  }
+
+  Future<void> _initHandler() async {
+    final handler = _audioHandler as GolhaAudioHandler;
+    await handler.updatePlaylist(_tracks);
   }
 
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    final favs = prefs.getStringList('favorite_tracks') ?? const [];
-    final visIdx = prefs.getInt('visualizer_theme') ?? 0;
+    final favs = prefs.getStringList('favorites') ?? const [];
+    final dlMap = <String, String>{};
+    for (final t in _tracks) {
+      final path = prefs.getString('dl_${t.id}');
+      if (path != null && path.isNotEmpty && File(path).existsSync()) {
+        dlMap[t.id] = path;
+      }
+    }
     if (!mounted) return;
     setState(() {
-      _favorites
-        ..clear()
-        ..addAll(favs);
-      if (visIdx >= 0 && visIdx < GolhaVisualizerTheme.values.length) {
-        _visualizerTheme = GolhaVisualizerTheme.values[visIdx];
-      }
+      _favorites = favs.toSet();
+      _downloadedPaths = dlMap;
     });
   }
 
-  Future<void> _toggleFavorite(String id) async {
+  Future<void> _toggleFavorite(String trackId) async {
+    final prefs = await SharedPreferences.getInstance();
     setState(() {
-      if (_favorites.contains(id)) {
-        _favorites.remove(id);
+      if (_favorites.contains(trackId)) {
+        _favorites.remove(trackId);
       } else {
-        _favorites.add(id);
+        _favorites.add(trackId);
       }
     });
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('favorite_tracks', _favorites.toList());
-  }
-
-  Future<void> _setVisualizerTheme(GolhaVisualizerTheme theme) async {
-    setState(() => _visualizerTheme = theme);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('visualizer_theme', theme.index);
+    await prefs.setStringList('favorites', _favorites.toList());
   }
 
   Future<void> _downloadTrack(GolhaTrack track) async {
-    final handler = _audioHandler as GolhaAudioHandler;
-    final existingPath = handler.getDownloadedPath(track.id);
-    if (existingPath != null) {
-      try {
-        await File(existingPath).delete();
-      } catch (_) {}
-      await handler.setDownloadedPath(track.id, null);
-      if (mounted) setState(() {});
-      _showMessage('فایل آفلاین «${track.title}» حذف شد.');
-      return;
-    }
-
     if (_downloadingIds.contains(track.id)) return;
-    setState(() {
-      _downloadingIds.add(track.id);
-      _downloadProgress[track.id] = 0.0;
-    });
-
+    setState(() => _downloadingIds.add(track.id));
     try {
+      final res = await http.get(Uri.parse(track.url));
+      if (res.statusCode != 200) {
+        throw Exception('HTTP ${res.statusCode}');
+      }
       final dir = await getApplicationDocumentsDirectory();
-      final dlDir = Directory('${dir.path}/golha_downloads');
-      if (!dlDir.existsSync()) {
-        dlDir.createSync(recursive: true);
-      }
-      final file = File('${dlDir.path}/${track.id}.mp3');
+      final file = File('${dir.path}/${track.id}.mp3');
+      await file.writeAsBytes(res.bodyBytes);
 
-      final client = http.Client();
-      final request = http.Request('GET', Uri.parse(track.url));
-      final response = await client.send(request);
-      if (response.statusCode != 200) {
-        throw Exception('HTTP ${response.statusCode}');
-      }
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('dl_${track.id}', file.path);
 
-      final totalBytes = response.contentLength ?? 0;
-      int received = 0;
-      final sink = file.openWrite();
-
-      await for (final chunk in response.stream) {
-        sink.add(chunk);
-        received += chunk.length;
-        if (totalBytes > 0 && mounted) {
-          setState(() {
-            _downloadProgress[track.id] = (received / totalBytes).clamp(0, 1);
-          });
-        }
-      }
-      await sink.flush();
-      await sink.close();
-      client.close();
-
-      await handler.setDownloadedPath(track.id, file.path);
-      _showMessage('«${track.title}» برای پخش آفلاین ذخیره شد.');
+      if (!mounted) return;
+      setState(() {
+        _downloadedPaths[track.id] = file.path;
+      });
+      _showMessage('دانلود شد: ${track.title}');
     } catch (e) {
-      _showMessage('خطا در دانلود «${track.title}»: $e');
+      _showMessage('خطا در دانلود: $e');
     } finally {
       if (mounted) {
-        setState(() {
-          _downloadingIds.remove(track.id);
-          _downloadProgress.remove(track.id);
-        });
+        setState(() => _downloadingIds.remove(track.id));
       }
     }
+  }
+
+  Future<void> _playTrack(GolhaTrack track) async {
+    final idx = _tracks.indexWhere((t) => t.id == track.id);
+    if (idx == -1) return;
+    final handler = _audioHandler as GolhaAudioHandler;
+    await handler.playTrackAt(
+      idx,
+      _tracks,
+      localFilePath: _downloadedPaths[track.id],
+    );
+    if (!mounted) return;
+    setState(() => _currentIndex = idx);
+  }
+
+  List<String> get _albums {
+    final set = <String>{'همه', 'علاقه‌مندی‌ها', 'دانلودشده‌ها'};
+    for (final t in _tracks) {
+      set.add(t.albumName);
+    }
+    return set.toList();
   }
 
   List<GolhaTrack> get _filteredTracks {
     final q = _normalizePersian(_searchQuery);
-    return _allTracks.where((track) {
-      if (_navIndex == 1 && !_favorites.contains(track.id)) {
+    return _tracks.where((t) {
+      if (_selectedAlbum == 'علاقه‌مندی‌ها' && !_favorites.contains(t.id)) {
         return false;
       }
-      if (_navIndex == 2) {
-        final handler = _audioHandler as GolhaAudioHandler;
-        if (handler.getDownloadedPath(track.id) == null) return false;
-      }
-      if (_selectedAlbum != 'همه' && track.albumName != _selectedAlbum) {
+      if (_selectedAlbum == 'دانلودشده‌ها' &&
+          !_downloadedPaths.containsKey(t.id)) {
         return false;
       }
-      if (_selectedCategory != 'همه' &&
-          track.categoryTag != _selectedCategory) {
-        return false;
-      }
-      if (_selectedSinger != 'همه' &&
-          !track.singers.contains(_selectedSinger)) {
+      if (_selectedAlbum != 'همه' &&
+          _selectedAlbum != 'علاقه‌مندی‌ها' &&
+          _selectedAlbum != 'دانلودشده‌ها' &&
+          t.albumName != _selectedAlbum) {
         return false;
       }
       if (q.isEmpty) return true;
       final hay = _normalizePersian(
-        '${track.title} ${track.modeOrAvaz} ${track.albumName} ${track.singers.join(' ')}',
+        '${t.title} ${t.modeOrAvaz} ${t.albumName} ${t.singers.join(' ')}',
       );
       return hay.contains(q);
     }).toList();
@@ -5547,56 +5862,38 @@ class _GolhaHomePageState extends State<GolhaHomePage> {
 
   @override
   void dispose() {
+    _playbackSub?.cancel();
+    _mediaSub?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final albums = <String>{
-      'همه',
-      for (final t in _allTracks) t.albumName,
-    }.toList();
-
-    final categories = <String>{
-      'همه',
-      for (final t in _allTracks) t.categoryTag,
-    }.toList();
-
-    final singers = <String>{
-      'همه',
-      for (final t in _allTracks) ...t.singers,
-    }.toList()
-      ..sort();
-
-    final tracks = _filteredTracks;
-    final handler = _audioHandler as GolhaAudioHandler;
+    final filtered = _filteredTracks;
+    final currentTrack = _tracks.isNotEmpty
+        ? _tracks[_currentIndex.clamp(0, _tracks.length - 1)]
+        : null;
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            const Icon(Icons.library_music, color: Color(0xFFE5B84B)),
-            const SizedBox(width: 8),
-            Text(
-              'اپ گلها (${_allTracks.length} قطعه)',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
-            ),
-          ],
+        title: Text(
+          'اپ گلها (${_tracks.length} قطعه یکتا)',
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           PopupMenuButton<GolhaVisualizerTheme>(
-            icon: const Icon(Icons.graphic_eq, color: Color(0xFFE5B84B)),
-            tooltip: 'تم ویژوالایزر',
-            onSelected: _setVisualizerTheme,
-            itemBuilder: (context) => const [
+            tooltip: 'تم ویجوالایزر',
+            icon: const Icon(Icons.graphic_eq),
+            onSelected: (theme) => setState(() => _visualizerTheme = theme),
+            itemBuilder: (_) => const [
               PopupMenuItem(
                 value: GolhaVisualizerTheme.traditionalGold,
                 child: Text('طلایی سنتی'),
               ),
               PopupMenuItem(
                 value: GolhaVisualizerTheme.emeraldTurquoise,
-                child: Text('زمردی و فیروزه‌ای'),
+                child: Text('زمردی فیروزه‌ای'),
               ),
               PopupMenuItem(
                 value: GolhaVisualizerTheme.warmNight,
@@ -5616,12 +5913,9 @@ class _GolhaHomePageState extends State<GolhaHomePage> {
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
             child: TextField(
               controller: _searchController,
-              textDirection: _looksLikeLatin(_searchQuery)
-                  ? TextDirection.ltr
-                  : TextDirection.rtl,
               onChanged: (v) => setState(() => _searchQuery = v),
               decoration: InputDecoration(
-                hintText: 'جستجو در برنامه، آواز، آلبوم یا خواننده...',
+                hintText: 'جست‌وجو در برنامه، آواز، خواننده یا آلبوم...',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchQuery.isEmpty
                     ? null
@@ -5633,26 +5927,26 @@ class _GolhaHomePageState extends State<GolhaHomePage> {
                         },
                       ),
                 filled: true,
-                fillColor: const Color(0xFF131B26),
+                fillColor: const Color(0xFF161B22),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
                 ),
               ),
             ),
           ),
           SizedBox(
-            height: 40,
+            height: 42,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               scrollDirection: Axis.horizontal,
-              itemCount: albums.length,
+              itemCount: _albums.length,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, i) {
-                final album = albums[i];
+              itemBuilder: (_, i) {
+                final album = _albums[i];
                 final selected = album == _selectedAlbum;
                 return ChoiceChip(
-                  label: Text(album, style: const TextStyle(fontSize: 12)),
+                  label: Text(album),
                   selected: selected,
                   onSelected: (_) => setState(() => _selectedAlbum = album),
                 );
@@ -5660,274 +5954,159 @@ class _GolhaHomePageState extends State<GolhaHomePage> {
             ),
           ),
           const SizedBox(height: 6),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    value: _selectedCategory,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'دسته‌بندی',
-                      isDense: true,
-                      filled: true,
-                      fillColor: Color(0xFF131B26),
-                      border: OutlineInputBorder(borderSide: BorderSide.none),
-                    ),
-                    items: categories
-                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                        .toList(),
-                    onChanged: (v) {
-                      if (v != null) setState(() => _selectedCategory = v);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    value: _selectedSinger,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'خواننده',
-                      isDense: true,
-                      filled: true,
-                      fillColor: Color(0xFF131B26),
-                      border: OutlineInputBorder(borderSide: BorderSide.none),
-                    ),
-                    items: singers
-                        .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                        .toList(),
-                    onChanged: (v) {
-                      if (v != null) setState(() => _selectedSinger = v);
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
           Expanded(
-            child: StreamBuilder<MediaItem?>(
-              stream: _audioHandler.mediaItem,
-              builder: (context, mediaSnap) {
-                final currentId = mediaSnap.data?.id;
-                if (tracks.isEmpty) {
-                  return const Center(
-                    child: Text('موردی با این فیلتر یافت نشد.'),
-                  );
-                }
-                return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
-                  itemCount: tracks.length,
-                  itemBuilder: (context, index) {
-                    final track = tracks[index];
-                    final isCurrent = track.id == currentId;
-                    final isFav = _favorites.contains(track.id);
-                    final isDownloaded =
-                        handler.getDownloadedPath(track.id) != null;
-                    final isDownloading = _downloadingIds.contains(track.id);
-                    final progress = _downloadProgress[track.id] ?? 0;
+            child: ListView.builder(
+              itemCount: filtered.length,
+              itemBuilder: (_, i) {
+                final track = filtered[i];
+                final isCurrent = currentTrack?.id == track.id;
+                final isFav = _favorites.contains(track.id);
+                final isDownloaded = _downloadedPaths.containsKey(track.id);
+                final isDownloading = _downloadingIds.contains(track.id);
 
-                    return Card(
-                      color: isCurrent
-                          ? const Color(0xFF1C2838)
-                          : const Color(0xFF131B26),
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        onTap: () => handler.playQueueTrack(tracks, index),
-                        leading: CircleAvatar(
-                          backgroundColor: isCurrent
-                              ? const Color(0xFFE5B84B)
-                              : const Color(0xFF1E293B),
-                          foregroundColor:
-                              isCurrent ? Colors.black : Colors.white,
-                          child: Icon(
-                            isCurrent ? Icons.equalizer : Icons.music_note,
-                            size: 20,
-                          ),
+                return ListTile(
+                  selected: isCurrent,
+                  selectedTileColor:
+                      const Color(0xFFE5B84B).withValues(alpha: 0.12),
+                  leading: CircleAvatar(
+                    backgroundColor: isCurrent
+                        ? const Color(0xFFE5B84B)
+                        : const Color(0xFF1F2630),
+                    child: Icon(
+                      isCurrent && _isPlaying ? Icons.volume_up : Icons.music_note,
+                      color: isCurrent ? Colors.black : Colors.white70,
+                    ),
+                  ),
+                  title: Text(
+                    track.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: _looksLikeLatin(track.title)
+                        ? TextDirection.ltr
+                        : TextDirection.rtl,
+                  ),
+                  subtitle: Text(
+                    '${track.modeOrAvaz} • ${track.albumName}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: Icon(
+                          isFav ? Icons.favorite : Icons.favorite_border,
+                          color: isFav ? Colors.redAccent : null,
                         ),
-                        title: Text(
-                          track.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          '${track.albumName} • ${track.modeOrAvaz}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11.5),
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (isDownloading)
-                              SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  value: progress > 0 ? progress : null,
-                                  strokeWidth: 2.4,
-                                ),
-                              )
-                            else
-                              IconButton(
-                                icon: Icon(
-                                  isDownloaded
-                                      ? Icons.offline_pin
-                                      : Icons.download_for_offline_outlined,
-                                  color: isDownloaded
-                                      ? const Color(0xFF10B981)
-                                      : Colors.white70,
-                                ),
-                                onPressed: () => _downloadTrack(track),
-                              ),
-                            IconButton(
-                              icon: Icon(
-                                isFav ? Icons.favorite : Icons.favorite_border,
-                                color: isFav
-                                    ? const Color(0xFFEF4444)
-                                    : Colors.white70,
-                              ),
-                              onPressed: () => _toggleFavorite(track.id),
-                            ),
-                          ],
-                        ),
+                        onPressed: () => _toggleFavorite(track.id),
                       ),
-                    );
-                  },
+                      if (isDownloading)
+                        const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      else
+                        IconButton(
+                          icon: Icon(
+                            isDownloaded
+                                ? Icons.download_done
+                                : Icons.download_outlined,
+                            color: isDownloaded
+                                ? const Color(0xFF10B981)
+                                : null,
+                          ),
+                          onPressed:
+                              isDownloaded ? null : () => _downloadTrack(track),
+                        ),
+                    ],
+                  ),
+                  onTap: () => _playTrack(track),
                 );
               },
             ),
           ),
-          _buildMiniPlayer(handler),
-        ],
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _navIndex,
-        onTap: (i) => setState(() => _navIndex = i),
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.queue_music), label: 'همه'),
-          BottomNavigationBarItem(icon: Icon(Icons.favorite), label: 'علاقه‌مندی'),
-          BottomNavigationBarItem(icon: Icon(Icons.download_done), label: 'آفلاین'),
+          if (currentTrack != null) _buildMiniPlayer(currentTrack),
         ],
       ),
     );
   }
 
-  Widget _buildMiniPlayer(GolhaAudioHandler handler) {
-    return StreamBuilder<MediaItem?>(
-      stream: _audioHandler.mediaItem,
-      builder: (context, mediaSnap) {
-        final item = mediaSnap.data;
-        if (item == null) return const SizedBox.shrink();
+  Widget _buildMiniPlayer(GolhaTrack track) {
+    final maxMs = max(1, _duration.inMilliseconds);
+    final posMs = _position.inMilliseconds.clamp(0, maxMs);
 
-        return StreamBuilder<PlaybackState>(
-          stream: _audioHandler.playbackState,
-          builder: (context, stateSnap) {
-            final state = stateSnap.data;
-            final playing = state?.playing ?? false;
-            final pos = state?.updatePosition ?? Duration.zero;
-            final dur = item.duration ?? Duration.zero;
-
-            return Container(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-              decoration: const BoxDecoration(
-                color: Color(0xFF17202D),
-                border: Border(top: BorderSide(color: Color(0xFF273447))),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GolhaLightVisualizer(
-                    isPlaying: playing,
-                    theme: _visualizerTheme,
-                    height: 20,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      decoration: const BoxDecoration(
+        color: Color(0xFF161B22),
+        border: Border(top: BorderSide(color: Colors.white12)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GolhaLightVisualizer(
+            isPlaying: _isPlaying,
+            theme: _visualizerTheme,
+            height: 20,
+          ),
+          Row(
+            children: [
+              Text(_formatDuration(_position)),
+              Expanded(
+                child: Slider(
+                  value: posMs.toDouble(),
+                  max: maxMs.toDouble(),
+                  onChanged: (v) => _audioHandler.seek(
+                    Duration(milliseconds: v.round()),
                   ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                            ),
-                            Text(
-                              '${_formatDuration(pos)} / ${dur.inSeconds > 0 ? _formatDuration(dur) : '--:--'}',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Colors.white70,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: Icon(
-                          Icons.shuffle,
-                          color: handler.shuffleEnabled
-                              ? const Color(0xFFE5B84B)
-                              : Colors.white60,
-                        ),
-                        onPressed: () async {
-                          await handler
-                              .setShuffleEnabled(!handler.shuffleEnabled);
-                          setState(() {});
-                        },
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.skip_previous),
-                        onPressed: _audioHandler.skipToPrevious,
-                      ),
-                      IconButton(
-                        icon: Icon(
-                          playing
-                              ? Icons.pause_circle_filled
-                              : Icons.play_circle_filled,
-                          size: 36,
-                          color: const Color(0xFFE5B84B),
-                        ),
-                        onPressed: playing
-                            ? _audioHandler.pause
-                            : _audioHandler.play,
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.skip_next),
-                        onPressed: _audioHandler.skipToNext,
-                      ),
-                      IconButton(
-                        icon: Icon(
-                          Icons.repeat_one,
-                          color: handler.loopCurrentTrack
-                              ? const Color(0xFF10B981)
-                              : Colors.white60,
-                        ),
-                        onPressed: () async {
-                          await handler
-                              .setLoopCurrentTrack(!handler.loopCurrentTrack);
-                          setState(() {});
-                        },
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
-            );
-          },
-        );
-      },
+              Text(_formatDuration(_duration)),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      track.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      track.singers.join('، '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.skip_previous),
+                onPressed: () => _audioHandler.skipToPrevious(),
+              ),
+              IconButton(
+                icon: Icon(_isPlaying ? Icons.pause_circle : Icons.play_circle),
+                iconSize: 38,
+                onPressed: () =>
+                    _isPlaying ? _audioHandler.pause() : _audioHandler.play(),
+              ),
+              IconButton(
+                icon: const Icon(Icons.skip_next),
+                onPressed: () => _audioHandler.skipToNext(),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
