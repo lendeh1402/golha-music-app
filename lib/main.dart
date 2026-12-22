@@ -5752,6 +5752,8 @@ class GolhaApp extends StatefulWidget {
 }
 
 class _GolhaAppState extends State<GolhaApp> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
   final Map<String, String> _downloadedPaths = {};
   final Set<String> _downloadingIds = {};
   final Set<String> _favoriteIds = {};
@@ -5770,6 +5772,7 @@ class _GolhaAppState extends State<GolhaApp> {
 
   @override
   void dispose() {
+    _searchController.dispose();
     final handler = _audioHandler;
     if (handler is GolhaAudioHandler) {
       unawaited(handler.disposeHandler());
@@ -5872,20 +5875,181 @@ class _GolhaAppState extends State<GolhaApp> {
     }
   }
 
+  List<GolhaTrack> get _visibleTracks {
+    final base = _currentIndex == 1
+        ? _uniqueAutoOnlineTraditionalTracks
+            .where((t) => _favoriteIds.contains(t.id)).toList()
+        : _uniqueAutoOnlineTraditionalTracks;
+    final q = _normalizePersian(_query);
+    if (q.isEmpty) return base;
+    return base.where((t) {
+      final haystack = _normalizePersian(
+        '${t.title} ${t.albumName} ${t.modeOrAvaz} ${t.singers.join(' ')}',
+      );
+      return haystack.contains(q);
+    }).toList();
+  }
+
+  Widget _buildTrackTile(GolhaTrack track, int index) {
+    final isFav = _favoriteIds.contains(track.id);
+    final isDownloaded = _downloadedPaths.containsKey(track.id);
+    final isDownloading = _downloadingIds.contains(track.id);
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+      decoration: BoxDecoration(
+        color: const Color(0xFF17251F).withValues(alpha: .88),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFD6B15C).withValues(alpha: .18)),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 12, offset: const Offset(0, 5)),
+        ],
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+        leading: Container(
+          width: 43, height: 43,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(colors: [Color(0xFFD9B45D), Color(0xFF80602B)]),
+          ),
+          child: Icon(Icons.music_note_rounded, color: const Color(0xFF15221C)),
+        ),
+        title: Text(track.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: Color(0xFFF6E9C9))),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Text('${track.albumName}  •  ${track.modeOrAvaz}',
+            maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Color(0xFFB7C7B9), fontSize: 11)),
+        ),
+        onTap: () => unawaited(_playTrack(track)),
+        trailing: Wrap(
+          spacing: 0,
+          children: [
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: 'علاقه‌مندی',
+              icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                color: isFav ? const Color(0xFFE78A91) : Colors.white70, size: 21),
+              onPressed: () => unawaited(_toggleFavorite(track.id)),
+            ),
+            if (isDownloading)
+              const SizedBox(width: 40, height: 40, child: Padding(
+                padding: EdgeInsets.all(10), child: CircularProgressIndicator(strokeWidth: 2)))
+            else
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: isDownloaded ? 'ذخیره شده' : 'دانلود',
+                icon: Icon(isDownloaded ? Icons.download_done_rounded : Icons.download_for_offline_outlined,
+                  color: isDownloaded ? const Color(0xFF75D6A0) : const Color(0xFFD9B45D), size: 21),
+                onPressed: isDownloaded ? null : () => unawaited(_downloadTrack(track)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPlayer() {
+    return StreamBuilder<MediaItem?>(
+      stream: _audioHandler.mediaItem,
+      builder: (context, mediaSnap) {
+        final item = mediaSnap.data;
+        return StreamBuilder<PlaybackState>(
+          stream: _audioHandler.playbackState,
+          builder: (context, stateSnap) {
+            final state = stateSnap.data;
+            final playing = state?.playing ?? false;
+            final pos = state?.updatePosition ?? Duration.zero;
+            final dur = item?.duration ?? Duration.zero;
+            final maxMs = dur.inMilliseconds > 0 ? dur.inMilliseconds.toDouble() : 1.0;
+            final value = pos.inMilliseconds.clamp(0, maxMs.toInt()).toDouble();
+            return Container(
+              margin: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                gradient: const LinearGradient(
+                  begin: Alignment.topRight, end: Alignment.bottomLeft,
+                  colors: [Color(0xFF294538), Color(0xFF101D19)],
+                ),
+                border: Border.all(color: const Color(0xFFD9B45D).withValues(alpha: .45)),
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .28), blurRadius: 20, offset: const Offset(0, 8))],
+              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                GolhaLightVisualizer(isPlaying: playing, theme: _visualizerTheme, barCount: 34, height: 28),
+                const SizedBox(height: 7),
+                Text(item?.title ?? 'از آرشیو، نوایی انتخاب کنید',
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Color(0xFFF5E7C4), fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 2.5,
+                    activeTrackColor: const Color(0xFFD9B45D),
+                    inactiveTrackColor: Colors.white24,
+                    thumbColor: const Color(0xFFFFD978),
+                    overlayColor: const Color(0xFFD9B45D).withValues(alpha: .14),
+                  ),
+                  child: Slider(
+                    value: value.clamp(0, maxMs).toDouble(),
+                    max: maxMs,
+                    onChanged: dur == Duration.zero ? null : (v) => unawaited(_audioHandler.seek(Duration(milliseconds: v.round()))),
+                  ),
+                ),
+                Row(children: [
+                  Text(_formatDuration(pos), style: const TextStyle(color: Colors.white60, fontSize: 10)),
+                  const Spacer(),
+                  IconButton(onPressed: () => unawaited(_audioHandler.skipToPrevious()),
+                    icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 29)),
+                  Container(
+                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFD9B45D)),
+                    child: IconButton(
+                      onPressed: () => unawaited(playing ? _audioHandler.pause() : _audioHandler.play()),
+                      icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: const Color(0xFF17251F), size: 29),
+                    ),
+                  ),
+                  IconButton(onPressed: () => unawaited(_audioHandler.skipToNext()),
+                    icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 29)),
+                  const Spacer(),
+                  Text(_formatDuration(dur), style: const TextStyle(color: Colors.white60, fontSize: 10)),
+                ]),
+              ]),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final tracks = _uniqueAutoOnlineTraditionalTracks;
+    final visible = _visibleTracks;
     return MaterialApp(
       scaffoldMessengerKey: _messengerKey,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(useMaterial3: true),
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFD9B45D), brightness: Brightness.dark),
+        fontFamily: 'Vazirmatn',
+      ),
       home: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
+          backgroundColor: const Color(0xFF0B1511),
           appBar: AppBar(
-            title: const Text('آرشیو گلها'),
+            elevation: 0,
+            backgroundColor: const Color(0xFF102019),
+            titleSpacing: 18,
+            title: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('گل‌ها', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, color: Color(0xFFF2D58E))),
+              Text('گنجینه موسیقی اصیل ایرانی', style: TextStyle(fontSize: 10, color: Color(0xFFB8C6B9))),
+            ]),
             actions: [
               PopupMenuButton<GolhaVisualizerTheme>(
+                tooltip: 'جلوه‌های صوتی',
+                icon: const Icon(Icons.auto_awesome, color: Color(0xFFD9B45D)),
                 initialValue: _visualizerTheme,
                 onSelected: (theme) async {
                   setState(() => _visualizerTheme = theme);
@@ -5893,133 +6057,99 @@ class _GolhaAppState extends State<GolhaApp> {
                   await prefs.setInt('visualizer_theme', theme.index);
                 },
                 itemBuilder: (context) => const [
-                  PopupMenuItem(
-                    value: GolhaVisualizerTheme.traditionalGold,
-                    child: Text('طلایی سنتی'),
-                  ),
-                  PopupMenuItem(
-                    value: GolhaVisualizerTheme.emeraldTurquoise,
-                    child: Text('فیروزه‌ای زمردی'),
-                  ),
-                  PopupMenuItem(
-                    value: GolhaVisualizerTheme.warmNight,
-                    child: Text('شب گرم'),
-                  ),
-                  PopupMenuItem(
-                    value: GolhaVisualizerTheme.off,
-                    child: Text('خاموش'),
-                  ),
+                  PopupMenuItem(value: GolhaVisualizerTheme.traditionalGold, child: Text('طلایی اصیل')),
+                  PopupMenuItem(value: GolhaVisualizerTheme.emeraldTurquoise, child: Text('فیروزه‌ای')),
+                  PopupMenuItem(value: GolhaVisualizerTheme.warmNight, child: Text('غروب ایرانی')),
+                  PopupMenuItem(value: GolhaVisualizerTheme.off, child: Text('بدون جلوه')),
                 ],
               ),
+              const SizedBox(width: 5),
             ],
           ),
-          body: Column(
-            children: [
-              Expanded(
-                child: ListView.builder(
-                  itemCount: tracks.length,
-                  itemBuilder: (context, index) {
-                    final track = tracks[index];
-                    final isFav = _favoriteIds.contains(track.id);
-                    final isDownloaded = _downloadedPaths.containsKey(track.id);
-                    final isDownloading = _downloadingIds.contains(track.id);
-                    return ListTile(
-                      title: Text(
-                        track.title,
-                        textDirection:
-                            _looksLikeLatin(track.title) ? TextDirection.ltr : TextDirection.rtl,
-                      ),
-                      subtitle: Text('${track.albumName} • ${track.modeOrAvaz}'),
-                      onTap: () => unawaited(_playTrack(track)),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: Icon(isFav ? Icons.favorite : Icons.favorite_border),
-                            onPressed: () => unawaited(_toggleFavorite(track.id)),
-                          ),
-                          if (isDownloading)
-                            const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          else
-                            IconButton(
-                              icon: Icon(
-                                isDownloaded ? Icons.download_done : Icons.download,
-                              ),
-                              onPressed: () => unawaited(_downloadTrack(track)),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
+          body: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: [Color(0xFF14291F), Color(0xFF0B1511), Color(0xFF080E0B)]),
+            ),
+            child: Column(children: [
+              Container(
+                margin: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft,
+                    colors: [Color(0xFF526344), Color(0xFF20372B), Color(0xFF17251F)]),
+                  border: Border.all(color: const Color(0xFFD9B45D).withValues(alpha: .48)),
+                ),
+                child: Row(children: [
+                  Container(width: 52, height: 52,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFD9B45D).withValues(alpha: .16),
+                      border: Border.all(color: const Color(0xFFD9B45D), width: 1.2)),
+                    child: const Icon(Icons.spa_rounded, color: Color(0xFFFFD978), size: 29)),
+                  const SizedBox(width: 13),
+                  const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('لحظه‌ای در حال‌وهوای موسیقی', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFFFFE6A8))),
+                    SizedBox(height: 4),
+                    Text('از نغمه‌های ماندگار تا آوازهای خاطره‌انگیز', style: TextStyle(fontSize: 10, color: Colors.white70)),
+                  ])),
+                  const Icon(Icons.graphic_eq_rounded, color: Color(0xFFD9B45D), size: 27),
+                ]),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (v) => setState(() => _query = v),
+                  decoration: InputDecoration(
+                    hintText: 'جست‌وجوی برنامه، خواننده یا دستگاه...',
+                    prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFFD9B45D)),
+                    suffixIcon: _query.isEmpty ? null : IconButton(
+                      icon: const Icon(Icons.close), onPressed: () {
+                        _searchController.clear(); setState(() => _query = '');
+                      }),
+                    filled: true, fillColor: const Color(0xFF1A2B23),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 14),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(color: Colors.white.withValues(alpha: .07))),
+                  ),
                 ),
               ),
-              StreamBuilder<MediaItem?>(
-                stream: _audioHandler.mediaItem,
-                builder: (context, mediaSnap) {
-                  final item = mediaSnap.data;
-                  return StreamBuilder<PlaybackState>(
-                    stream: _audioHandler.playbackState,
-                    builder: (context, stateSnap) {
-                      final state = stateSnap.data;
-                      final playing = state?.playing ?? false;
-                      final pos = state?.updatePosition ?? Duration.zero;
-                      final dur = item?.duration ?? Duration.zero;
-                      return Container(
-                        padding: const EdgeInsets.all(12),
-                        color: Colors.black26,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            GolhaLightVisualizer(
-                              isPlaying: playing,
-                              theme: _visualizerTheme,
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    item?.title ?? 'قطعه‌ای انتخاب نشده است',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                Text('${_formatDuration(pos)} / ${_formatDuration(dur)}'),
-                                IconButton(
-                                  icon: const Icon(Icons.skip_previous),
-                                  onPressed: () => unawaited(_audioHandler.skipToPrevious()),
-                                ),
-                                IconButton(
-                                  icon: Icon(playing ? Icons.pause : Icons.play_arrow),
-                                  onPressed: () => unawaited(
-                                    playing ? _audioHandler.pause() : _audioHandler.play(),
-                                  ),
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.skip_next),
-                                  onPressed: () => unawaited(_audioHandler.skipToNext()),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  );
-                },
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 5),
+                child: Row(children: [
+                  Text(_currentIndex == 0 ? 'آرشیو برنامه‌ها' : 'قطعات برگزیده شما',
+                    style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFF2D58E), fontSize: 14)),
+                  const Spacer(),
+                  Text('${visible.length} قطعه', style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                ]),
               ),
-            ],
+              Expanded(
+                child: visible.isEmpty
+                  ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(_currentIndex == 1 ? Icons.favorite_border : Icons.search_off_rounded, size: 42, color: Colors.white30),
+                      const SizedBox(height: 10),
+                      Text(_currentIndex == 1 ? 'هنوز قطعه‌ای به علاقه‌مندی‌ها اضافه نشده' : 'موردی پیدا نشد',
+                        style: const TextStyle(color: Colors.white54)),
+                    ]))
+                  : ListView.builder(
+                      padding: const EdgeInsets.only(top: 2, bottom: 8),
+                      itemCount: visible.length,
+                      itemBuilder: (context, index) => _buildTrackTile(visible[index], index),
+                    ),
+              ),
+              _buildPlayer(),
+            ]),
           ),
-          bottomNavigationBar: BottomNavigationBar(
-            currentIndex: _currentIndex,
-            onTap: (idx) => setState(() => _currentIndex = idx),
-            items: const [
-              BottomNavigationBarItem(icon: Icon(Icons.library_music), label: 'آرشیو'),
-              BottomNavigationBarItem(icon: Icon(Icons.favorite), label: 'علاقه‌مندی'),
+          bottomNavigationBar: NavigationBar(
+            height: 66,
+            backgroundColor: const Color(0xFF101D17),
+            indicatorColor: const Color(0xFFD9B45D).withValues(alpha: .18),
+            selectedIndex: _currentIndex,
+            onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music), label: 'آرشیو'),
+              NavigationDestination(icon: Icon(Icons.favorite_border), selectedIcon: Icon(Icons.favorite), label: 'علاقه‌مندی'),
             ],
           ),
         ),
