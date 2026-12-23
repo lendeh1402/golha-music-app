@@ -5896,6 +5896,36 @@ class _GolhaAppState extends State<GolhaApp> {
     }
   }
 
+  Future<void> _deleteDownloadedTrack(GolhaTrack track) async {
+    final path = _downloadedPaths[track.id];
+    if (path == null) return;
+    if (_audioHandler.mediaItem.value?.id == track.id) {
+      _showMessage('برای حذف این قطعه، ابتدا پخش آن را متوقف کنید');
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF17251F),
+        title: const Text('حذف قطعه دانلودشده', style: TextStyle(color: Color(0xFFF6E9C9))),
+        content: Text('این قطعه از حافظه گوشی حذف شود؟', style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('انصراف')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حذف', style: TextStyle(color: Color(0xFFE78A91)))),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      final file = File(path);
+      if (await file.exists()) await file.delete();
+      if (!mounted) return;
+      setState(() => _downloadedPaths.remove(track.id));
+      _showMessage('فایل آفلاین حذف شد؛ نسخه آنلاین همچنان در آرشیو موجود است');
+    } catch (e) {
+      _showMessage('حذف فایل انجام نشد: $e');
+    }
+  }
   Future<void> _playTrack(GolhaTrack track) async {
     final index = _uniqueAutoOnlineTraditionalTracks.indexWhere((t) => t.id == track.id);
     if (index == -1) return;
@@ -5990,6 +6020,13 @@ class _GolhaAppState extends State<GolhaApp> {
                 icon: Icon(isDownloaded ? Icons.download_done_rounded : Icons.download_for_offline_outlined,
                   color: isDownloaded ? const Color(0xFF75D6A0) : const Color(0xFFD9B45D), size: 21),
                 onPressed: isDownloaded ? null : () => unawaited(_downloadTrack(track)),
+              ),
+            if (isDownloaded && _currentIndex == 2)
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: 'حذف از حافظه گوشی',
+                icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFE78A91), size: 21),
+                onPressed: () => unawaited(_deleteDownloadedTrack(track)),
               ),
           ],
         ),
