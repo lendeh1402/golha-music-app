@@ -6474,10 +6474,10 @@ class _GolhaAppState extends State<GolhaApp> {
     );
   }
   void _showFullScreenPlayer() {
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (sheetContext) => Scaffold(
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (sheetContext) => Scaffold(
         backgroundColor: const Color(0xFF0B1511),
         body: SafeArea(
           child: SizedBox.expand(
@@ -6660,9 +6660,9 @@ class _GolhaAppState extends State<GolhaApp> {
           ),
         ),
       ),
+      ),
     );
   }
-
   Widget _buildPlayer() {
     return StreamBuilder<MediaItem?>(
       stream: _audioHandler.mediaItem,
