@@ -6094,8 +6094,10 @@ class _GolhaAppState extends State<GolhaApp> {
           stream: _audioHandler.mediaItem,
           builder: (context, mediaSnap) {
             final item = mediaSnap.data;
-            final track = item == null ? null : _uniqueAutoOnlineTraditionalTracks
-                .where((t) => t.id == item.id).firstOrNull;
+            final matchingTracks = item == null
+                ? <GolhaTrack>[]
+                : _uniqueAutoOnlineTraditionalTracks.where((t) => t.id == item.id).toList();
+            final track = matchingTracks.isEmpty ? null : matchingTracks.first;
             return StreamBuilder<PlaybackState>(
               stream: _audioHandler.playbackState,
               builder: (context, stateSnap) {
