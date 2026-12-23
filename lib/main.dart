@@ -6764,23 +6764,28 @@ class _GolhaAppState extends State<GolhaApp> {
                   Text(visible.length.toString() + ' قطعه', style: const TextStyle(color: Color(0xFFB5C5B9), fontSize: 10)),
                 ]))),
               if (featured != null && _query.isEmpty && _currentIndex == 0)
-                SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 15),
-                  child: Material(color: const Color(0xFF1A3025), borderRadius: BorderRadius.circular(18),
-                    child: InkWell(onTap: () => unawaited(_playTrack(featured)), borderRadius: BorderRadius.circular(18),
-                      child: Padding(padding: const EdgeInsets.all(13), child: Row(children: [
-                        Container(width: 47, height: 47, decoration: const BoxDecoration(shape: BoxShape.circle,
-                          gradient: LinearGradient(colors: [Color(0xFFE7C36E), Color(0xFF8A6A32)])),
-                          child: const Icon(Icons.play_arrow_rounded, color: Color(0xFF13231A), size: 30)),
-                        const SizedBox(width: 12),
-                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          const Text('پیشنهاد شنیداری', style: TextStyle(color: Color(0xFFE5C77F), fontSize: 9)),
-                          const SizedBox(height: 4),
-                          Text(featured.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Color(0xFFF6E9C9), fontSize: 12, fontWeight: FontWeight.bold)),
-                          Text(featured.singers.join('، '), maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Color(0xFF9EB2A3), fontSize: 10)),
-                        ])), const Icon(Icons.chevron_left_rounded, color: Color(0xFFD9B45D)),
-                      ]))))),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    child: Material(
+                      color: const Color(0xFF1A3025),
+                      borderRadius: BorderRadius.circular(18),
+                      child: ListTile(
+                        onTap: () => unawaited(_playTrack(featured)),
+                        leading: const CircleAvatar(
+                          backgroundColor: Color(0xFFE7C36E),
+                          child: Icon(Icons.play_arrow_rounded, color: Color(0xFF13231A)),
+                        ),
+                        title: const Text('پیشنهاد شنیداری',
+                          style: TextStyle(color: Color(0xFFE5C77F), fontSize: 10)),
+                        subtitle: Text(featured.title,
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Color(0xFFF6E9C9), fontWeight: FontWeight.bold)),
+                        trailing: const Icon(Icons.chevron_left_rounded, color: Color(0xFFD9B45D)),
+                      ),
+                    ),
+                  ),
+                ),
               if (visible.isEmpty)
                 SliverFillRemaining(hasScrollBody: false, child: Center(child: Text(
                   _currentIndex == 2 ? 'هنوز قطعه‌ای به علاقه‌مندی‌ها اضافه نشده' :
