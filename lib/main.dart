@@ -5694,7 +5694,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     await playTrackAtIndex(index, localPath: localPath);
   }
 
-  Future<void> removeQueueItem(int index) async {
+  Future<void> removeQueueItemAtIndex(int index) async {
     if (index < 0 || index >= _tracks.length) return;
     if (index == _currentIndex) {
       _showMessage('ابتدا قطعه دیگری را پخش کنید، سپس این مورد را حذف کنید');
@@ -6227,7 +6227,7 @@ class _GolhaAppState extends State<GolhaApp> {
                               IconButton(
                                 tooltip: 'حذف از صف',
                                 onPressed: () async {
-                                  await handler.removeQueueItem(index);
+                                  await handler.removeQueueItemAtIndex(index);
                                   refreshSheet(() {});
                                 },
                                 icon: const Icon(Icons.remove_circle_outline_rounded,
