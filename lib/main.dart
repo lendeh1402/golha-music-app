@@ -697,8 +697,7 @@ const List<GolhaTrack> _golhaRangarang421To510Tracks = [
   GolhaTrack(
     id: 'gr_448',
     title: 'گل‌های رنگارنگ ۴۴۸ — ماهور (حمیرا)',
-    modeOrAvaz: 'گل‌های رنگارنگ • ماهور',    categoryTag: 'گل‌ها',
-    albumName: 'گل‌های رنگارنگ و آوازها',
+    modeOrAvaz: 'گل‌های رنگارنگ • ماهور',    categoryTag: 'گل‌ها',    albumName: 'گل‌های رنگارنگ و آوازها',
     singers: ['حمیرا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_golhaProgramBase/GR_448.mp3',
@@ -1397,8 +1396,7 @@ const List<GolhaTrack> _golhaRangarang510bTo550Tracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_golhaProgramBase/GR_512B.mp3',
   ),  GolhaTrack(
-    id: 'gr_514',
-    title: 'گل‌های رنگارنگ ۵۱۴ — ماهور (عهدیه، محمودی خوانساری)',
+    id: 'gr_514',    title: 'گل‌های رنگارنگ ۵۱۴ — ماهور (عهدیه، محمودی خوانساری)',
     modeOrAvaz: 'گل‌های رنگارنگ • ماهور',
     categoryTag: 'گل‌ها',
     albumName: 'گل‌های رنگارنگ و آوازها',
@@ -2097,8 +2095,7 @@ const List<GolhaTrack> _golhaRangarang551To581Tracks = [
     categoryTag: 'گل‌ها',
     albumName: 'گل‌های رنگارنگ و آوازها',    singers: ['سیمین غانم', 'محمدرضا شجریان'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_golhaProgramBase/GR_575.mp3',
-  ),
+    url: '$_golhaProgramBase/GR_575.mp3',  ),
   GolhaTrack(
     id: 'gr_576',
     title: 'گل‌های رنگارنگ ۵۷۶ — سه‌گاه (مهستی، ایرج)',
@@ -2797,8 +2794,7 @@ const List<GolhaTrack> _golhaRangarangBatch5Tracks = [
   ),  GolhaTrack(
     id: 'gr_batch5_228b',
     title: 'گل‌های رنگارنگ ۲۲۸ب — افشاری (بنان، حسین قوامی)',
-    modeOrAvaz: 'گل‌های رنگارنگ • افشاری',
-    categoryTag: 'گل‌ها',
+    modeOrAvaz: 'گل‌های رنگارنگ • افشاری',    categoryTag: 'گل‌ها',
     albumName: 'گل‌های رنگارنگ و آوازها',
     singers: ['بنان', 'حسین قوامی'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
@@ -3497,8 +3493,7 @@ const List<GolhaTrack> _golhaRangarangBatch8Tracks = [
   ),
   GolhaTrack(
     id: 'gr_batch8_302',
-    title: 'گل‌های رنگارنگ ۳۰۲ — ماهور (الهه، عبدالوهاب شهیدی)',
-    modeOrAvaz: 'گل‌های رنگارنگ • ماهور',
+    title: 'گل‌های رنگارنگ ۳۰۲ — ماهور (الهه، عبدالوهاب شهیدی)',    modeOrAvaz: 'گل‌های رنگارنگ • ماهور',
     categoryTag: 'گل‌ها',
     albumName: 'گل‌های رنگارنگ و آوازها',
     singers: ['الهه', 'عبدالوهاب شهیدی'],
@@ -4197,8 +4192,7 @@ const List<GolhaTrack> _fiftyYears3Tracks = [
     url: '$_fiftyYears3ArchiveBase/Track3.mp3',
   ),
   GolhaTrack(
-    id: 'fifty_years_3_08',
-    title: 'یاسمین — هر که دیدم یاری داره (۰۵:۵۶)',
+    id: 'fifty_years_3_08',    title: 'یاسمین — هر که دیدم یاری داره (۰۵:۵۶)',
     modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • آواز',
     categoryTag: 'آواز',
     albumName: 'پنجاه سال موسیقی ایرانی ۳',
@@ -4897,8 +4891,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     categoryTag: 'گل‌ها',
     albumName: 'گل‌های رنگارنگ و آوازها',
     singers: ['محمدرضا شجریان'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: 'https://archive.org/download/GolhayeTaze/GT%20005.mp3',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',    url: 'https://archive.org/download/GolhayeTaze/GT%20005.mp3',
   ),
   GolhaTrack(
     id: 'radio_golha_06',
@@ -5598,7 +5591,6 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
 
 final List<GolhaTrack> _uniqueAutoOnlineTraditionalTracks =
     _dedupeTracksByUrl(_autoOnlineTraditionalTracks);
-
 typedef LocalPathResolver = String? Function(GolhaTrack track);
 
 class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
@@ -5750,6 +5742,7 @@ class _GolhaAppState extends State<GolhaApp> {
   String _query = '';
   final Map<String, String> _downloadedPaths = {};
   final Set<String> _downloadingIds = {};
+  final Map<String, double> _downloadProgress = {};
   final Set<String> _favoriteIds = {};
   GolhaVisualizerTheme _visualizerTheme = GolhaVisualizerTheme.traditionalGold;
   int _currentIndex = 0;
@@ -5849,7 +5842,28 @@ class _GolhaAppState extends State<GolhaApp> {
       }
 
       final sink = tempFile.openWrite();
-      await response.stream.pipe(sink);
+      var receivedBytes = 0;
+      var lastReportedBytes = 0;
+      try {
+        await for (final chunk in response.stream) {
+          sink.add(chunk);
+          receivedBytes += chunk.length;
+          if (response.contentLength != null && response.contentLength! > 0 &&
+              (receivedBytes - lastReportedBytes >= 256 * 1024 || receivedBytes == response.contentLength)) {
+            lastReportedBytes = receivedBytes;
+            if (mounted) {
+              setState(() => _downloadProgress[track.id] =
+                  (receivedBytes / response.contentLength!).clamp(0.0, 1.0));
+            }
+          }
+        }
+      } finally {
+        await sink.close();
+      }
+      if (response.contentLength != null && response.contentLength! > 0 &&
+          receivedBytes != response.contentLength) {
+        throw const FileSystemException('دانلود ناقص است؛ دوباره تلاش کنید');
+      }
 
       if (!tempFile.existsSync() || tempFile.lengthSync() == 0) {
         throw const FileSystemException('فایل دانلودشده خالی است');
@@ -5874,7 +5888,10 @@ class _GolhaAppState extends State<GolhaApp> {
     } finally {
       client.close();
       if (mounted) {
-        setState(() => _downloadingIds.remove(track.id));
+        setState(() {
+          _downloadingIds.remove(track.id);
+          _downloadProgress.remove(track.id);
+        });
       }
     }
   }
@@ -5894,7 +5911,10 @@ class _GolhaAppState extends State<GolhaApp> {
     final base = _currentIndex == 1
         ? _uniqueAutoOnlineTraditionalTracks
             .where((t) => _favoriteIds.contains(t.id)).toList()
-        : _uniqueAutoOnlineTraditionalTracks;
+        : _currentIndex == 2
+            ? _uniqueAutoOnlineTraditionalTracks
+                .where((t) => _downloadedPaths.containsKey(t.id)).toList()
+            : _uniqueAutoOnlineTraditionalTracks;
     final q = _normalizePersian(_query);
     if (q.isEmpty) return base;
     return base.where((t) {
@@ -5949,8 +5969,20 @@ class _GolhaAppState extends State<GolhaApp> {
               onPressed: () => unawaited(_toggleFavorite(track.id)),
             ),
             if (isDownloading)
-              const SizedBox(width: 40, height: 40, child: Padding(
-                padding: EdgeInsets.all(10), child: CircularProgressIndicator(strokeWidth: 2)))
+              SizedBox(
+                width: 48,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  LinearProgressIndicator(
+                    value: _downloadProgress[track.id], minHeight: 3,
+                    backgroundColor: Colors.white24,
+                    valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD9B45D)),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(_downloadProgress.containsKey(track.id)
+                      ? '${(_downloadProgress[track.id]! * 100).round()}٪' : 'در حال اتصال',
+                    style: const TextStyle(fontSize: 9, color: Colors.white70)),
+                ]),
+              )
             else
               IconButton(
                 visualDensity: VisualDensity.compact,
@@ -6168,7 +6200,9 @@ class _GolhaAppState extends State<GolhaApp> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 12, 18, 5),
                 child: Row(children: [
-                  Text(_currentIndex == 0 ? 'آرشیو برنامه‌ها' : 'قطعات برگزیده شما',
+                  Text(_currentIndex == 0
+                      ? 'آرشیو برنامه‌ها'
+                      : _currentIndex == 1 ? 'قطعات برگزیده شما' : 'دانلودهای من',
                     style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFF2D58E), fontSize: 14)),
                   const Spacer(),
                   Text('${visible.length} قطعه', style: const TextStyle(color: Colors.white54, fontSize: 11)),
@@ -6179,7 +6213,9 @@ class _GolhaAppState extends State<GolhaApp> {
                   ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                       Icon(_currentIndex == 1 ? Icons.favorite_border : Icons.search_off_rounded, size: 42, color: Colors.white30),
                       const SizedBox(height: 10),
-                      Text(_currentIndex == 1 ? 'هنوز قطعه‌ای به علاقه‌مندی‌ها اضافه نشده' : 'موردی پیدا نشد',
+                      Text(_currentIndex == 1
+                          ? 'هنوز قطعه‌ای به علاقه‌مندی‌ها اضافه نشده'
+                          : _currentIndex == 2 ? 'هنوز قطعه‌ای دانلود نشده است' : 'موردی پیدا نشد',
                         style: const TextStyle(color: Colors.white54)),
                     ]))
                   : ListView.builder(
@@ -6199,6 +6235,7 @@ class _GolhaAppState extends State<GolhaApp> {
             onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
             destinations: const [
               NavigationDestination(icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music), label: 'آرشیو'),
+              NavigationDestination(icon: Icon(Icons.download_for_offline_outlined), selectedIcon: Icon(Icons.download_done), label: 'دانلودها'),
               NavigationDestination(icon: Icon(Icons.favorite_border), selectedIcon: Icon(Icons.favorite), label: 'علاقه‌مندی'),
             ],
           ),
