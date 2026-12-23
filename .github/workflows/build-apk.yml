@@ -3,7 +3,17 @@ name: Build Golha Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
+      - modern-classic-redesign-2026-12-23
+
+permissions:
+  contents: read
+
+concurrency:
+  group: golha-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -36,6 +46,9 @@ jobs:
 
       - name: Generate launcher icon
         run: dart run flutter_launcher_icons
+
+      - name: Analyze Flutter project
+        run: flutter analyze --no-pub
 
       - name: Build release APK
         run: flutter build apk --release
