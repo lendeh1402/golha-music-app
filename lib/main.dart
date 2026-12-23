@@ -6683,7 +6683,7 @@ class _GolhaAppState extends State<GolhaApp> {
                             const Spacer(),
                             Text(track?.modeOrAvaz ?? 'موسیقی ایرانی',
                               textAlign: TextAlign.center,
-                              style: const TextStyle(color: Color(0xFF8FA797, fontSize: 11)),
+                              style: const TextStyle(color: Color(0xFF8FA797), fontSize: 11),
                             ),
                           ],
                         ),
