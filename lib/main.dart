@@ -6548,26 +6548,6 @@ class _GolhaAppState extends State<GolhaApp> {
                       GolhaLightVisualizer(isPlaying: playing,
                           theme: _visualizerTheme, barCount: 48, height: 58),
                       const SizedBox(height: 14),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          IconButton(
-                            tooltip: _shuffleEnabled ? 'خاموش‌کردن پخش تصادفی' : 'فعال‌کردن پخش تصادفی',
-                            onPressed: () => unawaited(_toggleShuffle()),
-                            icon: Icon(Icons.shuffle_rounded,
-                                color: _shuffleEnabled ? const Color(0xFFFFD978) : Colors.white54,
-                                size: 27),
-                          ),
-                          const SizedBox(width: 34),
-                          IconButton(
-                            tooltip: _repeatOne ? 'خاموش‌کردن تکرار قطعه' : 'تکرار همین قطعه',
-                            onPressed: () => unawaited(_toggleRepeatOne()),
-                            icon: Icon(Icons.repeat_one_rounded,
-                                color: _repeatOne ? const Color(0xFFFFD978) : Colors.white54,
-                                size: 27),
-                          ),
-                        ],
-                      ),
                       const SizedBox(height: 8),
                       SliderTheme(
                         data: SliderTheme.of(context).copyWith(
@@ -6590,23 +6570,55 @@ class _GolhaAppState extends State<GolhaApp> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(_formatDuration(duration),
-                              style: const TextStyle(color: Colors.white60, fontSize: 12)),
                           Text(_formatDuration(position),
+                              style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                          Text(_formatDuration(duration),
                               style: const TextStyle(color: Colors.white60, fontSize: 12)),
                         ],
                       ),
                       const SizedBox(height: 24),
+                      const SizedBox(height: 22),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           IconButton(
+                            tooltip: 'تنظیمات جلوه‌های صوتی',
+                            onPressed: () {
+                              showModalBottomSheet<void>(
+                                context: sheetContext,
+                                backgroundColor: const Color(0xFF14251D),
+                                builder: (ctx) => SafeArea(
+                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                    const ListTile(title: Text('جلوه‌های بصری',
+                                      style: TextStyle(color: Color(0xFFF2D58E)))),
+                                    for (final t in GolhaVisualizerTheme.values)
+                                      ListTile(
+                                        title: Text(switch(t) {
+                                          GolhaVisualizerTheme.traditionalGold => 'طلایی اصیل',
+                                          GolhaVisualizerTheme.emeraldTurquoise => 'زمرد و فیروزه',
+                                          GolhaVisualizerTheme.warmNight => 'غروب ایرانی',
+                                          GolhaVisualizerTheme.off => 'بدون جلوه',
+                                        }),
+                                        onTap: () async {
+                                          setState(() => _visualizerTheme = t);
+                                          final prefs = await SharedPreferences.getInstance();
+                                          await prefs.setInt('visualizer_theme', t.index);
+                                          if (ctx.mounted) Navigator.pop(ctx);
+                                        },
+                                      ),
+                                  ]),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 31),
+                          ),
+                          IconButton(
+                            tooltip: 'قطعه قبلی',
                             onPressed: () => unawaited(_audioHandler.skipToPrevious()),
-                            icon: const Icon(Icons.skip_previous_rounded,
-                                color: Colors.white, size: 42),
+                            icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 42),
                           ),
                           Container(
-                            width: 76, height: 76,
+                            width: 78, height: 78,
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: LinearGradient(colors: [
@@ -6617,13 +6629,20 @@ class _GolhaAppState extends State<GolhaApp> {
                               onPressed: () => unawaited(
                                   playing ? _audioHandler.pause() : _audioHandler.play()),
                               icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                                  color: const Color(0xFF17251F), size: 42),
+                                  color: const Color(0xFF17251F), size: 48),
                             ),
                           ),
                           IconButton(
+                            tooltip: 'قطعه بعدی',
                             onPressed: () => unawaited(_audioHandler.skipToNext()),
-                            icon: const Icon(Icons.skip_next_rounded,
-                                color: Colors.white, size: 42),
+                            icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 42),
+                          ),
+                          IconButton(
+                            tooltip: _shuffleEnabled ? 'خاموش‌کردن پخش تصادفی' : 'فعال‌کردن پخش تصادفی',
+                            onPressed: () => unawaited(_toggleShuffle()),
+                            icon: Icon(Icons.shuffle_rounded,
+                              color: _shuffleEnabled ? const Color(0xFFFFD978) : Colors.white,
+                              size: 31),
                           ),
                         ],
                       ),
