@@ -238,6 +238,135 @@ class _GolhaLightVisualizerState extends State<GolhaLightVisualizer>
   }
 }
 
+
+class _GolhaVinylRecord extends StatefulWidget {
+  final bool isPlaying;
+  const _GolhaVinylRecord({required this.isPlaying});
+
+  @override
+  State<_GolhaVinylRecord> createState() => _GolhaVinylRecordState();
+}
+
+class _GolhaVinylRecordState extends State<_GolhaVinylRecord>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _rotation;
+
+  @override
+  void initState() {
+    super.initState();
+    _rotation = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 9),
+    );
+    if (widget.isPlaying) _rotation.repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant _GolhaVinylRecord oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isPlaying && !_rotation.isAnimating) {
+      _rotation.repeat();
+    } else if (!widget.isPlaying && _rotation.isAnimating) {
+      _rotation.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _rotation.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _rotation,
+      builder: (context, child) => Transform.rotate(
+        angle: _rotation.value * 2 * pi,
+        child: child,
+      ),
+      child: Container(
+        width: 246,
+        height: 246,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const RadialGradient(
+            colors: [Color(0xFF34483B), Color(0xFF17241D), Color(0xFF080D0A)],
+            stops: [0.0, .68, 1.0],
+          ),
+          border: Border.all(color: const Color(0xFFD9B45D), width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFD9B45D).withValues(alpha: .18),
+              blurRadius: 32,
+              spreadRadius: 3,
+            ),
+          ],
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            for (double size in [224, 204, 184, 164, 144, 124])
+              Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: .075),
+                    width: 1,
+                  ),
+                ),
+              ),
+            Container(
+              width: 104,
+              height: 104,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFFFE6A3), Color(0xFFB88732), Color(0xFF73501F)],
+                ),
+                border: Border.all(color: const Color(0xFFFFE7A8), width: 2),
+              ),
+              child: const Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.local_florist_rounded,
+                      color: Color(0xFF193126), size: 37),
+                  SizedBox(height: 1),
+                  Text('گلها', style: TextStyle(
+                    color: Color(0xFF193126),
+                    fontWeight: FontWeight.w900,
+                    fontSize: 17,
+                  )),
+                  Text('آرشیو نغمه‌ها', style: TextStyle(
+                    color: Color(0xFF294333), fontSize: 7,
+                  )),
+                ],
+              ),
+            ),
+            Positioned(
+              top: 17,
+              right: 49,
+              child: Container(
+                width: 7,
+                height: 7,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFE6A3),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
 class GolhaTrack {
   final String id;
   final String title;
@@ -6402,36 +6531,7 @@ class _GolhaAppState extends State<GolhaApp> {
                         ],
                       ),
                       const Spacer(),
-                      Container(
-                        width: 230,
-                        height: 230,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(34),
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFF315746), Color(0xFF14251D), Color(0xFF80602B)],
-                          ),
-                          border: Border.all(color: const Color(0xFFD9B45D), width: 1.4),
-                          boxShadow: [
-                            BoxShadow(color: const Color(0xFFD9B45D).withValues(alpha: .14),
-                                blurRadius: 38, spreadRadius: 4),
-                          ],
-                        ),
-                        child: const Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.graphic_eq_rounded,
-                                color: Color(0xFFF2D58E), size: 76),
-                            SizedBox(height: 12),
-                            Text('گل‌ها', style: TextStyle(
-                                color: Color(0xFFF2D58E), fontSize: 32,
-                                fontWeight: FontWeight.w900, letterSpacing: 4)),
-                            Text('گنجینه موسیقی اصیل ایرانی',
-                                style: TextStyle(color: Colors.white70, fontSize: 11)),
-                          ],
-                        ),
-                      ),
+                      _GolhaVinylRecord(isPlaying: playing),
                       const SizedBox(height: 34),
                       Text(item?.title ?? 'از آرشیو، نوایی انتخاب کنید',
                           textAlign: TextAlign.center, maxLines: 2,
