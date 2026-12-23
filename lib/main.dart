@@ -6441,9 +6441,9 @@ class _GolhaAppState extends State<GolhaApp> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(_formatDuration(duration),
-                              style: const TextStyle(color: Colors.white60, fontSize: 12)),
                           Text(_formatDuration(position),
+                              style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                          Text(_formatDuration(duration),
                               style: const TextStyle(color: Colors.white60, fontSize: 12)),
                         ],
                       ),
@@ -6546,7 +6546,7 @@ class _GolhaAppState extends State<GolhaApp> {
                   ),
                 ),
                 Row(children: [
-                  Text(_formatDuration(dur), style: const TextStyle(color: Colors.white60, fontSize: 10)),
+                  Text(_formatDuration(pos), style: const TextStyle(color: Colors.white60, fontSize: 10)),
                   const Spacer(),
                   IconButton(onPressed: () => unawaited(_audioHandler.skipToPrevious()),
                     icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 29)),
@@ -6565,7 +6565,7 @@ class _GolhaAppState extends State<GolhaApp> {
                     icon: const Icon(Icons.queue_music_rounded, color: Color(0xFFD9B45D), size: 23),
                   ),
                   const Spacer(),
-                  Text(_formatDuration(pos), style: const TextStyle(color: Colors.white60, fontSize: 10)),
+                  Text(_formatDuration(dur), style: const TextStyle(color: Colors.white60, fontSize: 10)),
                 ]),
               ]),
               ),
