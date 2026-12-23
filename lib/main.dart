@@ -6643,6 +6643,13 @@ class _GolhaAppState extends State<GolhaApp> {
                               color: _shuffleEnabled ? const Color(0xFFFFD978) : Colors.white,
                               size: 31),
                           ),
+                          IconButton(
+                            tooltip: _repeatOne ? 'غیرفعال‌کردن تکرار همین قطعه' : 'تکرار همین قطعه',
+                            onPressed: () => unawaited(_toggleRepeatOne()),
+                            icon: Icon(Icons.repeat_one_rounded,
+                              color: _repeatOne ? const Color(0xFFFFD978) : Colors.white,
+                              size: 31),
+                          ),
                         ],
                       ),
                       ),
