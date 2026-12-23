@@ -5595,7 +5595,7 @@ typedef LocalPathResolver = String? Function(GolhaTrack track);
 
 class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   final AudioPlayer _player = AudioPlayer();
-  final List<GolhaTrack> _tracks = _uniqueAutoOnlineTraditionalTracks;
+  final List<GolhaTrack> _tracks = List<GolhaTrack>.from(_uniqueAutoOnlineTraditionalTracks);
   LocalPathResolver? localPathResolver;
 
   int _currentIndex = 0;
@@ -5670,6 +5670,59 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     );
   }
 
+  void _publishQueue() {
+    queue.add(_tracks.map(_trackToMediaItem).toList());
+  }
+
+  Future<void> addTrackToQueue(GolhaTrack track) async {
+    if (_tracks.any((item) => item.id == track.id)) {
+      _showMessage('این قطعه از قبل در صف پخش است');
+      return;
+    }
+    _tracks.add(track);
+    _publishQueue();
+    _showMessage('قطعه به انتهای صف پخش اضافه شد');
+  }
+
+  Future<void> playTrack(GolhaTrack track, {String? localPath}) async {
+    var index = _tracks.indexWhere((item) => item.id == track.id);
+    if (index < 0) {
+      _tracks.add(track);
+      _publishQueue();
+      index = _tracks.length - 1;
+    }
+    await playTrackAtIndex(index, localPath: localPath);
+  }
+
+  Future<void> removeQueueItem(int index) async {
+    if (index < 0 || index >= _tracks.length) return;
+    if (index == _currentIndex) {
+      _showMessage('ابتدا قطعه دیگری را پخش کنید، سپس این مورد را حذف کنید');
+      return;
+    }
+    _tracks.removeAt(index);
+    if (index < _currentIndex) _currentIndex--;
+    _publishQueue();
+    _broadcastState(_player.playerState);
+  }
+
+  Future<void> moveQueueItem(int oldIndex, int newIndex) async {
+    if (oldIndex < 0 || oldIndex >= _tracks.length) return;
+    if (newIndex > oldIndex) newIndex--;
+    if (newIndex < 0 || newIndex >= _tracks.length || newIndex == oldIndex) return;
+    final moved = _tracks.removeAt(oldIndex);
+    _tracks.insert(newIndex, moved);
+    if (_currentIndex == oldIndex) {
+      _currentIndex = newIndex;
+    } else if (oldIndex < _currentIndex && newIndex >= _currentIndex) {
+      _currentIndex--;
+    } else if (oldIndex > _currentIndex && newIndex <= _currentIndex) {
+      _currentIndex++;
+    }
+    _publishQueue();
+    _broadcastState(_player.playerState);
+  }
+
   Future<void> playTrackAtIndex(int index, {String? localPath}) async {
     if (index < 0 || index >= _tracks.length) return;
     _isTransitioning = true;
@@ -5711,6 +5764,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   @override
   Future<void> skipToNext() async {
     if (_tracks.isEmpty) return;
+    if (_tracks.length == 1) return;
     var next = (_currentIndex + 1) % _tracks.length;
     if (_shuffleEnabled && _tracks.length > 1) {
       next = Random().nextInt(_tracks.length - 1);
@@ -5973,11 +6027,9 @@ class _GolhaAppState extends State<GolhaApp> {
     }
   }
   Future<void> _playTrack(GolhaTrack track) async {
-    final index = _uniqueAutoOnlineTraditionalTracks.indexWhere((t) => t.id == track.id);
-    if (index == -1) return;
     final handler = _audioHandler;
     if (handler is GolhaAudioHandler) {
-      await handler.playTrackAtIndex(index, localPath: _downloadedPaths[track.id]);
+      await handler.playTrack(track, localPath: _downloadedPaths[track.id]);
     } else {
       await handler.play();
     }
@@ -6039,6 +6091,15 @@ class _GolhaAppState extends State<GolhaApp> {
           children: [
             IconButton(
               visualDensity: VisualDensity.compact,
+              tooltip: 'افزودن به صف پخش',
+              icon: const Icon(Icons.playlist_add_rounded, color: Color(0xFFD9B45D), size: 22),
+              onPressed: () {
+                final handler = _audioHandler;
+                if (handler is GolhaAudioHandler) unawaited(handler.addTrackToQueue(track));
+              },
+            ),
+            IconButton(
+              visualDensity: VisualDensity.compact,
               tooltip: 'علاقه‌مندی',
               icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                 color: isFav ? const Color(0xFFE78A91) : Colors.white70, size: 21),
@@ -6081,6 +6142,8 @@ class _GolhaAppState extends State<GolhaApp> {
   }
 
   void _showPlaybackQueue() {
+    final handler = _audioHandler;
+    if (handler is! GolhaAudioHandler) return;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -6090,37 +6153,100 @@ class _GolhaAppState extends State<GolhaApp> {
       ),
       builder: (sheetContext) => SafeArea(
         child: SizedBox(
-          height: MediaQuery.of(sheetContext).size.height * 0.68,
-          child: Column(children: [
-            const SizedBox(height: 14),
-            Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(4))),
-            const Padding(
-              padding: EdgeInsets.all(18),
-              child: Row(children: [
-                Icon(Icons.queue_music_rounded, color: Color(0xFFD9B45D)),
-                SizedBox(width: 10),
-                Text('صف پخش', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFFF2D58E))),
-              ]),
-            ),
-            Expanded(
-              child: ListView.builder(
-                itemCount: _uniqueAutoOnlineTraditionalTracks.length,
-                itemBuilder: (context, index) {
-                  final track = _uniqueAutoOnlineTraditionalTracks[index];
-                  final active = _audioHandler.mediaItem.value?.id == track.id;
-                  return ListTile(
-                    leading: Icon(active ? Icons.graphic_eq_rounded : Icons.music_note_rounded, color: active ? const Color(0xFFD9B45D) : Colors.white54),
-                    title: Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: active ? const Color(0xFFF2D58E) : Colors.white, fontWeight: active ? FontWeight.bold : FontWeight.normal)),
-                    subtitle: Text(track.albumName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 11)),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      unawaited(_playTrack(track));
-                    },
-                  );
-                },
-              ),
-            ),
-          ]),
+          height: MediaQuery.of(sheetContext).size.height * 0.72,
+          child: StatefulBuilder(
+            builder: (context, refreshSheet) {
+              final tracks = List<GolhaTrack>.from(handler.queue.value
+                  .map((item) => _uniqueAutoOnlineTraditionalTracks.firstWhere(
+                        (track) => track.id == item.id,
+                        orElse: () => GolhaTrack(
+                          id: item.id,
+                          title: item.title,
+                          modeOrAvaz: item.album ?? 'گل‌ها',
+                          categoryTag: 'گل‌ها',
+                          albumName: item.album ?? 'آرشیو گل‌ها',
+                          description: 'قطعه صف پخش',
+                          url: item.extras?['url']?.toString() ?? '',
+                        ),
+                      )));
+              final activeId = handler.mediaItem.value?.id;
+              return Column(children: [
+                const SizedBox(height: 14),
+                Container(width: 42, height: 4, decoration: BoxDecoration(
+                  color: Colors.white30, borderRadius: BorderRadius.circular(4))),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 12, 12),
+                  child: Row(children: [
+                    const Icon(Icons.queue_music_rounded, color: Color(0xFFD9B45D)),
+                    const SizedBox(width: 10),
+                    const Expanded(child: Text('صف پخش قابل مدیریت',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800,
+                        color: Color(0xFFF2D58E)))),
+                    Text('${tracks.length} قطعه',
+                      style: const TextStyle(color: Colors.white60, fontSize: 11)),
+                  ]),
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 8),
+                  child: Text('برای تغییر ترتیب، قطعات را جابه‌جا کنید',
+                    style: TextStyle(color: Colors.white54, fontSize: 11)),
+                ),
+                Expanded(
+                  child: tracks.isEmpty
+                    ? const Center(child: Text('صف پخش خالی است',
+                        style: TextStyle(color: Colors.white60)))
+                    : ReorderableListView.builder(
+                        buildDefaultDragHandles: false,
+                        itemCount: tracks.length,
+                        onReorder: (oldIndex, newIndex) async {
+                          await handler.moveQueueItem(oldIndex, newIndex);
+                          refreshSheet(() {});
+                        },
+                        itemBuilder: (context, index) {
+                          final track = tracks[index];
+                          final active = activeId == track.id;
+                          return ListTile(
+                            key: ValueKey(track.id),
+                            leading: Icon(active ? Icons.graphic_eq_rounded
+                                : Icons.music_note_rounded,
+                              color: active ? const Color(0xFFD9B45D) : Colors.white54),
+                            title: Text(track.title, maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: active ? const Color(0xFFF2D58E) : Colors.white,
+                                fontWeight: active ? FontWeight.bold : FontWeight.normal)),
+                            subtitle: Text(track.albumName, maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                            onTap: () async {
+                              await handler.playTrack(track,
+                                localPath: _downloadedPaths[track.id]);
+                              refreshSheet(() {});
+                            },
+                            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                              IconButton(
+                                tooltip: 'حذف از صف',
+                                onPressed: () async {
+                                  await handler.removeQueueItem(index);
+                                  refreshSheet(() {});
+                                },
+                                icon: const Icon(Icons.remove_circle_outline_rounded,
+                                  color: Color(0xFFE78A91), size: 21)),
+                              ReorderableDragStartListener(
+                                index: index,
+                                child: const Padding(
+                                  padding: EdgeInsets.all(8),
+                                  child: Icon(Icons.drag_handle_rounded,
+                                    color: Colors.white54)),
+                              ),
+                            ]),
+                          );
+                        },
+                      ),
+                ),
+              ]);
+            },
+          ),
         ),
       ),
     );
