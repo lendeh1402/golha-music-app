@@ -5771,6 +5771,42 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     _broadcastState(_player.playerState);
   }
 
+  Future<void> _setTrackSourceWithFallback(
+    GolhaTrack track, {
+    String? localPath,
+  }) async {
+    final resolvedLocalPath = localPath ?? localPathResolver?.call(track);
+    if (resolvedLocalPath != null && File(resolvedLocalPath).existsSync()) {
+      try {
+        await _player.setAudioSource(AudioSource.file(resolvedLocalPath));
+        return;
+      } catch (_) {
+        // A damaged or incomplete download must not block online playback.
+        await _player.stop();
+      }
+    }
+
+    final uri = Uri.tryParse(track.url);
+    if (uri == null || !uri.hasScheme || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      throw const FormatException('Invalid audio URL');
+    }
+
+    Object? lastError;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        if (attempt > 0) {
+          await _player.stop();
+          await Future<void>.delayed(const Duration(milliseconds: 700));
+        }
+        await _player.setAudioSource(AudioSource.uri(uri));
+        return;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError ?? StateError('Unable to load audio source');
+  }
+
   Future<void> playTrackAtIndex(int index, {String? localPath}) async {
     if (index < 0 || index >= _tracks.length) return;
     _isTransitioning = true;
@@ -5781,15 +5817,10 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       mediaItem.add(_trackToMediaItem(track));
       await _persistQueue();
 
-      final resolvedLocalPath = localPath ?? localPathResolver?.call(track);
-      if (resolvedLocalPath != null && File(resolvedLocalPath).existsSync()) {
-        await _player.setAudioSource(AudioSource.file(resolvedLocalPath));
-      } else {
-        await _player.setAudioSource(AudioSource.uri(Uri.parse(track.url)));
-      }
+      await _setTrackSourceWithFallback(track, localPath: localPath);
       await _player.play();
     } catch (e) {
-      _showMessage('خطا در پخش قطعه: $e');
+      _showMessage('پخش این قطعه ممکن نشد؛ اتصال اینترنت یا فایل دانلودشده را بررسی کنید.');
     } finally {
       _isTransitioning = false;
       _broadcastState(_player.playerState);
