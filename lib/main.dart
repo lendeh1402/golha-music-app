@@ -93,6 +93,10 @@ Future<void> main() async {
       androidNotificationOngoing: false,
     ),
   );
+  final handler = _audioHandler;
+  if (handler is GolhaAudioHandler) {
+    await handler.restorePersistedQueue();
+  }
   runApp(const GolhaApp());
 }
 
@@ -5674,6 +5678,41 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     queue.add(_tracks.map(_trackToMediaItem).toList());
   }
 
+  static const String _queueIdsPreferenceKey = 'playback_queue_track_ids_v1';
+  static const String _queueIndexPreferenceKey = 'playback_queue_current_index_v1';
+
+  Future<void> restorePersistedQueue() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedIds = prefs.getStringList(_queueIdsPreferenceKey);
+    if (savedIds == null || savedIds.isEmpty) return;
+
+    final availableById = {for (final track in _tracks) track.id: track};
+    final restored = <GolhaTrack>[];
+    final seen = <String>{};
+    for (final id in savedIds) {
+      final track = availableById[id];
+      if (track != null && seen.add(id)) restored.add(track);
+    }
+    if (restored.isEmpty) return;
+
+    _tracks
+      ..clear()
+      ..addAll(restored);
+    final savedIndex = prefs.getInt(_queueIndexPreferenceKey) ?? 0;
+    _currentIndex = savedIndex.clamp(0, _tracks.length - 1);
+    _publishQueue();
+    mediaItem.add(_trackToMediaItem(_tracks[_currentIndex]));
+  }
+
+  Future<void> _persistQueue() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      _queueIdsPreferenceKey,
+      _tracks.map((track) => track.id).toList(growable: false),
+    );
+    await prefs.setInt(_queueIndexPreferenceKey, _currentIndex);
+  }
+
   Future<void> addTrackToQueue(GolhaTrack track) async {
     if (_tracks.any((item) => item.id == track.id)) {
       _showMessage('این قطعه از قبل در صف پخش است');
@@ -5681,6 +5720,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     }
     _tracks.add(track);
     _publishQueue();
+    await _persistQueue();
     _showMessage('قطعه به انتهای صف پخش اضافه شد');
   }
 
@@ -5689,6 +5729,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     if (index < 0) {
       _tracks.add(track);
       _publishQueue();
+      await _persistQueue();
       index = _tracks.length - 1;
     }
     await playTrackAtIndex(index, localPath: localPath);
@@ -5703,6 +5744,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     _tracks.removeAt(index);
     if (index < _currentIndex) _currentIndex--;
     _publishQueue();
+    await _persistQueue();
     _broadcastState(_player.playerState);
   }
 
@@ -5720,6 +5762,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       _currentIndex++;
     }
     _publishQueue();
+    await _persistQueue();
     _broadcastState(_player.playerState);
   }
 
@@ -5730,6 +5773,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       _currentIndex = index;
       final track = _tracks[index];
       mediaItem.add(_trackToMediaItem(track));
+      await _persistQueue();
 
       final resolvedLocalPath = localPath ?? localPathResolver?.call(track);
       if (resolvedLocalPath != null && File(resolvedLocalPath).existsSync()) {
