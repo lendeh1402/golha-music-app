@@ -6258,19 +6258,22 @@ class _GolhaAppState extends State<GolhaApp> {
                           thumbColor: const Color(0xFFFFD978),
                           overlayColor: const Color(0xFFD9B45D).withValues(alpha: .15),
                         ),
-                        child: Slider(
-                          value: current.clamp(0, maxMs).toDouble(),
-                          max: maxMs,
-                          onChanged: duration == Duration.zero ? null : (v) =>
-                              unawaited(_audioHandler.seek(Duration(milliseconds: v.round()))),
+                        child: Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Slider(
+                            value: current.clamp(0, maxMs).toDouble(),
+                            max: maxMs,
+                            onChanged: duration == Duration.zero ? null : (v) =>
+                                unawaited(_audioHandler.seek(Duration(milliseconds: v.round()))),
+                          ),
                         ),
                       ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(_formatDuration(position),
-                              style: const TextStyle(color: Colors.white60, fontSize: 12)),
                           Text(_formatDuration(duration),
+                              style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                          Text(_formatDuration(position),
                               style: const TextStyle(color: Colors.white60, fontSize: 12)),
                         ],
                       ),
@@ -6363,14 +6366,17 @@ class _GolhaAppState extends State<GolhaApp> {
                     thumbColor: const Color(0xFFFFD978),
                     overlayColor: const Color(0xFFD9B45D).withValues(alpha: .14),
                   ),
-                  child: Slider(
-                    value: value.clamp(0, maxMs).toDouble(),
-                    max: maxMs,
-                    onChanged: dur == Duration.zero ? null : (v) => unawaited(_audioHandler.seek(Duration(milliseconds: v.round()))),
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Slider(
+                      value: value.clamp(0, maxMs).toDouble(),
+                      max: maxMs,
+                      onChanged: dur == Duration.zero ? null : (v) => unawaited(_audioHandler.seek(Duration(milliseconds: v.round()))),
+                    ),
                   ),
                 ),
                 Row(children: [
-                  Text(_formatDuration(pos), style: const TextStyle(color: Colors.white60, fontSize: 10)),
+                  Text(_formatDuration(dur), style: const TextStyle(color: Colors.white60, fontSize: 10)),
                   const Spacer(),
                   IconButton(onPressed: () => unawaited(_audioHandler.skipToPrevious()),
                     icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 29)),
@@ -6389,7 +6395,7 @@ class _GolhaAppState extends State<GolhaApp> {
                     icon: const Icon(Icons.queue_music_rounded, color: Color(0xFFD9B45D), size: 23),
                   ),
                   const Spacer(),
-                  Text(_formatDuration(dur), style: const TextStyle(color: Colors.white60, fontSize: 10)),
+                  Text(_formatDuration(pos), style: const TextStyle(color: Colors.white60, fontSize: 10)),
                 ]),
               ]),
               ),
