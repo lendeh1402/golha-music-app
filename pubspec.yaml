@@ -1,8 +1,7 @@
-
 name: golha_music_app
 description: اپلیکیشن جامع موسیقی سنتی و گلها با پخش آنلاین و دانلود قطعات
 publish_to: "none"
-version: 2.1.0+3
+version: 2.2.0+4
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
