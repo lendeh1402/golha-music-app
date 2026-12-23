@@ -6034,6 +6034,51 @@ class _GolhaAppState extends State<GolhaApp> {
     );
   }
 
+  void _showPlaybackQueue() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF102019),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * 0.68,
+          child: Column(children: [
+            const SizedBox(height: 14),
+            Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(4))),
+            const Padding(
+              padding: EdgeInsets.all(18),
+              child: Row(children: [
+                Icon(Icons.queue_music_rounded, color: Color(0xFFD9B45D)),
+                SizedBox(width: 10),
+                Text('صف پخش', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFFF2D58E))),
+              ]),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: _uniqueAutoOnlineTraditionalTracks.length,
+                itemBuilder: (context, index) {
+                  final track = _uniqueAutoOnlineTraditionalTracks[index];
+                  final active = _audioHandler.mediaItem.value?.id == track.id;
+                  return ListTile(
+                    leading: Icon(active ? Icons.graphic_eq_rounded : Icons.music_note_rounded, color: active ? const Color(0xFFD9B45D) : Colors.white54),
+                    title: Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: active ? const Color(0xFFF2D58E) : Colors.white, fontWeight: active ? FontWeight.bold : FontWeight.normal)),
+                    subtitle: Text(track.albumName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      unawaited(_playTrack(track));
+                    },
+                  );
+                },
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
   Widget _buildPlayer() {
     return StreamBuilder<MediaItem?>(
       stream: _audioHandler.mediaItem,
@@ -6095,6 +6140,11 @@ class _GolhaAppState extends State<GolhaApp> {
                   ),
                   IconButton(onPressed: () => unawaited(_audioHandler.skipToNext()),
                     icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 29)),
+                  IconButton(
+                    tooltip: 'صف پخش',
+                    onPressed: _showPlaybackQueue,
+                    icon: const Icon(Icons.queue_music_rounded, color: Color(0xFFD9B45D), size: 23),
+                  ),
                   const Spacer(),
                   Text(_formatDuration(dur), style: const TextStyle(color: Colors.white60, fontSize: 10)),
                 ]),
