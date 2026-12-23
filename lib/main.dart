@@ -5604,6 +5604,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
   int _currentIndex = 0;
   bool _isTransitioning = false;
+  bool _completionHandled = false;
   bool _shuffleEnabled = false;
   bool _repeatOne = false;
   StreamSubscription<PlayerState>? _playerStateSub;
@@ -5614,8 +5615,12 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     queue.add(_tracks.map(_trackToMediaItem).toList());
     _playerStateSub = _player.playerStateStream.listen((state) {
       _broadcastState(state);
-      if (state.processingState == ProcessingState.completed &&
-          !_isTransitioning) {
+      if (state.processingState != ProcessingState.completed) {
+        _completionHandled = false;
+        return;
+      }
+      if (!_repeatOne && !_isTransitioning && !_completionHandled) {
+        _completionHandled = true;
         unawaited(skipToNext());
       }
     });
@@ -5769,6 +5774,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Future<void> playTrackAtIndex(int index, {String? localPath}) async {
     if (index < 0 || index >= _tracks.length) return;
     _isTransitioning = true;
+    _completionHandled = false;
     try {
       _currentIndex = index;
       final track = _tracks[index];
