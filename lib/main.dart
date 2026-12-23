@@ -6088,10 +6088,10 @@ class _GolhaAppState extends State<GolhaApp> {
   List<GolhaTrack> get _visibleTracks {
     final base = _currentIndex == 1
         ? _uniqueAutoOnlineTraditionalTracks
-            .where((t) => _favoriteIds.contains(t.id)).toList()
+            .where((t) => _downloadedPaths.containsKey(t.id)).toList()
         : _currentIndex == 2
             ? _uniqueAutoOnlineTraditionalTracks
-                .where((t) => _downloadedPaths.containsKey(t.id)).toList()
+                .where((t) => _favoriteIds.contains(t.id)).toList()
             : _uniqueAutoOnlineTraditionalTracks;
     final q = _normalizePersian(_query);
     if (q.isEmpty) return base;
@@ -6178,7 +6178,7 @@ class _GolhaAppState extends State<GolhaApp> {
                   color: isDownloaded ? const Color(0xFF75D6A0) : const Color(0xFFD9B45D), size: 21),
                 onPressed: isDownloaded ? null : () => unawaited(_downloadTrack(track)),
               ),
-            if (isDownloaded && _currentIndex == 2)
+            if (isDownloaded && _currentIndex == 1)
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: 'حذف از حافظه گوشی',
@@ -6447,9 +6447,9 @@ class _GolhaAppState extends State<GolhaApp> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(_formatDuration(position),
-                              style: const TextStyle(color: Colors.white60, fontSize: 12)),
                           Text(_formatDuration(duration),
+                              style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                          Text(_formatDuration(position),
                               style: const TextStyle(color: Colors.white60, fontSize: 12)),
                         ],
                       ),
@@ -6715,7 +6715,7 @@ class _GolhaAppState extends State<GolhaApp> {
                 child: Row(children: [
                   Text(_currentIndex == 0
                       ? 'آرشیو برنامه‌ها'
-                      : _currentIndex == 1 ? 'قطعات برگزیده شما' : 'دانلودهای من',
+                      : _currentIndex == 1 ? 'دانلودهای من' : 'قطعات برگزیده شما',
                     style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFF2D58E), fontSize: 14)),
                   const Spacer(),
                   Text('${visible.length} قطعه', style: const TextStyle(color: Colors.white54, fontSize: 11)),
@@ -6724,11 +6724,11 @@ class _GolhaAppState extends State<GolhaApp> {
               Expanded(
                 child: visible.isEmpty
                   ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(_currentIndex == 1 ? Icons.favorite_border : Icons.search_off_rounded, size: 42, color: Colors.white30),
+                      Icon(_currentIndex == 2 ? Icons.favorite_border : Icons.search_off_rounded, size: 42, color: Colors.white30),
                       const SizedBox(height: 10),
-                      Text(_currentIndex == 1
+                      Text(_currentIndex == 2
                           ? 'هنوز قطعه‌ای به علاقه‌مندی‌ها اضافه نشده'
-                          : _currentIndex == 2 ? 'هنوز قطعه‌ای دانلود نشده است' : 'موردی پیدا نشد',
+                          : _currentIndex == 1 ? 'هنوز قطعه‌ای دانلود نشده است' : 'موردی پیدا نشد',
                         style: const TextStyle(color: Colors.white54)),
                     ]))
                   : ListView.builder(
