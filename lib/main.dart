@@ -5600,6 +5600,8 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
   int _currentIndex = 0;
   bool _isTransitioning = false;
+  bool _shuffleEnabled = false;
+  bool _repeatOne = false;
   StreamSubscription<PlayerState>? _playerStateSub;
   StreamSubscription<Duration?>? _durationSub;
   StreamSubscription<Duration>? _positionSub;
@@ -5709,7 +5711,11 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   @override
   Future<void> skipToNext() async {
     if (_tracks.isEmpty) return;
-    final next = (_currentIndex + 1) % _tracks.length;
+    var next = (_currentIndex + 1) % _tracks.length;
+    if (_shuffleEnabled && _tracks.length > 1) {
+      next = Random().nextInt(_tracks.length - 1);
+      if (next >= _currentIndex) next++;
+    }
     await playTrackAtIndex(next);
   }
 
@@ -5718,6 +5724,15 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     if (_tracks.isEmpty) return;
     final prev = (_currentIndex - 1 + _tracks.length) % _tracks.length;
     await playTrackAtIndex(prev);
+  }
+
+  Future<void> setShuffleEnabled(bool enabled) async {
+    _shuffleEnabled = enabled;
+  }
+
+  Future<void> setRepeatOne(bool enabled) async {
+    _repeatOne = enabled;
+    await _player.setLoopMode(enabled ? LoopMode.one : LoopMode.off);
   }
 
   Future<void> setPlaybackSpeed(double speed) => _player.setSpeed(speed);
@@ -5748,6 +5763,8 @@ class _GolhaAppState extends State<GolhaApp> {
   int _currentIndex = 0;
   Timer? _sleepTimer;
   double _playbackSpeed = 1.0;
+  bool _shuffleEnabled = false;
+  bool _repeatOne = false;
 
   void _startSleepTimer(int minutes) {
     _sleepTimer?.cancel();
@@ -5792,6 +5809,8 @@ class _GolhaAppState extends State<GolhaApp> {
     final prefs = await SharedPreferences.getInstance();
     final favs = prefs.getStringList('favorite_tracks') ?? const [];
     final themeIndex = prefs.getInt('visualizer_theme') ?? 0;
+    final shuffleEnabled = prefs.getBool('shuffle_enabled') ?? false;
+    final repeatOne = prefs.getBool('repeat_one') ?? false;
     final safeThemeIndex = themeIndex.clamp(0, GolhaVisualizerTheme.values.length - 1);
 
     final dir = await getApplicationDocumentsDirectory();
@@ -5809,10 +5828,37 @@ class _GolhaAppState extends State<GolhaApp> {
         ..clear()
         ..addAll(favs);
       _visualizerTheme = GolhaVisualizerTheme.values[safeThemeIndex];
+      _shuffleEnabled = shuffleEnabled;
+      _repeatOne = repeatOne;
       _downloadedPaths
         ..clear()
         ..addAll(loadedPaths);
     });
+    final handler = _audioHandler;
+    if (handler is GolhaAudioHandler) {
+      await handler.setShuffleEnabled(shuffleEnabled);
+      await handler.setRepeatOne(repeatOne);
+    }
+  }
+
+  Future<void> _toggleShuffle() async {
+    final enabled = !_shuffleEnabled;
+    setState(() => _shuffleEnabled = enabled);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('shuffle_enabled', enabled);
+    final handler = _audioHandler;
+    if (handler is GolhaAudioHandler) await handler.setShuffleEnabled(enabled);
+    _showMessage(enabled ? 'پخش تصادفی فعال شد' : 'پخش ترتیبی فعال شد');
+  }
+
+  Future<void> _toggleRepeatOne() async {
+    final enabled = !_repeatOne;
+    setState(() => _repeatOne = enabled);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('repeat_one', enabled);
+    final handler = _audioHandler;
+    if (handler is GolhaAudioHandler) await handler.setRepeatOne(enabled);
+    _showMessage(enabled ? 'تکرار همین قطعه فعال شد' : 'تکرار قطعه غیرفعال شد');
   }
 
   Future<void> _toggleFavorite(String trackId) async {
@@ -6182,7 +6228,28 @@ class _GolhaAppState extends State<GolhaApp> {
                       const SizedBox(height: 28),
                       GolhaLightVisualizer(isPlaying: playing,
                           theme: _visualizerTheme, barCount: 48, height: 58),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 14),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          IconButton(
+                            tooltip: _shuffleEnabled ? 'خاموش‌کردن پخش تصادفی' : 'فعال‌کردن پخش تصادفی',
+                            onPressed: () => unawaited(_toggleShuffle()),
+                            icon: Icon(Icons.shuffle_rounded,
+                                color: _shuffleEnabled ? const Color(0xFFFFD978) : Colors.white54,
+                                size: 27),
+                          ),
+                          const SizedBox(width: 34),
+                          IconButton(
+                            tooltip: _repeatOne ? 'خاموش‌کردن تکرار قطعه' : 'تکرار همین قطعه',
+                            onPressed: () => unawaited(_toggleRepeatOne()),
+                            icon: Icon(Icons.repeat_one_rounded,
+                                color: _repeatOne ? const Color(0xFFFFD978) : Colors.white54,
+                                size: 27),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
                       SliderTheme(
                         data: SliderTheme.of(context).copyWith(
                           trackHeight: 4,
