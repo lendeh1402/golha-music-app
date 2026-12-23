@@ -6487,7 +6487,11 @@ class _GolhaAppState extends State<GolhaApp> {
               color: Color(0xFF13231B),
               border: Border(top: BorderSide(color: Color(0x55D9B45D))),
             ),
-            child: Directionality(
+            child: StreamBuilder<PlaybackState>(
+              stream: _audioHandler.playbackState,
+              builder: (context, controlsSnap) {
+                final playing = controlsSnap.data?.playing ?? false;
+                return Directionality(
                         textDirection: TextDirection.ltr,
                         child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -6564,7 +6568,9 @@ class _GolhaAppState extends State<GolhaApp> {
                           ),
                         ],
                       ),
-                      ),,
+                      ),;
+              },
+            ),
           ),
         ),
         body: SafeArea(
