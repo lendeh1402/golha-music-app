@@ -41,13 +41,25 @@ bool _looksLikeLatin(String text) {
 }
 
 String _normalizePersian(String input) {
-  return input
-      .toLowerCase()
+  final normalized = StringBuffer();
+  for (final rune in input.toLowerCase().runes) {
+    if (rune >= 0x06F0 && rune <= 0x06F9) {
+      normalized.write(String.fromCharCode(0x30 + rune - 0x06F0));
+    } else if (rune >= 0x0660 && rune <= 0x0669) {
+      normalized.write(String.fromCharCode(0x30 + rune - 0x0660));
+    } else {
+      normalized.writeCharCode(rune);
+    }
+  }
+
+  return normalized
+      .toString()
       .replaceAll('ي', 'ی')
       .replaceAll('ك', 'ک')
       .replaceAll('ة', 'ه')
       .replaceAll('ۀ', 'ه')
       .replaceAll('‌', ' ')
+      .replaceAll(RegExp(r'[،؛؟!.,:;_()\[\]{}«»"“”‘’/\\-]+'), ' ')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
 }
@@ -6128,7 +6140,7 @@ class _GolhaAppState extends State<GolhaApp> {
     if (q.isEmpty) return base;
     return base.where((t) {
       final haystack = _normalizePersian(
-        '${t.title} ${t.albumName} ${t.modeOrAvaz} ${t.singers.join(' ')}',
+        '${t.title} ${t.albumName} ${t.modeOrAvaz} ${t.singers.join(' ')} ${t.id}',
       );
       return haystack.contains(q);
     }).toList();
