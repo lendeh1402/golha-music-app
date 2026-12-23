@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
@@ -6496,9 +6497,12 @@ class _GolhaAppState extends State<GolhaApp> {
       ),
     );
   }
-  void _showFullScreenPlayer() {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
+  Future<void> _showFullScreenPlayer() async {
+    // Hide Android status/navigation bars while the dedicated player is open.
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    try {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
         fullscreenDialog: true,
         builder: (playerContext) => Scaffold(
           backgroundColor: const Color(0xFF0B1511),
@@ -6719,7 +6723,11 @@ class _GolhaAppState extends State<GolhaApp> {
           ),
         ),
       ),
-    );
+      );
+    } finally {
+      // Restore the normal system bars after closing the player, including back navigation.
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    }
   }
 
   Widget _buildPlayer() {
