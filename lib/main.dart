@@ -6191,7 +6191,17 @@ class _GolhaAppState extends State<GolhaApp> {
       var receivedBytes = 0;
       var lastReportedBytes = 0;
       try {
-        await for (final chunk in response.stream) {
+        // A stalled response stream must not leave the download hanging forever.
+        // The timeout is an idle timeout (time between chunks), not a total download limit,
+        // so slow connections can continue as long as data keeps arriving.
+        final downloadStream = response.stream.timeout(
+          const Duration(seconds: 75),
+          onTimeout: (sink) {
+            sink.addError(TimeoutException('مهلت دریافت داده تمام شد؛ اتصال را بررسی و دوباره تلاش کنید'));
+            sink.close();
+          },
+        );
+        await for (final chunk in downloadStream) {
           sink.add(chunk);
           receivedBytes += chunk.length;
           if (response.contentLength != null && response.contentLength! > 0 &&
