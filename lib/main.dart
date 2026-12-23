@@ -4864,7 +4864,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     singers: ['حسین قوامی', 'هایده'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url:
-        'https://archive.org/download/golh.hayede/506-GOLHAYE%20RANGARANG-GHAVAMI-HAYDEH.mp3',
+        'https://dl.musicgitar.ir/Music/Various%20Artists/320/Various%20Artists%20-%20Golhaye%20Rangarang%20No%20506%20%5B320%5D.mp3',
   ),
   ..._golhaRangarangAzarTracks,
   ..._golhaRangarangBatch2Tracks,
