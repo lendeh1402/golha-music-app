@@ -6671,7 +6671,23 @@ class _GolhaAppState extends State<GolhaApp> {
                 boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .28), blurRadius: 20, offset: const Offset(0, 8))],
               ),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                GolhaLightVisualizer(isPlaying: playing, theme: _visualizerTheme, barCount: 34, height: 28),
+                Row(children: [
+                  const Spacer(),
+                  Text('پخش‌کنندهٔ گلها', style: TextStyle(
+                    color: Color(0xFFD9B45D), fontSize: 10, fontWeight: FontWeight.w700)),
+                  IconButton(
+                    tooltip: 'باز کردن پخش‌کننده تمام‌صفحه',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _showFullScreenPlayer,
+                    icon: const Icon(Icons.open_in_full_rounded,
+                      color: Color(0xFFFFD978), size: 20),
+                  ),
+                ]),
+                InkWell(
+                  onTap: _showFullScreenPlayer,
+                  borderRadius: BorderRadius.circular(12),
+                  child: GolhaLightVisualizer(isPlaying: playing, theme: _visualizerTheme, barCount: 34, height: 28),
+                ),
                 const SizedBox(height: 7),
                 Text(item?.title ?? 'از آرشیو، نوایی انتخاب کنید',
                   maxLines: 1, overflow: TextOverflow.ellipsis,
