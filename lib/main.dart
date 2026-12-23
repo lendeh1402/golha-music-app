@@ -5748,6 +5748,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   bool _completionHandled = false;
   bool _shuffleEnabled = false;
   bool _repeatOne = false;
+  bool _repeatAll = false;
   StreamSubscription<PlayerState>? _playerStateSub;
   StreamSubscription<Duration?>? _durationSub;
   StreamSubscription<Duration>? _positionSub;
@@ -5762,7 +5763,12 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       }
       if (!_repeatOne && !_isTransitioning && !_completionHandled) {
         _completionHandled = true;
-        unawaited(skipToNext());
+        if (!_repeatAll && _currentIndex >= _tracks.length - 1) {
+          unawaited(_player.pause());
+          unawaited(_player.seek(Duration.zero));
+        } else {
+          unawaited(skipToNext());
+        }
       }
     });
     _durationSub = _player.durationStream.listen((duration) {
@@ -6011,6 +6017,10 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     await _player.setLoopMode(enabled ? LoopMode.one : LoopMode.off);
   }
 
+  Future<void> setRepeatAll(bool enabled) async {
+    _repeatAll = enabled;
+  }
+
   Future<void> setPlaybackSpeed(double speed) => _player.setSpeed(speed);
 
   Future<void> disposeHandler() async {
@@ -6041,6 +6051,7 @@ class _GolhaAppState extends State<GolhaApp> {
   double _playbackSpeed = 1.0;
   bool _shuffleEnabled = false;
   bool _repeatOne = false;
+  bool _repeatAll = false;
 
   void _startSleepTimer(int minutes) {
     _sleepTimer?.cancel();
@@ -6087,6 +6098,7 @@ class _GolhaAppState extends State<GolhaApp> {
     final themeIndex = prefs.getInt('visualizer_theme') ?? 0;
     final shuffleEnabled = prefs.getBool('shuffle_enabled') ?? false;
     final repeatOne = prefs.getBool('repeat_one') ?? false;
+    final repeatAll = prefs.getBool('repeat_all_enabled') ?? false;
     final safeThemeIndex = themeIndex.clamp(0, GolhaVisualizerTheme.values.length - 1);
 
     final dir = await getApplicationDocumentsDirectory();
@@ -6106,6 +6118,7 @@ class _GolhaAppState extends State<GolhaApp> {
       _visualizerTheme = GolhaVisualizerTheme.values[safeThemeIndex];
       _shuffleEnabled = shuffleEnabled;
       _repeatOne = repeatOne;
+      _repeatAll = repeatAll;
       _downloadedPaths
         ..clear()
         ..addAll(loadedPaths);
@@ -6114,6 +6127,7 @@ class _GolhaAppState extends State<GolhaApp> {
     if (handler is GolhaAudioHandler) {
       await handler.setShuffleEnabled(shuffleEnabled);
       await handler.setRepeatOne(repeatOne);
+      await handler.setRepeatAll(repeatAll);
     }
   }
 
@@ -6127,14 +6141,23 @@ class _GolhaAppState extends State<GolhaApp> {
     _showMessage(enabled ? 'پخش تصادفی فعال شد' : 'پخش ترتیبی فعال شد');
   }
 
-  Future<void> _toggleRepeatOne() async {
-    final enabled = !_repeatOne;
-    setState(() => _repeatOne = enabled);
+  Future<void> _cycleRepeatMode() async {
+    final next = _repeatOne ? 0 : (_repeatAll ? 2 : 1);
+    final repeatAll = next == 1;
+    final repeatOne = next == 2;
+    setState(() {
+      _repeatAll = repeatAll;
+      _repeatOne = repeatOne;
+    });
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('repeat_one', enabled);
+    await prefs.setBool('repeat_all_enabled', repeatAll);
+    await prefs.setBool('repeat_one', repeatOne);
     final handler = _audioHandler;
-    if (handler is GolhaAudioHandler) await handler.setRepeatOne(enabled);
-    _showMessage(enabled ? 'تکرار همین قطعه فعال شد' : 'تکرار قطعه غیرفعال شد');
+    if (handler is GolhaAudioHandler) {
+      await handler.setRepeatOne(repeatOne);
+      await handler.setRepeatAll(repeatAll);
+    }
+    _showMessage(repeatOne ? 'تکرار همین قطعه فعال شد' : repeatAll ? 'تکرار کل صف فعال شد' : 'پخش بدون تکرار فعال شد');
   }
 
   Future<void> _toggleFavorite(String trackId) async {
@@ -6570,10 +6593,10 @@ class _GolhaAppState extends State<GolhaApp> {
                             size: 26),
                         ),
                         IconButton(
-                          tooltip: _repeatOne ? 'خاموش‌کردن تکرار' : 'تکرار همین قطعه',
-                          onPressed: () => unawaited(_toggleRepeatOne()),
-                          icon: Icon(Icons.repeat_one_rounded,
-                            color: _repeatOne ? const Color(0xFFFFD978) : Colors.white,
+                          tooltip: _repeatOne ? 'تکرار همین قطعه' : _repeatAll ? 'تکرار کل صف' : 'بدون تکرار؛ لمس برای تغییر حالت',
+                          onPressed: () => unawaited(_cycleRepeatMode()),
+                          icon: Icon(_repeatOne ? Icons.repeat_one_rounded : Icons.repeat_rounded,
+                            color: (_repeatOne || _repeatAll) ? const Color(0xFFFFD978) : Colors.white,
                             size: 26),
                         ),
                       ],
@@ -6789,6 +6812,36 @@ class _GolhaAppState extends State<GolhaApp> {
                   const Spacer(),
                   Text(_formatDuration(pos), style: const TextStyle(color: Colors.white60, fontSize: 10)),
                 ]),
+                const SizedBox(height: 2),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(
+                        tooltip: _shuffleEnabled ? 'پخش تصادفی روشن؛ لمس برای پخش ترتیبی' : 'پخش ترتیبی؛ لمس برای تصادفی',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => unawaited(_toggleShuffle()),
+                        icon: Icon(Icons.shuffle_rounded,
+                          color: _shuffleEnabled ? const Color(0xFFFFD978) : Colors.white60, size: 22),
+                      ),
+                      const SizedBox(width: 26),
+                      IconButton(
+                        tooltip: _repeatOne ? 'تکرار همین قطعه' : _repeatAll ? 'تکرار کل صف' : 'بدون تکرار',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => unawaited(_cycleRepeatMode()),
+                        icon: Icon(_repeatOne ? Icons.repeat_one_rounded : Icons.repeat_rounded,
+                          color: (_repeatOne || _repeatAll) ? const Color(0xFFFFD978) : Colors.white60, size: 22),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(_shuffleEnabled ? 'تصادفی' : 'ترتیبی',
+                        style: const TextStyle(color: Color(0xFFB8C6B9), fontSize: 10)),
+                      const SizedBox(width: 12),
+                      Text(_repeatOne ? 'تکرار قطعه' : _repeatAll ? 'تکرار صف' : 'بدون تکرار',
+                        style: const TextStyle(color: Color(0xFFB8C6B9), fontSize: 10)),
+                    ],
+                  ),
+                ),
               ]),
               ),
             );
@@ -6839,7 +6892,7 @@ class _GolhaAppState extends State<GolhaApp> {
             onSelected: (v) {
               if (v == 'queue') _showPlaybackQueue();
               if (v == 'shuffle') unawaited(_toggleShuffle());
-              if (v == 'repeat') unawaited(_toggleRepeatOne());
+              if (v == 'repeat') unawaited(_cycleRepeatMode());
               if (v == 'sleep') _startSleepTimer(30);
               if (v == 'visual') showModalBottomSheet<void>(context: context,
                 backgroundColor: const Color(0xFF14251D), builder: (ctx) => SafeArea(
@@ -6863,7 +6916,7 @@ class _GolhaAppState extends State<GolhaApp> {
               PopupMenuItem(value: 'queue', child: Text('صف پخش')),
               PopupMenuItem(value: 'sleep', child: Text('تایمر خواب: ۳۰ دقیقه')),
               PopupMenuItem(value: 'shuffle', child: Text('تغییر پخش تصادفی')),
-              PopupMenuItem(value: 'repeat', child: Text('تکرار قطعه')),
+              PopupMenuItem(value: 'repeat', child: Text('تغییر حالت تکرار (خاموش / کل صف / همین قطعه)')),
               PopupMenuItem(value: 'visual', child: Text('جلوه‌های بصری')),
             ])],
         ),
