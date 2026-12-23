@@ -697,8 +697,7 @@ const List<GolhaTrack> _golhaRangarang421To510Tracks = [
   GolhaTrack(
     id: 'gr_448',
     title: 'گل‌های رنگارنگ ۴۴۸ — ماهور (حمیرا)',
-    modeOrAvaz: 'گل‌های رنگارنگ • ماهور',
-    categoryTag: 'گل‌ها',
+    modeOrAvaz: 'گل‌های رنگارنگ • ماهور',    categoryTag: 'گل‌ها',
     albumName: 'گل‌های رنگارنگ و آوازها',
     singers: ['حمیرا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
@@ -1397,8 +1396,7 @@ const List<GolhaTrack> _golhaRangarang510bTo550Tracks = [
     singers: ['پوران', 'اکبر گلپایگانی', 'محمودی خوانساری'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_golhaProgramBase/GR_512B.mp3',
-  ),
-  GolhaTrack(
+  ),  GolhaTrack(
     id: 'gr_514',
     title: 'گل‌های رنگارنگ ۵۱۴ — ماهور (عهدیه، محمودی خوانساری)',
     modeOrAvaz: 'گل‌های رنگارنگ • ماهور',
@@ -2097,8 +2095,7 @@ const List<GolhaTrack> _golhaRangarang551To581Tracks = [
     title: 'گل‌های رنگارنگ ۵۷۵ — بیات اصفهان (سیمین غانم، محمدرضا شجریان)',
     modeOrAvaz: 'گل‌های رنگارنگ • بیات اصفهان',
     categoryTag: 'گل‌ها',
-    albumName: 'گل‌های رنگارنگ و آوازها',
-    singers: ['سیمین غانم', 'محمدرضا شجریان'],
+    albumName: 'گل‌های رنگارنگ و آوازها',    singers: ['سیمین غانم', 'محمدرضا شجریان'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_golhaProgramBase/GR_575.mp3',
   ),
@@ -2797,8 +2794,7 @@ const List<GolhaTrack> _golhaRangarangBatch5Tracks = [
     singers: ['بنان', 'حسین قوامی'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_golhaProgramBase/GR_228.mp3',
-  ),
-  GolhaTrack(
+  ),  GolhaTrack(
     id: 'gr_batch5_228b',
     title: 'گل‌های رنگارنگ ۲۲۸ب — افشاری (بنان، حسین قوامی)',
     modeOrAvaz: 'گل‌های رنگارنگ • افشاری',
@@ -3497,8 +3493,7 @@ const List<GolhaTrack> _golhaRangarangBatch8Tracks = [
     categoryTag: 'گل‌ها',
     albumName: 'گل‌های رنگارنگ و آوازها',
     singers: ['الهه', 'عبدالوهاب شهیدی'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_golhaProgramBase/GR_300.mp3',
+    description: 'پخش آنلاین موسیقی سنتی ایرانی',    url: '$_golhaProgramBase/GR_300.mp3',
   ),
   GolhaTrack(
     id: 'gr_batch8_302',
@@ -4197,8 +4192,7 @@ const List<GolhaTrack> _fiftyYears3Tracks = [
     title: 'پروین — غوغای ستارگان (۰۸:۴۳)',
     modeOrAvaz: 'پنجاه سال موسیقی ایرانی ۳ • آواز',
     categoryTag: 'آواز',
-    albumName: 'پنجاه سال موسیقی ایرانی ۳',
-    singers: ['پروین'],
+    albumName: 'پنجاه سال موسیقی ایرانی ۳',    singers: ['پروین'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_fiftyYears3ArchiveBase/Track3.mp3',
   ),
@@ -4897,8 +4891,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: 'https://archive.org/download/GolhayeTaze/GT%20001.mp3',
   ),
-  GolhaTrack(
-    id: 'radio_golha_05',
+  GolhaTrack(    id: 'radio_golha_05',
     title: 'گل‌های تازه — همایون (شجریان)',
     modeOrAvaz: 'برنامه گل‌ها • همایون',
     categoryTag: 'گل‌ها',
@@ -5597,8 +5590,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     title: 'هایده و ستار — آواز و تصنیف ۰۴',
     modeOrAvaz: 'آرشیو هایده و ستار • آواز',
     categoryTag: 'آواز',
-    albumName: 'آرشیو هایده و ستار',
-    singers: ['هایده', 'ستار'],
+    albumName: 'آرشیو هایده و ستار',    singers: ['هایده', 'ستار'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
     url: '$_hayedehSatarArchiveBase/04.mp3',
   ),
@@ -5736,6 +5728,8 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     await playTrackAtIndex(prev);
   }
 
+  Future<void> setPlaybackSpeed(double speed) => _player.setSpeed(speed);
+
   Future<void> disposeHandler() async {
     await _playerStateSub?.cancel();
     await _durationSub?.cancel();
@@ -5759,6 +5753,26 @@ class _GolhaAppState extends State<GolhaApp> {
   final Set<String> _favoriteIds = {};
   GolhaVisualizerTheme _visualizerTheme = GolhaVisualizerTheme.traditionalGold;
   int _currentIndex = 0;
+  Timer? _sleepTimer;
+  double _playbackSpeed = 1.0;
+
+  void _startSleepTimer(int minutes) {
+    _sleepTimer?.cancel();
+    if (minutes <= 0) {
+      _sleepTimer = null;
+      _showMessage('تایمر خواب لغو شد');
+      if (mounted) setState(() {});
+      return;
+    }
+    _sleepTimer = Timer(Duration(minutes: minutes), () {
+      unawaited(_audioHandler.pause());
+      if (!mounted) return;
+      setState(() => _sleepTimer = null);
+      _showMessage('تایمر خواب: پخش متوقف شد');
+    });
+    if (mounted) setState(() {});
+    _showMessage('پخش پس از $minutes دقیقه متوقف می‌شود');
+  }
 
   @override
   void initState() {
@@ -5772,6 +5786,7 @@ class _GolhaAppState extends State<GolhaApp> {
 
   @override
   void dispose() {
+    _sleepTimer?.cancel();
     _searchController.dispose();
     final handler = _audioHandler;
     if (handler is GolhaAudioHandler) {
@@ -6061,6 +6076,41 @@ class _GolhaAppState extends State<GolhaApp> {
                   PopupMenuItem(value: GolhaVisualizerTheme.emeraldTurquoise, child: Text('فیروزه‌ای')),
                   PopupMenuItem(value: GolhaVisualizerTheme.warmNight, child: Text('غروب ایرانی')),
                   PopupMenuItem(value: GolhaVisualizerTheme.off, child: Text('بدون جلوه')),
+                ],
+              ),
+              PopupMenuButton<double>(
+                tooltip: 'سرعت پخش',
+                icon: const Icon(Icons.speed_rounded, color: Color(0xFFD9B45D)),
+                initialValue: _playbackSpeed,
+                onSelected: (speed) async {
+                  setState(() => _playbackSpeed = speed);
+                  final handler = _audioHandler;
+                  if (handler is GolhaAudioHandler) {
+                    await handler.setPlaybackSpeed(speed);
+                    _showMessage('سرعت پخش: ${speed}x');
+                  }
+                },
+                itemBuilder: (context) => const [
+                  PopupMenuItem(value: 0.75, child: Text('۰٫۷۵ برابر')),
+                  PopupMenuItem(value: 1.0, child: Text('سرعت عادی')),
+                  PopupMenuItem(value: 1.25, child: Text('۱٫۲۵ برابر')),
+                  PopupMenuItem(value: 1.5, child: Text('۱٫۵ برابر')),
+                  PopupMenuItem(value: 2.0, child: Text('۲ برابر')),
+                ],
+              ),
+              PopupMenuButton<int>(
+                tooltip: 'تایمر خواب',
+                icon: Icon(Icons.bedtime_outlined,
+                    color: _sleepTimer == null ? const Color(0xFFD9B45D) : const Color(0xFF75D6A0)),
+                onSelected: _startSleepTimer,
+                itemBuilder: (context) => const [
+                  PopupMenuItem(value: 15, child: Text('توقف پس از ۱۵ دقیقه')),
+                  PopupMenuItem(value: 30, child: Text('توقف پس از ۳۰ دقیقه')),
+                  PopupMenuItem(value: 45, child: Text('توقف پس از ۴۵ دقیقه')),
+                  PopupMenuItem(value: 60, child: Text('توقف پس از ۱ ساعت')),
+                  PopupMenuItem(value: 90, child: Text('توقف پس از ۹۰ دقیقه')),
+                  PopupMenuDivider(),
+                  PopupMenuItem(value: 0, child: Text('لغو تایمر')),
                 ],
               ),
               const SizedBox(width: 5),
