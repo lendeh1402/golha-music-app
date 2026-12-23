@@ -6578,7 +6578,9 @@ class _GolhaAppState extends State<GolhaApp> {
                       ),
                       const SizedBox(height: 24),
                       const SizedBox(height: 22),
-                      Row(
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           IconButton(
@@ -6645,6 +6647,7 @@ class _GolhaAppState extends State<GolhaApp> {
                               size: 31),
                           ),
                         ],
+                      ),
                       ),
                       const Spacer(),
                       Text(track?.modeOrAvaz ?? 'موسیقی ایرانی',
