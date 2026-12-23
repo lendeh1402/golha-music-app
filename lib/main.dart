@@ -6474,17 +6474,14 @@ class _GolhaAppState extends State<GolhaApp> {
     );
   }
   void _showFullScreenPlayer() {
-    showModalBottomSheet<void>(
+    showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: const Color(0xFF0B1511),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-      ),
-      builder: (sheetContext) => SizedBox(
-        height: MediaQuery.of(sheetContext).size.height * .96,
-        child: StreamBuilder<MediaItem?>(
+      barrierDismissible: false,
+      builder: (sheetContext) => Scaffold(
+        backgroundColor: const Color(0xFF0B1511),
+        body: SafeArea(
+          child: SizedBox.expand(
+            child: StreamBuilder<MediaItem?>(
           stream: _audioHandler.mediaItem,
           builder: (context, mediaSnap) {
             final item = mediaSnap.data;
@@ -6659,6 +6656,8 @@ class _GolhaAppState extends State<GolhaApp> {
               },
             );
           },
+            ),
+          ),
         ),
       ),
     );
