@@ -6498,13 +6498,21 @@ class _GolhaAppState extends State<GolhaApp> {
     );
   }
   Future<void> _showFullScreenPlayer() async {
-    // Hide Android status/navigation bars while the dedicated player is open.
-    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    // Push the player first; apply immersive mode only after its route is visible.
+    // Using the root navigator avoids opening the player inside a nested tab stack.
+    final playerNavigator = Navigator.of(context, rootNavigator: true);
     try {
-      await Navigator.of(context).push<void>(
+      await playerNavigator.push<void>(
         MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (playerContext) => Scaffold(
+          settings: const RouteSettings(name: '/golha-fullscreen-player'),
+          fullscreenDialog: true,
+          builder: (playerContext) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (playerContext.mounted) {
+                SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+              }
+            });
+            return Scaffold(
           backgroundColor: const Color(0xFF0B1511),
           bottomNavigationBar: SafeArea(
             top: false,
@@ -6721,11 +6729,12 @@ class _GolhaAppState extends State<GolhaApp> {
               ),
             ),
           ),
+            );
+          },
         ),
-      ),
       );
     } finally {
-      // Restore the normal system bars after closing the player, including back navigation.
+      // Restore system bars after the fullscreen route has been dismissed.
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     }
   }
