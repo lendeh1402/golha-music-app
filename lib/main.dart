@@ -6815,4 +6815,4 @@ class _GolhaAppState extends State<GolhaApp> {
     Text(value, style: const TextStyle(color: Color(0xFFFFE4A1), fontWeight: FontWeight.w900, fontSize: 17)),
     Text(label, style: const TextStyle(color: Colors.white70, fontSize: 9)),
   ]);
-
+}
