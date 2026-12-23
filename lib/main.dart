@@ -6479,6 +6479,94 @@ class _GolhaAppState extends State<GolhaApp> {
         fullscreenDialog: true,
         builder: (sheetContext) => Scaffold(
         backgroundColor: const Color(0xFF0B1511),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
+            decoration: const BoxDecoration(
+              color: Color(0xFF13231B),
+              border: Border(top: BorderSide(color: Color(0x55D9B45D))),
+            ),
+            child: Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          IconButton(
+                            tooltip: 'تنظیمات جلوه‌های صوتی',
+                            onPressed: () {
+                              showModalBottomSheet<void>(
+                                context: sheetContext,
+                                backgroundColor: const Color(0xFF14251D),
+                                builder: (ctx) => SafeArea(
+                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                    const ListTile(title: Text('جلوه‌های بصری',
+                                      style: TextStyle(color: Color(0xFFF2D58E)))),
+                                    for (final t in GolhaVisualizerTheme.values)
+                                      ListTile(
+                                        title: Text(switch(t) {
+                                          GolhaVisualizerTheme.traditionalGold => 'طلایی اصیل',
+                                          GolhaVisualizerTheme.emeraldTurquoise => 'زمرد و فیروزه',
+                                          GolhaVisualizerTheme.warmNight => 'غروب ایرانی',
+                                          GolhaVisualizerTheme.off => 'بدون جلوه',
+                                        }),
+                                        onTap: () async {
+                                          setState(() => _visualizerTheme = t);
+                                          final prefs = await SharedPreferences.getInstance();
+                                          await prefs.setInt('visualizer_theme', t.index);
+                                          if (ctx.mounted) Navigator.pop(ctx);
+                                        },
+                                      ),
+                                  ]),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 31),
+                          ),
+                          IconButton(
+                            tooltip: 'قطعه قبلی',
+                            onPressed: () => unawaited(_audioHandler.skipToPrevious()),
+                            icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 42),
+                          ),
+                          Container(
+                            width: 78, height: 78,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(colors: [
+                                Color(0xFFFFE6A3), Color(0xFFD9B45D),
+                              ]),
+                            ),
+                            child: IconButton(
+                              onPressed: () => unawaited(
+                                  playing ? _audioHandler.pause() : _audioHandler.play()),
+                              icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                                  color: const Color(0xFF17251F), size: 48),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'قطعه بعدی',
+                            onPressed: () => unawaited(_audioHandler.skipToNext()),
+                            icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 42),
+                          ),
+                          IconButton(
+                            tooltip: _shuffleEnabled ? 'خاموش‌کردن پخش تصادفی' : 'فعال‌کردن پخش تصادفی',
+                            onPressed: () => unawaited(_toggleShuffle()),
+                            icon: Icon(Icons.shuffle_rounded,
+                              color: _shuffleEnabled ? const Color(0xFFFFD978) : Colors.white,
+                              size: 31),
+                          ),
+                          IconButton(
+                            tooltip: _repeatOne ? 'غیرفعال‌کردن تکرار همین قطعه' : 'تکرار همین قطعه',
+                            onPressed: () => unawaited(_toggleRepeatOne()),
+                            icon: Icon(Icons.repeat_one_rounded,
+                              color: _repeatOne ? const Color(0xFFFFD978) : Colors.white,
+                              size: 31),
+                          ),
+                        ],
+                      ),
+                      ),,
+          ),
+        ),
         body: SafeArea(
           child: SizedBox.expand(
             child: StreamBuilder<MediaItem?>(
@@ -6573,90 +6661,10 @@ class _GolhaAppState extends State<GolhaApp> {
                               style: const TextStyle(color: Colors.white60, fontSize: 12)),
                         ],
                       ),
-                      const SizedBox(height: 24),
-                      const SizedBox(height: 22),
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          IconButton(
-                            tooltip: 'تنظیمات جلوه‌های صوتی',
-                            onPressed: () {
-                              showModalBottomSheet<void>(
-                                context: sheetContext,
-                                backgroundColor: const Color(0xFF14251D),
-                                builder: (ctx) => SafeArea(
-                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                    const ListTile(title: Text('جلوه‌های بصری',
-                                      style: TextStyle(color: Color(0xFFF2D58E)))),
-                                    for (final t in GolhaVisualizerTheme.values)
-                                      ListTile(
-                                        title: Text(switch(t) {
-                                          GolhaVisualizerTheme.traditionalGold => 'طلایی اصیل',
-                                          GolhaVisualizerTheme.emeraldTurquoise => 'زمرد و فیروزه',
-                                          GolhaVisualizerTheme.warmNight => 'غروب ایرانی',
-                                          GolhaVisualizerTheme.off => 'بدون جلوه',
-                                        }),
-                                        onTap: () async {
-                                          setState(() => _visualizerTheme = t);
-                                          final prefs = await SharedPreferences.getInstance();
-                                          await prefs.setInt('visualizer_theme', t.index);
-                                          if (ctx.mounted) Navigator.pop(ctx);
-                                        },
-                                      ),
-                                  ]),
-                                ),
-                              );
-                            },
-                            icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 31),
-                          ),
-                          IconButton(
-                            tooltip: 'قطعه قبلی',
-                            onPressed: () => unawaited(_audioHandler.skipToPrevious()),
-                            icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 42),
-                          ),
-                          Container(
-                            width: 78, height: 78,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(colors: [
-                                Color(0xFFFFE6A3), Color(0xFFD9B45D),
-                              ]),
-                            ),
-                            child: IconButton(
-                              onPressed: () => unawaited(
-                                  playing ? _audioHandler.pause() : _audioHandler.play()),
-                              icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                                  color: const Color(0xFF17251F), size: 48),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'قطعه بعدی',
-                            onPressed: () => unawaited(_audioHandler.skipToNext()),
-                            icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 42),
-                          ),
-                          IconButton(
-                            tooltip: _shuffleEnabled ? 'خاموش‌کردن پخش تصادفی' : 'فعال‌کردن پخش تصادفی',
-                            onPressed: () => unawaited(_toggleShuffle()),
-                            icon: Icon(Icons.shuffle_rounded,
-                              color: _shuffleEnabled ? const Color(0xFFFFD978) : Colors.white,
-                              size: 31),
-                          ),
-                          IconButton(
-                            tooltip: _repeatOne ? 'غیرفعال‌کردن تکرار همین قطعه' : 'تکرار همین قطعه',
-                            onPressed: () => unawaited(_toggleRepeatOne()),
-                            icon: Icon(Icons.repeat_one_rounded,
-                              color: _repeatOne ? const Color(0xFFFFD978) : Colors.white,
-                              size: 31),
-                          ),
-                        ],
-                      ),
-                      ),
                       const Spacer(),
                       Text(track?.modeOrAvaz ?? 'موسیقی ایرانی',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Color(0xFF8FA797), fontSize: 11)),
+                          style: const TextStyle(color: Color(0xFF8FA797), fontSize: 11),
                     ],
                   ),
                 );
@@ -6670,293 +6678,4 @@ class _GolhaAppState extends State<GolhaApp> {
       ),
     );
   }
-  Widget _buildPlayer() {
-    return StreamBuilder<MediaItem?>(
-      stream: _audioHandler.mediaItem,
-      builder: (context, mediaSnap) {
-        final item = mediaSnap.data;
-        return StreamBuilder<PlaybackState>(
-          stream: _audioHandler.playbackState,
-          builder: (context, stateSnap) {
-            final state = stateSnap.data;
-            final playing = state?.playing ?? false;
-            final pos = state?.updatePosition ?? Duration.zero;
-            final dur = item?.duration ?? Duration.zero;
-            final maxMs = dur.inMilliseconds > 0 ? dur.inMilliseconds.toDouble() : 1.0;
-            final value = pos.inMilliseconds.clamp(0, maxMs.toInt()).toDouble();
-            return GestureDetector(
-              onTap: _showFullScreenPlayer,
-              child: Container(
-              margin: const EdgeInsets.fromLTRB(12, 4, 12, 10),
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                gradient: const LinearGradient(
-                  begin: Alignment.topRight, end: Alignment.bottomLeft,
-                  colors: [Color(0xFF294538), Color(0xFF101D19)],
-                ),
-                border: Border.all(color: const Color(0xFFD9B45D).withValues(alpha: .45)),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .28), blurRadius: 20, offset: const Offset(0, 8))],
-              ),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Row(children: [
-                  const Spacer(),
-                  Text('پخش‌کنندهٔ گلها', style: TextStyle(
-                    color: Color(0xFFD9B45D), fontSize: 10, fontWeight: FontWeight.w700)),
-                  IconButton(
-                    tooltip: 'باز کردن پخش‌کننده تمام‌صفحه',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: _showFullScreenPlayer,
-                    icon: const Icon(Icons.open_in_full_rounded,
-                      color: Color(0xFFFFD978), size: 20),
-                  ),
-                ]),
-                InkWell(
-                  onTap: _showFullScreenPlayer,
-                  borderRadius: BorderRadius.circular(12),
-                  child: GolhaLightVisualizer(isPlaying: playing, theme: _visualizerTheme, barCount: 34, height: 28),
-                ),
-                const SizedBox(height: 7),
-                Text(item?.title ?? 'از آرشیو، نوایی انتخاب کنید',
-                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Color(0xFFF5E7C4), fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    trackHeight: 2.5,
-                    activeTrackColor: const Color(0xFFD9B45D),
-                    inactiveTrackColor: Colors.white24,
-                    thumbColor: const Color(0xFFFFD978),
-                    overlayColor: const Color(0xFFD9B45D).withValues(alpha: .14),
-                  ),
-                  child: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Slider(
-                      value: value.clamp(0, maxMs).toDouble(),
-                      max: maxMs,
-                      onChanged: dur == Duration.zero ? null : (v) => unawaited(_audioHandler.seek(Duration(milliseconds: v.round()))),
-                    ),
-                  ),
-                ),
-                Row(children: [
-                  Text(_formatDuration(dur), style: const TextStyle(color: Colors.white60, fontSize: 10)),
-                  const Spacer(),
-                  IconButton(onPressed: () => unawaited(_audioHandler.skipToPrevious()),
-                    icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 29)),
-                  Container(
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFD9B45D)),
-                    child: IconButton(
-                      onPressed: () => unawaited(playing ? _audioHandler.pause() : _audioHandler.play()),
-                      icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: const Color(0xFF17251F), size: 29),
-                    ),
-                  ),
-                  IconButton(onPressed: () => unawaited(_audioHandler.skipToNext()),
-                    icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 29)),
-                  IconButton(
-                    tooltip: 'صف پخش',
-                    onPressed: _showPlaybackQueue,
-                    icon: const Icon(Icons.queue_music_rounded, color: Color(0xFFD9B45D), size: 23),
-                  ),
-                  const Spacer(),
-                  Text(_formatDuration(pos), style: const TextStyle(color: Colors.white60, fontSize: 10)),
-                ]),
-              ]),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _collectionCard(IconData icon, String title, String count, Color tint, VoidCallback onTap) =>
-    Expanded(child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(18),
-      child: Container(height: 102, padding: const EdgeInsets.all(11),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: const Color(0xFF172A22),
-          border: Border.all(color: tint.withValues(alpha: .25))),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, color: tint, size: 25), const Spacer(),
-          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Color(0xFFF2E5C5), fontSize: 11, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 3), Text(count, style: const TextStyle(color: Color(0xFF9DB0A2), fontSize: 9)),
-        ]))));
-
-  @override
-  Widget build(BuildContext context) {
-    final visible = _visibleTracks;
-    final total = _uniqueAutoOnlineTraditionalTracks.length;
-    final featured = visible.isEmpty ? null : visible.first;
-    return MaterialApp(
-      scaffoldMessengerKey: _messengerKey, debugShowCheckedModeBanner: false,
-      theme: ThemeData(brightness: Brightness.dark, useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFD9B45D), brightness: Brightness.dark),
-        fontFamily: 'Vazirmatn'),
-      home: Directionality(textDirection: TextDirection.rtl, child: Scaffold(
-        backgroundColor: const Color(0xFF09130F),
-        appBar: AppBar(elevation: 0, backgroundColor: const Color(0xFF0D1D16), titleSpacing: 17,
-          title: Row(children: [
-            Container(width: 39, height: 39, decoration: BoxDecoration(shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFD9B45D)),
-              gradient: const LinearGradient(colors: [Color(0xFF294333), Color(0xFF101D17)])),
-              child: const Icon(Icons.spa_rounded, color: Color(0xFFF0D18A), size: 22)),
-            const SizedBox(width: 10),
-            const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('گلــها', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: Color(0xFFF2D58E))),
-              Text('روایت نغمه‌های ماندگار ایران', style: TextStyle(fontSize: 9, color: Color(0xFF9EB2A3))),
-            ]),
-          ]),
-          actions: [PopupMenuButton<String>(
-            icon: const Icon(Icons.tune_rounded, color: Color(0xFFE7CB8C)),
-            onSelected: (v) {
-              if (v == 'queue') _showPlaybackQueue();
-              if (v == 'shuffle') unawaited(_toggleShuffle());
-              if (v == 'repeat') unawaited(_toggleRepeatOne());
-              if (v == 'sleep') _startSleepTimer(30);
-              if (v == 'visual') showModalBottomSheet<void>(context: context,
-                backgroundColor: const Color(0xFF14251D), builder: (ctx) => SafeArea(
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const ListTile(title: Text('جلوه‌های بصری', style: TextStyle(color: Color(0xFFF2D58E)))),
-                    for (final t in GolhaVisualizerTheme.values)
-                      ListTile(title: Text(switch(t) {
-                        GolhaVisualizerTheme.traditionalGold => 'طلایی اصیل',
-                        GolhaVisualizerTheme.emeraldTurquoise => 'زمرد و فیروزه',
-                        GolhaVisualizerTheme.warmNight => 'غروب ایرانی',
-                        GolhaVisualizerTheme.off => 'بدون جلوه',
-                      }), onTap: () async {
-                        setState(() => _visualizerTheme = t);
-                        final p = await SharedPreferences.getInstance();
-                        await p.setInt('visualizer_theme', t.index);
-                        if (ctx.mounted) Navigator.pop(ctx);
-                      }),
-                  ])));
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'queue', child: Text('صف پخش')),
-              PopupMenuItem(value: 'sleep', child: Text('تایمر خواب: ۳۰ دقیقه')),
-              PopupMenuItem(value: 'shuffle', child: Text('تغییر پخش تصادفی')),
-              PopupMenuItem(value: 'repeat', child: Text('تکرار قطعه')),
-              PopupMenuItem(value: 'visual', child: Text('جلوه‌های بصری')),
-            ])],
-        ),
-        body: Container(
-          decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-            colors: [Color(0xFF14291F), Color(0xFF09130F), Color(0xFF070C09)])),
-          child: Column(children: [
-            Expanded(child: CustomScrollView(slivers: [
-              SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(15, 13, 15, 0),
-                child: Container(padding: const EdgeInsets.all(19),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(25),
-                    border: Border.all(color: const Color(0xFFD9B45D).withValues(alpha: .4)),
-                    gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft,
-                      colors: [Color(0xFF40543A), Color(0xFF1D3528), Color(0xFF14231C)]),
-                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .22), blurRadius: 20, offset: const Offset(0, 8))]),
-                  child: Stack(children: [
-                    Positioned(left: -12, top: -18, child: Icon(Icons.album_rounded, size: 125, color: Colors.white.withValues(alpha: .045))),
-                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(color: const Color(0xFFD9B45D).withValues(alpha: .16), borderRadius: BorderRadius.circular(30)),
-                          child: const Text('گنجینه شنیداری ایران', style: TextStyle(color: Color(0xFFFFE6A8), fontSize: 9, fontWeight: FontWeight.bold))),
-                        const Spacer(), const Icon(Icons.auto_awesome, color: Color(0xFFE8C879), size: 19)]),
-                      const SizedBox(height: 15),
-                      const Text('به جهانِ نغمه‌ها خوش آمدید', style: TextStyle(color: Color(0xFFFFE8B4), fontWeight: FontWeight.w900, fontSize: 19)),
-                      const SizedBox(height: 6),
-                      const Text('از خاطره‌انگیزترین آوازها تا گوشه‌های ناب موسیقی ایرانی',
-                        style: TextStyle(color: Colors.white70, fontSize: 10, height: 1.6)),
-                      const SizedBox(height: 16),
-                      Row(children: [
-                        _homeMetric(total.toString(), 'قطعه آرشیو'), const SizedBox(width: 20),
-                        _homeMetric(_favoriteIds.length.toString(), 'دلخواه شما'), const SizedBox(width: 20),
-                        _homeMetric(_downloadedPaths.length.toString(), 'دریافت‌شده'),
-                      ]),
-                    ]),
-                  ])))),
-              SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(15, 15, 15, 0),
-                child: TextField(controller: _searchController, onChanged: (v) => setState(() => _query = v),
-                  decoration: InputDecoration(
-                    hintText: 'جست‌وجوی برنامه، هنرمند، آواز یا دستگاه...',
-                    hintStyle: const TextStyle(color: Color(0xFF91A99A), fontSize: 11),
-                    prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFFD9B45D)),
-                    suffixIcon: _query.isEmpty ? null : IconButton(icon: const Icon(Icons.close), onPressed: () {
-                      _searchController.clear(); setState(() => _query = '');
-                    }),
-                    filled: true, fillColor: const Color(0xFF14251E),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: BorderSide.none),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(17),
-                      borderSide: BorderSide(color: Colors.white.withValues(alpha: .07))))))),
-              SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(19, 20, 19, 11),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
-                  Text('کتابخانه شما', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFFF3DDAA))),
-                  SizedBox(height: 3), Text('مجموعه‌های شنیداری در یک نگاه', style: TextStyle(fontSize: 10, color: Color(0xFF91A99A))),
-                ]))),
-              SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 15),
-                child: Row(children: [
-                  _collectionCard(Icons.library_music_rounded, 'آرشیو گلها', '$total قطعه', const Color(0xFFE2B957), () => setState(() => _currentIndex = 0)),
-                  const SizedBox(width: 8),
-                  _collectionCard(Icons.favorite_rounded, 'دلخواه‌ها', _favoriteIds.length.toString() + ' قطعه', const Color(0xFFE58D9A), () => setState(() => _currentIndex = 2)),
-                  const SizedBox(width: 8),
-                  _collectionCard(Icons.download_rounded, 'دریافت‌ها', _downloadedPaths.length.toString() + ' قطعه', const Color(0xFF69C5A2), () => setState(() => _currentIndex = 1)),
-                ]))),
-              SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(19, 20, 19, 10),
-                child: Row(children: [
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(_currentIndex == 0 ? 'از آرشیو گلها' : _currentIndex == 1 ? 'دریافت‌شده‌های من' : 'قطعه‌های محبوب من',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFFF3DDAA))),
-                    const SizedBox(height: 3), Text(_query.isEmpty ? 'برای شنیدن، یک نغمه را انتخاب کنید' : 'نتایج جست‌وجوی شما',
-                      style: const TextStyle(fontSize: 10, color: Color(0xFF91A99A))),
-                  ])),
-                  Text(visible.length.toString() + ' قطعه', style: const TextStyle(color: Color(0xFFB5C5B9), fontSize: 10)),
-                ]))),
-              if (featured != null && _query.isEmpty && _currentIndex == 0)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15),
-                    child: Material(
-                      color: const Color(0xFF1A3025),
-                      borderRadius: BorderRadius.circular(18),
-                      child: ListTile(
-                        onTap: () => unawaited(_playTrack(featured)),
-                        leading: const CircleAvatar(
-                          backgroundColor: Color(0xFFE7C36E),
-                          child: Icon(Icons.play_arrow_rounded, color: Color(0xFF13231A)),
-                        ),
-                        title: const Text('پیشنهاد شنیداری',
-                          style: TextStyle(color: Color(0xFFE5C77F), fontSize: 10)),
-                        subtitle: Text(featured.title,
-                          maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFFF6E9C9), fontWeight: FontWeight.bold)),
-                        trailing: const Icon(Icons.chevron_left_rounded, color: Color(0xFFD9B45D)),
-                      ),
-                    ),
-                  ),
-                ),
-              if (visible.isEmpty)
-                SliverFillRemaining(hasScrollBody: false, child: Center(child: Text(
-                  _currentIndex == 2 ? 'هنوز قطعه‌ای به علاقه‌مندی‌ها اضافه نشده' :
-                  _currentIndex == 1 ? 'هنوز قطعه‌ای دانلود نشده است' : 'موردی پیدا نشد',
-                  style: const TextStyle(color: Colors.white54))))
-              else
-                SliverPadding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
-                  sliver: SliverList(delegate: SliverChildBuilderDelegate(
-                    (context, index) => _buildTrackTile(visible[index], index), childCount: visible.length))),
-            ])),
-            _buildPlayer(),
-          ]),
-        ),
-        bottomNavigationBar: NavigationBar(height: 67, backgroundColor: const Color(0xFF0D1B14),
-          indicatorColor: const Color(0xFFD9B45D).withValues(alpha: .16), selectedIndex: _currentIndex,
-          onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music), label: 'کتابخانه'),
-            NavigationDestination(icon: Icon(Icons.download_for_offline_outlined), selectedIcon: Icon(Icons.download_done), label: 'دریافت‌ها'),
-            NavigationDestination(icon: Icon(Icons.favorite_border), selectedIcon: Icon(Icons.favorite), label: 'دلخواه‌ها'),
-          ]),
-      )),
-    );
-  }
-
-  Widget _homeMetric(String value, String label) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Text(value, style: const TextStyle(color: Color(0xFFFFE4A1), fontWeight: FontWeight.w900, fontSize: 17)),
-    Text(label, style: const TextStyle(color: Colors.white70, fontSize: 9)),
-  ]);
-}
+  Widget _buildPlayer()
