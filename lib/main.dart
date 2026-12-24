@@ -6983,10 +6983,10 @@ class _GolhaAppState extends State<GolhaApp> {
                                 ),
                                 IconButton(
                                   tooltip: 'صف پخش',
-                                  onPressed: () {
-                                    Navigator.pop(playerContext);
-                                    _showPlaybackQueue();
-                                  },
+                                  // Keep the full-screen player underneath the queue sheet.
+                                  // Popping this route immediately before opening another sheet
+                                  // can cancel the second route during the transition.
+                                  onPressed: _showPlaybackQueue,
                                   icon: const Icon(Icons.queue_music_rounded,
                                     color: Color(0xFFD9B45D)),
                                 ),
