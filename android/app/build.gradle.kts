@@ -15,7 +15,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.golha_music_app"
+        // Temporary parallel-install ID: keeps the existing app and its private
+        // downloads untouched while the new release is validated.
+        applicationId = "com.example.golha_music_app.next"
         minSdk = 21
         targetSdk = 36
         versionCode = flutter.versionCode
@@ -34,7 +36,6 @@ android {
 
     buildTypes {
         release {
-            // Release builds must use the persistent upload key.
             signingConfig = signingConfigs.getByName("release")
         }
     }
