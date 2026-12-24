@@ -122,7 +122,8 @@ def inspect_archive_item(identifier):
                 "case_insensitive_match": case_match, "similar_names": similar,
             })
         return {"identifier": identifier, "metadata_status": "OK",
-                "file_count": len(names), "requested_files": requested, "error": ""}
+                "file_count": len(names), "files": names,
+                "requested_files": requested, "error": ""}
     except Exception as exc:
         return {"identifier": identifier, "metadata_status": "ERROR",
                 "file_count": 0, "requested_files": [], "error": f"{type(exc).__name__}: {exc}"}
