@@ -52,9 +52,11 @@ jobs:
         shell: bash
         run: |
           cp android/app/src/main/AndroidManifest.xml /tmp/GolhaAndroidManifest.xml
+          cp android/app/build.gradle.kts /tmp/GolhaAppBuild.gradle.kts
           cp android/app/src/main/kotlin/com/example/golha_music_app/MainActivity.kt /tmp/GolhaMainActivity.kt
           flutter create --platforms=android --org com.example --project-name golha_music_app .
           cp /tmp/GolhaAndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cp /tmp/GolhaAppBuild.gradle.kts android/app/build.gradle.kts
           cp /tmp/GolhaMainActivity.kt android/app/src/main/kotlin/com/example/golha_music_app/MainActivity.kt
 
       - name: Install dependencies
