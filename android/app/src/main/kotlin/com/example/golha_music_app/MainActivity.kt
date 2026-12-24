@@ -55,21 +55,20 @@ class MainActivity : AudioServiceActivity() {
 
 
     private fun favoritesCollection() =
-        MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
 
-    private fun findFavoritesUri(): android.net.Uri? {
-        val collection = favoritesCollection()
+    private fun findFavoritesUri(collection: android.net.Uri): android.net.Uri? {
         contentResolver.query(
             collection,
-            arrayOf(MediaStore.Files.FileColumns._ID),
-            "${MediaStore.Files.FileColumns.RELATIVE_PATH}=? AND ${MediaStore.Files.FileColumns.DISPLAY_NAME}=?",
+            arrayOf(MediaStore.MediaColumns._ID),
+            "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND ${MediaStore.MediaColumns.DISPLAY_NAME}=?",
             arrayOf(relativeFolder, "golha_favorites.json"),
-            "${MediaStore.Files.FileColumns._ID} DESC"
+            "${MediaStore.MediaColumns._ID} DESC"
         )?.use { cursor ->
             if (cursor.moveToFirst()) {
                 return ContentUris.withAppendedId(
                     collection,
-                    cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns._ID))
+                    cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID))
                 )
             }
         }
@@ -80,9 +79,11 @@ class MainActivity : AudioServiceActivity() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             throw IOException("Persistent storage requires Android 10 or later")
         }
-        val uri = findFavoritesUri() ?: return null
+        val uri = findFavoritesUri(favoritesCollection())
+            ?: findFavoritesUri(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY))
+            ?: return null
         val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-            ?: throw IOException("Could not read favorites")
+            ?: throw IOException("فایل پشتیبان علاقه‌مندی‌ها قابل خواندن نیست")
         val json = JSONArray(raw)
         return (0 until json.length()).mapNotNull { index ->
             json.optString(index).takeIf { it.isNotBlank() }
@@ -91,38 +92,50 @@ class MainActivity : AudioServiceActivity() {
 
     private fun saveFavorites(favorites: List<String>): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            throw IOException("Persistent storage requires Android 10 or later")
+            throw IOException("ذخیره‌سازی دائمی به Android 10 یا بالاتر نیاز دارد")
         }
         val collection = favoritesCollection()
         val values = ContentValues().apply {
-            put(MediaStore.Files.FileColumns.DISPLAY_NAME, "golha_favorites.json")
-            put(MediaStore.Files.FileColumns.MIME_TYPE, "application/json")
-            put(MediaStore.Files.FileColumns.RELATIVE_PATH, relativeFolder)
-            put(MediaStore.Files.FileColumns.IS_PENDING, 1)
+            put(MediaStore.MediaColumns.DISPLAY_NAME, "golha_favorites.json")
+            put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, relativeFolder)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = contentResolver.insert(collection, values)
-            ?: throw IOException("Could not create favorites file")
+            ?: throw IOException("ساخت فایل پشتیبان در Music/Golha ناموفق بود")
         try {
             val payload = JSONArray(favorites).toString()
             contentResolver.openOutputStream(uri, "w")?.use { output ->
                 output.write(payload.toByteArray(Charsets.UTF_8))
                 output.flush()
-            } ?: throw IOException("Could not write favorites")
+            } ?: throw IOException("نوشتن فایل پشتیبان ناموفق بود")
+
             val completed = ContentValues().apply {
-                put(MediaStore.Files.FileColumns.IS_PENDING, 0)
+                put(MediaStore.MediaColumns.IS_PENDING, 0)
             }
             if (contentResolver.update(uri, completed, null, null) <= 0) {
-                throw IOException("Could not publish favorites")
+                throw IOException("انتشار فایل پشتیبان ناموفق بود")
             }
-            val projection = arrayOf(MediaStore.Files.FileColumns._ID)
+
+            val savedRaw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                ?: throw IOException("بازخوانی فایل پشتیبان ناموفق بود")
+            val savedJson = JSONArray(savedRaw)
+            val savedFavorites = (0 until savedJson.length()).mapNotNull { index ->
+                savedJson.optString(index).takeIf { it.isNotBlank() }
+            }
+            if (savedFavorites != favorites.distinct()) {
+                throw IOException("تطبیق محتوای فایل پشتیبان ناموفق بود")
+            }
+
+            val projection = arrayOf(MediaStore.MediaColumns._ID)
             contentResolver.query(
                 collection,
                 projection,
-                "${MediaStore.Files.FileColumns.RELATIVE_PATH}=? AND ${MediaStore.Files.FileColumns.DISPLAY_NAME}=?",
+                "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND ${MediaStore.MediaColumns.DISPLAY_NAME}=?",
                 arrayOf(relativeFolder, "golha_favorites.json"),
                 null
             )?.use { cursor ->
-                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns._ID)
+                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
                 val stale = mutableListOf<android.net.Uri>()
                 while (cursor.moveToNext()) {
                     val candidate = ContentUris.withAppendedId(collection, cursor.getLong(idColumn))
@@ -130,6 +143,8 @@ class MainActivity : AudioServiceActivity() {
                 }
                 stale.forEach { contentResolver.delete(it, null, null) }
             }
+            val legacyCollection = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            findFavoritesUri(legacyCollection)?.let { contentResolver.delete(it, null, null) }
             return true
         } catch (e: Exception) {
             contentResolver.delete(uri, null, null)
