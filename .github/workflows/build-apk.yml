@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - main
-      - master
       - modern-classic-redesign-2026-12-23
 
 permissions:
@@ -17,6 +15,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/modern-classic-redesign-2026-12-23'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
