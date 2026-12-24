@@ -10,6 +10,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const MethodChannel _golhaStorage = MethodChannel('golha.music/storage');
+const MethodChannel _golhaVisualizerChannel = MethodChannel('golha.music/visualizer');
+final ValueNotifier<List<double>> _golhaVisualizerLevels = ValueNotifier<List<double>>(List<double>.filled(48, 0.025));
 
 late AudioHandler _audioHandler;
 final GlobalKey<ScaffoldMessengerState> _messengerKey =
@@ -99,6 +101,14 @@ enum GolhaVisualizerTheme {
 }
 
 Future<void> main() async {
+  _golhaVisualizerChannel.setMethodCallHandler((call) async {
+    if (call.method == 'data' && call.arguments is List) {
+      final values = (call.arguments as List)
+          .map((value) => (value as num).toDouble().clamp(0.0, 1.0))
+          .toList(growable: false);
+      if (values.isNotEmpty) _golhaVisualizerLevels.value = values;
+    }
+  });
   WidgetsFlutterBinding.ensureInitialized();
   _audioHandler = await AudioService.init(
     builder: () => GolhaAudioHandler(),
@@ -115,7 +125,7 @@ Future<void> main() async {
   runApp(const GolhaApp());
 }
 
-class GolhaLightVisualizer extends StatefulWidget {
+class GolhaLightVisualizer extends StatelessWidget {
   final bool isPlaying;
   final GolhaVisualizerTheme theme;
   final int barCount;
@@ -129,10 +139,51 @@ class GolhaLightVisualizer extends StatefulWidget {
     this.height = 22,
   });
 
-  @override
-  State<GolhaLightVisualizer> createState() => _GolhaLightVisualizerState();
-}
+  (Color, Color) _colorsForTheme(GolhaVisualizerTheme t) {
+    return switch (t) {
+      GolhaVisualizerTheme.traditionalGold => (const Color(0xFFE5B84B), const Color(0xFFFBBF24)),
+      GolhaVisualizerTheme.emeraldTurquoise => (const Color(0xFF10B981), const Color(0xFF22D3EE)),
+      GolhaVisualizerTheme.warmNight => (const Color(0xFFF97316), const Color(0xFFFACC15)),
+      GolhaVisualizerTheme.off => (const Color(0xFFE5B84B), const Color(0xFF34D399)),
+    };
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    if (theme == GolhaVisualizerTheme.off) return const SizedBox.shrink();
+    final (startColor, endColor) = _colorsForTheme(theme);
+    return SizedBox(
+      height: height,
+      child: ValueListenableBuilder<List<double>>(
+        valueListenable: _golhaVisualizerLevels,
+        builder: (context, levels, _) => Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: List.generate(barCount, (index) {
+            final level = isPlaying && levels.isNotEmpty
+                ? levels[index % levels.length].clamp(0.035, 1.0)
+                : 0.035;
+            final color = Color.lerp(startColor, endColor, index / max(1, barCount - 1))!;
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 1.2),
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Container(
+                    height: max(2.0, height * level),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(4),
+                      color: color.withValues(alpha: isPlaying ? 0.94 : 0.22),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+}
 class _GolhaLightVisualizerState extends State<GolhaLightVisualizer>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
@@ -5755,10 +5806,35 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   StreamSubscription<PlayerState>? _playerStateSub;
   StreamSubscription<Duration?>? _durationSub;
   StreamSubscription<Duration>? _positionSub;
+  StreamSubscription<int?>? _audioSessionSub;
+  int? _visualizerSessionId;
+  bool _visualizerStartPending = false;
+
+  Future<void> _syncRealVisualizer(bool playing) async {
+    if (!Platform.isAndroid) return;
+    if (!playing || _visualizerSessionId == null) {
+      try { await _golhaVisualizerChannel.invokeMethod<bool>('stop'); } catch (_) {}
+      _visualizerStartPending = false;
+      _golhaVisualizerLevels.value = List<double>.filled(48, 0.025);
+      return;
+    }
+    if (_visualizerStartPending) return;
+    _visualizerStartPending = true;
+    try {
+      final started = await _golhaVisualizerChannel.invokeMethod<bool>(
+        'start', {'audioSessionId': _visualizerSessionId});
+      if (started != true) _golhaVisualizerLevels.value = List<double>.filled(48, 0.025);
+    } catch (_) {
+      _golhaVisualizerLevels.value = List<double>.filled(48, 0.025);
+    } finally {
+      _visualizerStartPending = false;
+    }
+  }
 
   GolhaAudioHandler() {
     queue.add(_tracks.map(_trackToMediaItem).toList());
     _playerStateSub = _player.playerStateStream.listen((state) {
+      unawaited(_syncRealVisualizer(state.playing));
       _broadcastState(state);
       if (state.processingState != ProcessingState.completed) {
         _completionHandled = false;
@@ -5773,6 +5849,10 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
           unawaited(skipToNext());
         }
       }
+    });
+    _audioSessionSub = _player.androidAudioSessionIdStream.listen((id) {
+      _visualizerSessionId = id;
+      unawaited(_syncRealVisualizer(_player.playing));
     });
     _durationSub = _player.durationStream.listen((duration) {
       if (duration != null && _currentIndex >= 0 && _currentIndex < _tracks.length) {
@@ -6034,6 +6114,8 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Future<void> setPlaybackSpeed(double speed) => _player.setSpeed(speed);
 
   Future<void> disposeHandler() async {
+    try { await _golhaVisualizerChannel.invokeMethod<bool>('stop'); } catch (_) {}
+    await _audioSessionSub?.cancel();
     await _playerStateSub?.cancel();
     await _durationSub?.cancel();
     await _positionSub?.cancel();
