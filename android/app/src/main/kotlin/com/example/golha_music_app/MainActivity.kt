@@ -4,6 +4,10 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.os.Build
 import android.os.Environment
+import android.media.audiofx.Visualizer
+import android.content.pm.PackageManager
+import android.Manifest
+import android.app.AlertDialog
 import android.provider.MediaStore
 import org.json.JSONArray
 import com.ryanheise.audioservice.AudioServiceActivity
@@ -13,6 +17,95 @@ import java.io.File
 import java.io.IOException
 
 class MainActivity : AudioServiceActivity() {
+    private val visualizerChannelName = "golha.music/visualizer"
+    private var visualizerChannel: MethodChannel? = null
+    private var audioVisualizer: Visualizer? = null
+    private var pendingVisualizerResult: MethodChannel.Result? = null
+    private var pendingAudioSessionId: Int? = null
+    private val visualizerPermissionRequest = 4817
+
+    private fun releaseAudioVisualizer() {
+        try {
+            audioVisualizer?.enabled = false
+            audioVisualizer?.release()
+        } catch (_: Exception) { }
+        audioVisualizer = null
+    }
+
+    private fun startAudioVisualizer(sessionId: Int): Boolean {
+        releaseAudioVisualizer()
+        return try {
+            val visualizer = Visualizer(sessionId)
+            visualizer.captureSize = Visualizer.getCaptureSizeRange()[1]
+            visualizer.setDataCaptureListener(
+                object : Visualizer.OnDataCaptureListener {
+                    override fun onWaveFormDataCapture(visualizer: Visualizer?, waveform: ByteArray?, samplingRate: Int) { }
+                    override fun onFftDataCapture(visualizer: Visualizer?, fft: ByteArray?, samplingRate: Int) {
+                        if (fft == null || fft.size < 8) return
+                        val bins = fft.size / 2
+                        val bands = ArrayList<Double>(48)
+                        for (band in 0 until 48) {
+                            val start = (1.0 + Math.pow((bins - 2).toDouble(), band / 48.0)).toInt().coerceIn(1, bins - 1)
+                            val end = (1.0 + Math.pow((bins - 2).toDouble(), (band + 1) / 48.0)).toInt().coerceIn(start + 1, bins)
+                            var peak = 0.0
+                            for (bin in start until end) {
+                                val real = fft[2 * bin].toInt()
+                                val imaginary = fft[2 * bin + 1].toInt()
+                                val magnitude = Math.sqrt((real * real + imaginary * imaginary).toDouble())
+                                if (magnitude > peak) peak = magnitude
+                            }
+                            bands.add((Math.log10(1.0 + peak) / 2.2).coerceIn(0.025, 1.0))
+                        }
+                        runOnUiThread { visualizerChannel?.invokeMethod("data", bands) }
+                    }
+                },
+                (Visualizer.getMaxCaptureRate() / 2).coerceAtLeast(1000),
+                false,
+                true
+            )
+            visualizer.enabled = true
+            audioVisualizer = visualizer
+            true
+        } catch (_: Exception) {
+            releaseAudioVisualizer()
+            false
+        }
+    }
+
+    private fun handleVisualizerStart(sessionId: Int, result: MethodChannel.Result) {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            AlertDialog.Builder(this)
+                .setTitle("دسترسی لازم برای رقص نور")
+                .setMessage("گلها فقط برای تحلیل لحظه‌ای صدای خروجی پخش‌کننده و هماهنگ‌کردن رقص نور به این دسترسی نیاز دارد. هیچ صدایی ضبط یا ذخیره نمی‌شود.")
+                .setNegativeButton("فعلاً نه") { _, _ -> result.success(false) }
+                .setPositiveButton("ادامه") { _, _ ->
+                    pendingVisualizerResult = result
+                    pendingAudioSessionId = sessionId
+                    requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), visualizerPermissionRequest)
+                }
+                .setOnCancelListener { result.success(false) }
+                .show()
+            return
+        }
+        result.success(startAudioVisualizer(sessionId))
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == visualizerPermissionRequest) {
+            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            val sessionId = pendingAudioSessionId
+            val result = pendingVisualizerResult
+            pendingAudioSessionId = null
+            pendingVisualizerResult = null
+            result?.success(granted && sessionId != null && startAudioVisualizer(sessionId))
+        }
+    }
+
+    override fun onDestroy() {
+        releaseAudioVisualizer()
+        super.onDestroy()
+    }
     private val channelName = "golha.music/storage"
     private val relativeFolder = Environment.DIRECTORY_MUSIC + "/Golha/"
     // Android 10+ restricts arbitrary JSON files in Music; Documents is allowed.
@@ -20,6 +113,21 @@ class MainActivity : AudioServiceActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        visualizerChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, visualizerChannelName)
+        visualizerChannel?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "start" -> {
+                    val sessionId = call.argument<Int>("audioSessionId")
+                    if (sessionId == null || sessionId <= 0) result.success(false)
+                    else handleVisualizerStart(sessionId, result)
+                }
+                "stop" -> {
+                    releaseAudioVisualizer()
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 try {
