@@ -6111,13 +6111,14 @@ class _GolhaAppState extends State<GolhaApp> {
       if (externalFavorites != null) {
         favs = externalFavorites.map((item) => item.toString()).toSet().toList();
         await prefs.setStringList('favorite_tracks', favs);
-      } else if (favs.isNotEmpty) {
-        // Migrate only real existing favorites. Never publish an empty list
-        // merely because the external favorites file could not be found.
-        await _golhaStorage.invokeMethod<bool>('saveFavorites', {
+      } else {
+        // Create the shared backup even when the favorites list is initially empty.
+        final saved = await _golhaStorage.invokeMethod<bool>('saveFavorites', {
           'favorites': favs,
         });
-      }
+        if (saved != true) {
+          throw StateError('فایل پشتیبان علاقه‌مندی‌ها ذخیره نشد');
+        }
     } catch (_) {
       // Keep the existing local favorites if shared storage is unavailable.
     }
@@ -6282,9 +6283,12 @@ class _GolhaAppState extends State<GolhaApp> {
     final favorites = _favoriteIds.toList();
     await prefs.setStringList('favorite_tracks', favorites);
     try {
-      await _golhaStorage.invokeMethod<bool>('saveFavorites', {
+      final saved = await _golhaStorage.invokeMethod<bool>('saveFavorites', {
         'favorites': favorites,
       });
+      if (saved != true) {
+        throw StateError('ذخیره فایل پشتیبان تأیید نشد');
+      }
     } catch (_) {
       _showMessage('علاقه‌مندی‌ها در حافظه گوشی ثبت نشدند؛ فضای ذخیره‌سازی را بررسی کنید');
     }
