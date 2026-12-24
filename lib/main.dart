@@ -6290,8 +6290,9 @@ class _GolhaAppState extends State<GolhaApp> {
       if (saved != true) {
         throw StateError('ذخیره فایل پشتیبان تأیید نشد');
       }
-    } catch (_) {
-      _showMessage('علاقه‌مندی‌ها در حافظه گوشی ثبت نشدند؛ فضای ذخیره‌سازی را بررسی کنید');
+    } catch (e) {
+      final detail = e.toString().replaceFirst('PlatformException(', '').replaceAll(')', '');
+      _showMessage('خطای ذخیره علاقه‌مندی‌ها: $detail');
     }
   }
 
