@@ -130,7 +130,7 @@ class MainActivity : AudioServiceActivity() {
                 collection,
                 arrayOf(MediaStore.MediaColumns._ID),
                 "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND ${MediaStore.MediaColumns.DISPLAY_NAME}=?",
-                arrayOf(relativeFolder, "golha_favorites.json"),
+                arrayOf(favoritesRelativeFolder, "golha_favorites.json"),
                 null
             )?.use { cursor ->
                 val idColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
