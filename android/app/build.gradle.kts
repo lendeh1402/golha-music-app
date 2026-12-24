@@ -22,9 +22,20 @@ android {
         versionName = flutter.versionName
     }
 
+    val releaseKeystore = file("upload-keystore.jks")
+    if (releaseKeystore.exists()) {
+        signingConfigs.create("release") {
+            storeFile = releaseKeystore
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = "golha-upload"
+            keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            // Release builds must use the persistent upload key.
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
