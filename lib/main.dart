@@ -6298,6 +6298,9 @@ class _GolhaAppState extends State<GolhaApp> {
       _showMessage('خطا در دانلود: $e');
     } finally {
       client.close();
+      if (tempFile != null && tempFile.existsSync()) {
+        try { await tempFile.delete(); } catch (_) {}
+      }
       if (mounted) {
         setState(() {
           _downloadingIds.remove(track.id);
