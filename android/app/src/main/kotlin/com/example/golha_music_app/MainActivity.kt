@@ -62,9 +62,9 @@ class MainActivity : AudioServiceActivity() {
         contentResolver.query(
             collection,
             arrayOf(MediaStore.Downloads._ID),
-            "\${MediaStore.Downloads.RELATIVE_PATH}=? AND \${MediaStore.Downloads.DISPLAY_NAME}=?",
+            "${MediaStore.Downloads.RELATIVE_PATH}=? AND ${MediaStore.Downloads.DISPLAY_NAME}=?",
             arrayOf(relativeFolder, "golha_favorites.json"),
-            "\${MediaStore.Downloads._ID} DESC"
+            "${MediaStore.Downloads._ID} DESC"
         )?.use { cursor ->
             if (cursor.moveToFirst()) {
                 return ContentUris.withAppendedId(
@@ -118,7 +118,7 @@ class MainActivity : AudioServiceActivity() {
             contentResolver.query(
                 collection,
                 projection,
-                "\${MediaStore.Downloads.RELATIVE_PATH}=? AND \${MediaStore.Downloads.DISPLAY_NAME}=?",
+                "${MediaStore.Downloads.RELATIVE_PATH}=? AND ${MediaStore.Downloads.DISPLAY_NAME}=?",
                 arrayOf(relativeFolder, "golha_favorites.json"),
                 null
             )?.use { cursor ->
