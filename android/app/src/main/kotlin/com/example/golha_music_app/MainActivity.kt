@@ -101,38 +101,32 @@ class MainActivity : AudioServiceActivity() {
             put(MediaStore.MediaColumns.DISPLAY_NAME, "golha_favorites.json")
             put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
             put(MediaStore.MediaColumns.RELATIVE_PATH, relativeFolder)
-            put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
+        // Publish directly without IS_PENDING: some device MediaStore providers
+        // reject pending-state transitions for non-media JSON documents.
         val uri = contentResolver.insert(collection, values)
-            ?: throw IOException("ساخت فایل پشتیبان در Music/Golha ناموفق بود")
+            ?: throw IOException("MediaStore نتوانست فایل JSON را در Music/Golha ایجاد کند")
         try {
-            val payload = JSONArray(favorites).toString()
+            val payload = JSONArray(favorites.distinct()).toString()
             contentResolver.openOutputStream(uri, "w")?.use { output ->
                 output.write(payload.toByteArray(Charsets.UTF_8))
                 output.flush()
-            } ?: throw IOException("نوشتن فایل پشتیبان ناموفق بود")
-
-            val completed = ContentValues().apply {
-                put(MediaStore.MediaColumns.IS_PENDING, 0)
-            }
-            if (contentResolver.update(uri, completed, null, null) <= 0) {
-                throw IOException("انتشار فایل پشتیبان ناموفق بود")
-            }
+            } ?: throw IOException("باز کردن فایل JSON برای نوشتن ناموفق بود")
 
             val savedRaw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                ?: throw IOException("بازخوانی فایل پشتیبان ناموفق بود")
+                ?: throw IOException("فایل JSON ایجاد شد اما برای بررسی دوباره باز نشد")
             val savedJson = JSONArray(savedRaw)
             val savedFavorites = (0 until savedJson.length()).mapNotNull { index ->
                 savedJson.optString(index).takeIf { it.isNotBlank() }
             }
             if (savedFavorites != favorites.distinct()) {
-                throw IOException("تطبیق محتوای فایل پشتیبان ناموفق بود")
+                throw IOException("محتوای فایل JSON پس از ذخیره با فهرست علاقه‌مندی‌ها برابر نیست")
             }
 
-            val projection = arrayOf(MediaStore.MediaColumns._ID)
+            // Only remove older copies after the new file has been verified.
             contentResolver.query(
                 collection,
-                projection,
+                arrayOf(MediaStore.MediaColumns._ID),
                 "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND ${MediaStore.MediaColumns.DISPLAY_NAME}=?",
                 arrayOf(relativeFolder, "golha_favorites.json"),
                 null
@@ -148,7 +142,7 @@ class MainActivity : AudioServiceActivity() {
             return true
         } catch (e: Exception) {
             contentResolver.delete(uri, null, null)
-            throw e
+            throw IOException("ذخیره فایل علاقه‌مندی‌ها ناموفق بود: ${e.message ?: e.javaClass.simpleName}", e)
         }
     }
 
