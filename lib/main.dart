@@ -6229,6 +6229,49 @@ class _GolhaAppState extends State<GolhaApp> {
     _showMessage(repeatOne ? 'تکرار همین قطعه فعال شد' : repeatAll ? 'تکرار کل صف فعال شد' : 'پخش بدون تکرار فعال شد');
   }
 
+  int get _playbackMode =>
+      _repeatOne ? 3 : (_repeatAll ? 2 : (_shuffleEnabled ? 1 : 0));
+
+  String get _playbackModeLabel => switch (_playbackMode) {
+        1 => 'پخش تصادفی',
+        2 => 'تکرار کل صف',
+        3 => 'تکرار همین قطعه',
+        _ => 'پخش ترتیبی',
+      };
+
+  IconData get _playbackModeIcon => switch (_playbackMode) {
+        1 => Icons.shuffle_rounded,
+        2 => Icons.repeat_rounded,
+        3 => Icons.repeat_one_rounded,
+        _ => Icons.playlist_play_rounded,
+      };
+
+  Future<void> _cyclePlaybackMode() async {
+    final nextMode = (_playbackMode + 1) % 4;
+    final shuffleEnabled = nextMode == 1;
+    final repeatAll = nextMode == 2;
+    final repeatOne = nextMode == 3;
+
+    setState(() {
+      _shuffleEnabled = shuffleEnabled;
+      _repeatAll = repeatAll;
+      _repeatOne = repeatOne;
+    });
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('shuffle_enabled', shuffleEnabled);
+    await prefs.setBool('repeat_all_enabled', repeatAll);
+    await prefs.setBool('repeat_one', repeatOne);
+
+    final handler = _audioHandler;
+    if (handler is GolhaAudioHandler) {
+      await handler.setShuffleEnabled(shuffleEnabled);
+      await handler.setRepeatOne(repeatOne);
+      await handler.setRepeatAll(repeatAll);
+    }
+    _showMessage('حالت پخش: $_playbackModeLabel');
+  }
+
   Future<void> _toggleFavorite(String trackId) async {
     setState(() {
       if (!_favoriteIds.remove(trackId)) {
@@ -6695,17 +6738,10 @@ class _GolhaAppState extends State<GolhaApp> {
                           icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 34),
                         ),
                         IconButton(
-                          tooltip: _shuffleEnabled ? 'خاموش‌کردن پخش تصادفی' : 'فعال‌کردن پخش تصادفی',
-                          onPressed: () => unawaited(_toggleShuffle()),
-                          icon: Icon(Icons.shuffle_rounded,
-                            color: _shuffleEnabled ? const Color(0xFFFFD978) : Colors.white,
-                            size: 26),
-                        ),
-                        IconButton(
-                          tooltip: _repeatOne ? 'تکرار همین قطعه' : _repeatAll ? 'تکرار کل صف' : 'بدون تکرار؛ لمس برای تغییر حالت',
-                          onPressed: () => unawaited(_cycleRepeatMode()),
-                          icon: Icon(_repeatOne ? Icons.repeat_one_rounded : Icons.repeat_rounded,
-                            color: (_repeatOne || _repeatAll) ? const Color(0xFFFFD978) : Colors.white,
+                          tooltip: 'حالت پخش: $_playbackModeLabel؛ لمس برای تغییر',
+                          onPressed: () => unawaited(_cyclePlaybackMode()),
+                          icon: Icon(_playbackModeIcon,
+                            color: _playbackMode == 0 ? Colors.white : const Color(0xFFFFD978),
                             size: 26),
                         ),
                       ],
@@ -6933,25 +6969,15 @@ class _GolhaAppState extends State<GolhaApp> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       IconButton(
-                        tooltip: _shuffleEnabled ? 'پخش تصادفی روشن؛ لمس برای پخش ترتیبی' : 'پخش ترتیبی؛ لمس برای تصادفی',
+                        tooltip: 'حالت پخش: $_playbackModeLabel؛ لمس برای تغییر',
                         visualDensity: VisualDensity.compact,
-                        onPressed: () => unawaited(_toggleShuffle()),
-                        icon: Icon(Icons.shuffle_rounded,
-                          color: _shuffleEnabled ? const Color(0xFFFFD978) : Colors.white60, size: 22),
-                      ),
-                      const SizedBox(width: 26),
-                      IconButton(
-                        tooltip: _repeatOne ? 'تکرار همین قطعه' : _repeatAll ? 'تکرار کل صف' : 'بدون تکرار',
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => unawaited(_cycleRepeatMode()),
-                        icon: Icon(_repeatOne ? Icons.repeat_one_rounded : Icons.repeat_rounded,
-                          color: (_repeatOne || _repeatAll) ? const Color(0xFFFFD978) : Colors.white60, size: 22),
+                        onPressed: () => unawaited(_cyclePlaybackMode()),
+                        icon: Icon(_playbackModeIcon,
+                          color: _playbackMode == 0 ? Colors.white60 : const Color(0xFFFFD978),
+                          size: 22),
                       ),
                       const SizedBox(width: 8),
-                      Text(_shuffleEnabled ? 'تصادفی' : 'ترتیبی',
-                        style: const TextStyle(color: Color(0xFFB8C6B9), fontSize: 10)),
-                      const SizedBox(width: 12),
-                      Text(_repeatOne ? 'تکرار قطعه' : _repeatAll ? 'تکرار صف' : 'بدون تکرار',
+                      Text(_playbackModeLabel,
                         style: const TextStyle(color: Color(0xFFB8C6B9), fontSize: 10)),
                     ],
                   ),
@@ -7005,8 +7031,7 @@ class _GolhaAppState extends State<GolhaApp> {
             icon: const Icon(Icons.tune_rounded, color: Color(0xFFE7CB8C)),
             onSelected: (v) {
               if (v == 'queue') _showPlaybackQueue();
-              if (v == 'shuffle') unawaited(_toggleShuffle());
-              if (v == 'repeat') unawaited(_cycleRepeatMode());
+              if (v == 'playback') unawaited(_cyclePlaybackMode());
               if (v == 'sleep') _startSleepTimer(30);
               if (v == 'visual') showModalBottomSheet<void>(context: context,
                 backgroundColor: const Color(0xFF14251D), builder: (ctx) => SafeArea(
@@ -7029,8 +7054,7 @@ class _GolhaAppState extends State<GolhaApp> {
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'queue', child: Text('صف پخش')),
               PopupMenuItem(value: 'sleep', child: Text('تایمر خواب: ۳۰ دقیقه')),
-              PopupMenuItem(value: 'shuffle', child: Text('تغییر پخش تصادفی')),
-              PopupMenuItem(value: 'repeat', child: Text('تغییر حالت تکرار (خاموش / کل صف / همین قطعه)')),
+              PopupMenuItem(value: 'playback', child: Text('تغییر حالت پخش: ترتیبی / تصادفی / تکرار صف / تکرار قطعه')),
               PopupMenuItem(value: 'visual', child: Text('جلوه‌های بصری')),
             ])],
         ),
