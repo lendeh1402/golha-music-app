@@ -1,0 +1,36 @@
+name: Check Golha audio links
+
+on:
+  push:
+    branches:
+      - link-audit-2026-12-25
+
+permissions:
+  contents: read
+
+concurrency:
+  group: golha-audio-link-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check all declared audio URLs
+        run: python tools/check_audio_links.py
+      - name: Upload detailed link report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Golha-Audio-Link-Audit
+          path: |
+            audio-link-audit.csv
+            audio-link-audit.json
+          if-no-files-found: warn
+          retention-days: 30
