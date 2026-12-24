@@ -6119,6 +6119,7 @@ class _GolhaAppState extends State<GolhaApp> {
         if (saved != true) {
           throw StateError('فایل پشتیبان علاقه‌مندی‌ها ذخیره نشد');
         }
+      }
     } catch (_) {
       // Keep the existing local favorites if shared storage is unavailable.
     }
