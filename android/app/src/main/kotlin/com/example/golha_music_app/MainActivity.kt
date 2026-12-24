@@ -72,21 +72,44 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
-    private fun handleVisualizerStart(sessionId: Int, result: MethodChannel.Result) {
+    private val visualizerPreferences by lazy {
+        getSharedPreferences("golha_visualizer_preferences", MODE_PRIVATE)
+    }
+
+    private fun handleVisualizerStart(
+        sessionId: Int,
+        result: MethodChannel.Result,
+        userInitiated: Boolean = false
+    ) {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            // Automatic playback-state updates must never keep reopening this dialog.
+            if (!userInitiated &&
+                visualizerPreferences.getBoolean("permission_prompt_handled", false)
+            ) {
+                result.success(false)
+                return
+            }
             AlertDialog.Builder(this)
                 .setTitle("دسترسی لازم برای رقص نور")
                 .setMessage("گلها فقط برای تحلیل لحظه‌ای صدای خروجی پخش‌کننده و هماهنگ‌کردن رقص نور به این دسترسی نیاز دارد. هیچ صدایی ضبط یا ذخیره نمی‌شود.")
-                .setNegativeButton("فعلاً نه") { _, _ -> result.success(false) }
+                .setNegativeButton("فعلاً نه") { _, _ ->
+                    visualizerPreferences.edit().putBoolean("permission_prompt_handled", true).apply()
+                    result.success(false)
+                }
                 .setPositiveButton("ادامه") { _, _ ->
+                    visualizerPreferences.edit().putBoolean("permission_prompt_handled", true).apply()
                     pendingVisualizerResult = result
                     pendingAudioSessionId = sessionId
                     requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), visualizerPermissionRequest)
                 }
-                .setOnCancelListener { result.success(false) }
+                .setOnCancelListener {
+                    visualizerPreferences.edit().putBoolean("permission_prompt_handled", true).apply()
+                    result.success(false)
+                }
                 .show()
             return
         }
+        visualizerPreferences.edit().putBoolean("permission_prompt_handled", true).apply()
         result.success(startAudioVisualizer(sessionId))
     }
 
@@ -120,6 +143,11 @@ class MainActivity : AudioServiceActivity() {
                     val sessionId = call.argument<Int>("audioSessionId")
                     if (sessionId == null || sessionId <= 0) result.success(false)
                     else handleVisualizerStart(sessionId, result)
+                }
+                "requestAccess" -> {
+                    val sessionId = call.argument<Int>("audioSessionId")
+                    if (sessionId == null || sessionId <= 0) result.success(false)
+                    else handleVisualizerStart(sessionId, result, userInitiated = true)
                 }
                 "stop" -> {
                     releaseAudioVisualizer()
