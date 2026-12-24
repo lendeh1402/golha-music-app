@@ -54,8 +54,10 @@ class MainActivity : AudioServiceActivity() {
     }
 
 
+    // Favorites JSON is a general file in Music/Golha, not a file in Downloads/.
+    // MediaStore.Files is the correct collection for this arbitrary shared folder.
     private fun favoritesCollection() =
-        MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
 
     private fun findFavoritesUri(collection: android.net.Uri): android.net.Uri? {
         contentResolver.query(
@@ -143,8 +145,6 @@ class MainActivity : AudioServiceActivity() {
                 }
                 stale.forEach { contentResolver.delete(it, null, null) }
             }
-            val legacyCollection = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-            findFavoritesUri(legacyCollection)?.let { contentResolver.delete(it, null, null) }
             return true
         } catch (e: Exception) {
             contentResolver.delete(uri, null, null)
