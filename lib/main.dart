@@ -104,7 +104,7 @@ Future<void> main() async {
   _golhaVisualizerChannel.setMethodCallHandler((call) async {
     if (call.method == 'data' && call.arguments is List) {
       final values = (call.arguments as List)
-          .map((value) => (value as num).toDouble().clamp(0.0, 1.0))
+          .map((value) => (value as num).toDouble().clamp(0.0, 1.0).toDouble())
           .toList(growable: false);
       if (values.isNotEmpty) _golhaVisualizerLevels.value = values;
     }
@@ -160,7 +160,7 @@ class GolhaLightVisualizer extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: List.generate(barCount, (index) {
             final level = isPlaying && levels.isNotEmpty
-                ? levels[index % levels.length].clamp(0.035, 1.0)
+                ? levels[index % levels.length].clamp(0.035, 1.0).toDouble()
                 : 0.035;
             final color = Color.lerp(startColor, endColor, index / max(1, barCount - 1))!;
             return Expanded(
@@ -169,7 +169,7 @@ class GolhaLightVisualizer extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.bottomCenter,
                   child: Container(
-                    height: max(2.0, height * level),
+                    height: max(2.0, height * level).toDouble(),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(4),
                       color: color.withValues(alpha: isPlaying ? 0.94 : 0.22),
@@ -184,115 +184,6 @@ class GolhaLightVisualizer extends StatelessWidget {
     );
   }
 }
-class _GolhaLightVisualizerState extends State<GolhaLightVisualizer>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 920),
-    );
-    if (widget.isPlaying && widget.theme != GolhaVisualizerTheme.off) {
-      _controller.repeat();
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant GolhaLightVisualizer oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.isPlaying && widget.theme != GolhaVisualizerTheme.off) {
-      if (!_controller.isAnimating) {
-        _controller.repeat();
-      }
-    } else if (_controller.isAnimating) {
-      _controller.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  (Color startColor, Color endColor) _colorsForTheme(GolhaVisualizerTheme t) {
-    return switch (t) {
-      GolhaVisualizerTheme.traditionalGold => (
-          const Color(0xFFE5B84B),
-          const Color(0xFFFBBF24),
-        ),
-      GolhaVisualizerTheme.emeraldTurquoise => (
-          const Color(0xFF10B981),
-          const Color(0xFF22D3EE),
-        ),
-      GolhaVisualizerTheme.warmNight => (
-          const Color(0xFFF97316),
-          const Color(0xFFFACC15),
-        ),
-      GolhaVisualizerTheme.off => (
-          const Color(0xFFE5B84B),
-          const Color(0xFF34D399),
-        ),
-    };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.theme == GolhaVisualizerTheme.off) {
-      return const SizedBox.shrink();
-    }
-    final (startColor, endColor) = _colorsForTheme(widget.theme);
-
-    return SizedBox(
-      height: widget.height,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          final phase = _controller.value * 2 * pi;
-          return Row(
-            children: List.generate(widget.barCount, (index) {
-              final norm = index / max(1, widget.barCount - 1);
-              final wave = (sin(phase + index * 0.55) +
-                      0.5 * cos(phase * 1.7 - index * 0.35)) /
-                  1.5;
-              final amp = widget.isPlaying
-                  ? (0.22 + 0.78 * ((wave + 1) * 0.5)).clamp(0.18, 1.0)
-                  : 0.16;
-              final color = Color.lerp(
-                startColor,
-                endColor,
-                ((sin(phase * 0.5 + norm * 3.14) + 1) * 0.5),
-              )!;
-
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 1.2),
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Container(
-                      height: widget.height * amp,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(4),
-                        color: color.withValues(
-                          alpha: widget.isPlaying ? 0.92 : 0.32,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }),
-          );
-        },
-      ),
-    );
-  }
-}
-
-
 class _GolhaVinylRecord extends StatefulWidget {
   final bool isPlaying;
   const _GolhaVinylRecord({required this.isPlaying});
