@@ -6051,6 +6051,7 @@ class GolhaApp extends StatefulWidget {
 class _GolhaAppState extends State<GolhaApp> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
+  String _selectedAlbum = 'همه برنامه‌ها';
   final Map<String, String> _downloadedPaths = {};
   final Set<String> _downloadingIds = {};
   final Map<String, double> _downloadProgress = {};
@@ -6494,9 +6495,12 @@ class _GolhaAppState extends State<GolhaApp> {
             ? _uniqueAutoOnlineTraditionalTracks
                 .where((t) => _favoriteIds.contains(t.id)).toList()
             : _uniqueAutoOnlineTraditionalTracks;
+    final byProgram = _selectedAlbum == 'همه برنامه‌ها'
+        ? base
+        : base.where((t) => t.albumName == _selectedAlbum).toList();
     final q = _normalizePersian(_query);
-    if (q.isEmpty) return base;
-    return base.where((t) {
+    if (q.isEmpty) return byProgram;
+    return byProgram.where((t) {
       final haystack = _normalizePersian(
         '${t.title} ${t.albumName} ${t.modeOrAvaz} ${t.singers.join(' ')} ${t.id}',
       );
@@ -7077,6 +7081,51 @@ class _GolhaAppState extends State<GolhaApp> {
     );
   }
 
+  Widget _buildProgramFilters() {
+    final programs = <String>[
+      'همه برنامه‌ها',
+      ..._uniqueAutoOnlineTraditionalTracks.map((t) => t.albumName).toSet(),
+    ];
+    return SizedBox(
+      height: 54,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        scrollDirection: Axis.horizontal,
+        itemCount: programs.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final program = programs[index];
+          final selected = _selectedAlbum == program;
+          return InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: () => setState(() => _selectedAlbum = program),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+              decoration: BoxDecoration(
+                color: selected ? const Color(0xFFD9B45D).withValues(alpha: .22) : const Color(0xFF14251E),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: selected ? const Color(0xFFD9B45D) : Colors.white.withValues(alpha: .10),
+                ),
+              ),
+              child: Center(
+                child: Text(
+                  program,
+                  style: TextStyle(
+                    color: selected ? const Color(0xFFFFE6A8) : const Color(0xFFB7C7BC),
+                    fontSize: 10,
+                    fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _collectionCard(IconData icon, String title, String count, Color tint, VoidCallback onTap) =>
     Expanded(child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(18),
       child: Container(height: 102, padding: const EdgeInsets.all(11),
@@ -7148,6 +7197,7 @@ class _GolhaAppState extends State<GolhaApp> {
           decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
             colors: [Color(0xFF14291F), Color(0xFF09130F), Color(0xFF070C09)])),
           child: Column(children: [
+            _buildProgramFilters(),
             Expanded(child: CustomScrollView(slivers: [
               SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(15, 13, 15, 0),
                 child: Container(padding: const EdgeInsets.all(19),
