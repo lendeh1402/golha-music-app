@@ -6111,9 +6111,9 @@ class _GolhaAppState extends State<GolhaApp> {
       if (externalFavorites != null) {
         favs = externalFavorites.map((item) => item.toString()).toSet().toList();
         await prefs.setStringList('favorite_tracks', favs);
-      } else {
-        // First-run migration: publish the existing private preference list
-        // before any future uninstall can remove it.
+      } else if (favs.isNotEmpty) {
+        // Migrate only real existing favorites. Never publish an empty list
+        // merely because the external favorites file could not be found.
         await _golhaStorage.invokeMethod<bool>('saveFavorites', {
           'favorites': favs,
         });
