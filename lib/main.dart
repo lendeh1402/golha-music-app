@@ -6081,6 +6081,46 @@ class _GolhaAppState extends State<GolhaApp> {
     _showMessage('پخش پس از $minutes دقیقه متوقف می‌شود');
   }
 
+  void _showSleepTimerOptions() {
+    const options = [15, 30, 45, 60, 90, 120];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF14251D),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text('زمان تایمر خواب را انتخاب کنید',
+                style: TextStyle(color: Color(0xFFF2D58E), fontWeight: FontWeight.bold)),
+              subtitle: Text('پس از پایان زمان، پخش موسیقی متوقف می‌شود',
+                style: TextStyle(color: Color(0xFFB7C7BC))),
+            ),
+            for (final minutes in options)
+              ListTile(
+                leading: const Icon(Icons.bedtime_outlined, color: Color(0xFFE7CB8C)),
+                title: Text('$minutes دقیقه',
+                  style: const TextStyle(color: Colors.white)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _startSleepTimer(minutes);
+                },
+              ),
+            ListTile(
+              leading: const Icon(Icons.timer_off_outlined, color: Color(0xFFE7CB8C)),
+              title: const Text('لغو تایمر خواب',
+                style: TextStyle(color: Colors.white)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _startSleepTimer(0);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -7078,7 +7118,7 @@ class _GolhaAppState extends State<GolhaApp> {
             onSelected: (v) {
               if (v == 'queue') _showPlaybackQueue();
               if (v == 'playback') unawaited(_cyclePlaybackMode());
-              if (v == 'sleep') _startSleepTimer(30);
+              if (v == 'sleep') _showSleepTimerOptions();
               if (v == 'visual') showModalBottomSheet<void>(context: context,
                 backgroundColor: const Color(0xFF14251D), builder: (ctx) => SafeArea(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -7099,7 +7139,7 @@ class _GolhaAppState extends State<GolhaApp> {
             },
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'queue', child: Text('صف پخش')),
-              PopupMenuItem(value: 'sleep', child: Text('تایمر خواب: ۳۰ دقیقه')),
+              PopupMenuItem(value: 'sleep', child: Text('انتخاب زمان تایمر خواب')),
               PopupMenuItem(value: 'playback', child: Text('تغییر حالت پخش: ترتیبی / تصادفی / تکرار صف / تکرار قطعه')),
               PopupMenuItem(value: 'visual', child: Text('جلوه‌های بصری')),
             ])],
