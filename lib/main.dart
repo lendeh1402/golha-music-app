@@ -6106,6 +6106,26 @@ class _GolhaAppState extends State<GolhaApp> {
     final loadedPaths = <String, String>{};
     for (final track in _uniqueAutoOnlineTraditionalTracks) {
       final candidate = File('${dir.path}/golha_${track.id}.mp3');
+      final backup = File('${candidate.path}.bak');
+      final partial = File('${candidate.path}.part');
+
+      // Recover a previous download if the app was closed during file replacement.
+      if ((!candidate.existsSync() || candidate.lengthSync() == 0) &&
+          backup.existsSync() && backup.lengthSync() > 0) {
+        if (candidate.existsSync()) await candidate.delete();
+        await backup.rename(candidate.path);
+      } else if (candidate.existsSync() && candidate.lengthSync() > 0) {
+        // The new file is already in place; any backup is now obsolete.
+        if (backup.existsSync()) {
+          try { await backup.delete(); } catch (_) {}
+        }
+      }
+
+      // A partial file is never treated as a completed offline track.
+      if (partial.existsSync()) {
+        try { await partial.delete(); } catch (_) {}
+      }
+
       if (candidate.existsSync() && candidate.lengthSync() > 0) {
         loadedPaths[track.id] = candidate.path;
       }
@@ -6226,10 +6246,35 @@ class _GolhaAppState extends State<GolhaApp> {
       }
 
       final targetFile = File(targetPath);
+      final backupFile = File('$targetPath.bak');
+      var originalMovedToBackup = false;
+
+      // Keep the existing offline copy until the new download is fully received
+      // and validated. If replacement fails, restore the original file.
       if (targetFile.existsSync()) {
-        await targetFile.delete();
+        if (backupFile.existsSync()) {
+          await backupFile.delete();
+        }
+        await targetFile.rename(backupFile.path);
+        originalMovedToBackup = true;
       }
-      await tempFile.rename(targetPath);
+
+      try {
+        await tempFile.rename(targetPath);
+      } catch (_) {
+        if (originalMovedToBackup &&
+            backupFile.existsSync() &&
+            !targetFile.existsSync()) {
+          await backupFile.rename(targetPath);
+          originalMovedToBackup = false;
+        }
+        rethrow;
+      }
+
+      // The new file is now safely in place. Backup cleanup is best-effort.
+      if (backupFile.existsSync()) {
+        try { await backupFile.delete(); } catch (_) {}
+      }
 
       if (!mounted) return;
       setState(() => _downloadedPaths[track.id] = targetPath);
@@ -6240,6 +6285,17 @@ class _GolhaAppState extends State<GolhaApp> {
           await tempFile.delete();
         } catch (_) {}
       }
+      // If an unexpected error occurred after moving the old file, restore it.
+      try {
+        final dir = await getApplicationDocumentsDirectory();
+        final targetFile = File('${dir.path}/golha_${track.id}.mp3');
+        final backupFile = File('${targetFile.path}.bak');
+        if (!targetFile.existsSync() &&
+            backupFile.existsSync() &&
+            backupFile.lengthSync() > 0) {
+          await backupFile.rename(targetFile.path);
+        }
+      } catch (_) {}
       _showMessage('خطا در دانلود: $e');
     } finally {
       client.close();
