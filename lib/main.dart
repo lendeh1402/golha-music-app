@@ -9,6 +9,8 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+const MethodChannel _golhaStorage = MethodChannel('golha.music/storage');
+
 late AudioHandler _audioHandler;
 final GlobalKey<ScaffoldMessengerState> _messengerKey =
     GlobalKey<ScaffoldMessengerState>();
@@ -5924,12 +5926,19 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     String? localPath,
   }) async {
     final resolvedLocalPath = localPath ?? localPathResolver?.call(track);
-    if (resolvedLocalPath != null && File(resolvedLocalPath).existsSync()) {
+    if (resolvedLocalPath != null) {
       try {
-        await _player.setAudioSource(AudioSource.file(resolvedLocalPath));
-        return;
+        final localUri = Uri.tryParse(resolvedLocalPath);
+        if (localUri != null && localUri.scheme == 'content') {
+          await _player.setAudioSource(AudioSource.uri(localUri));
+          return;
+        }
+        if (File(resolvedLocalPath).existsSync()) {
+          await _player.setAudioSource(AudioSource.file(resolvedLocalPath));
+          return;
+        }
       } catch (_) {
-        // A damaged or incomplete download must not block online playback.
+        // A damaged or unavailable offline copy must not block online playback.
         await _player.stop();
       }
     }
@@ -6104,30 +6113,53 @@ class _GolhaAppState extends State<GolhaApp> {
 
     final dir = await getApplicationDocumentsDirectory();
     final loadedPaths = <String, String>{};
+    // Scan the public Music/Golha collection first; MediaStore content URIs
+    // survive uninstall/reinstall and are playable without broad storage access.
+    try {
+      final external = await _golhaStorage.invokeMethod<List<dynamic>>('list');
+      for (final item in external ?? const []) {
+        if (item is Map) {
+          final id = item['id']?.toString();
+          final uri = item['uri']?.toString();
+          if (id != null && uri != null && id.isNotEmpty && uri.isNotEmpty) {
+            loadedPaths[id] = uri;
+          }
+        }
+      }
+    } catch (_) {
+      // Continue with legacy app-private downloads if MediaStore is unavailable.
+    }
+
+    // One-time migration of downloads made by older app versions.
     for (final track in _uniqueAutoOnlineTraditionalTracks) {
+      if (loadedPaths.containsKey(track.id)) continue;
       final candidate = File('${dir.path}/golha_${track.id}.mp3');
       final backup = File('${candidate.path}.bak');
       final partial = File('${candidate.path}.part');
-
-      // Recover a previous download if the app was closed during file replacement.
       if ((!candidate.existsSync() || candidate.lengthSync() == 0) &&
           backup.existsSync() && backup.lengthSync() > 0) {
         if (candidate.existsSync()) await candidate.delete();
         await backup.rename(candidate.path);
-      } else if (candidate.existsSync() && candidate.lengthSync() > 0) {
-        // The new file is already in place; any backup is now obsolete.
-        if (backup.existsSync()) {
-          try { await backup.delete(); } catch (_) {}
-        }
       }
-
-      // A partial file is never treated as a completed offline track.
       if (partial.existsSync()) {
         try { await partial.delete(); } catch (_) {}
       }
-
       if (candidate.existsSync() && candidate.lengthSync() > 0) {
-        loadedPaths[track.id] = candidate.path;
+        try {
+          final uri = await _golhaStorage.invokeMethod<String>('save', {
+            'id': track.id,
+            'sourcePath': candidate.path,
+          });
+          if (uri != null && uri.isNotEmpty) {
+            loadedPaths[track.id] = uri;
+            await candidate.delete();
+            if (backup.existsSync()) { try { await backup.delete(); } catch (_) {} }
+          } else {
+            loadedPaths[track.id] = candidate.path;
+          }
+        } catch (_) {
+          loadedPaths[track.id] = candidate.path;
+        }
       }
     }
 
@@ -6197,7 +6229,7 @@ class _GolhaAppState extends State<GolhaApp> {
     final client = http.Client();
     File? tempFile;
     try {
-      final dir = await getApplicationDocumentsDirectory();
+      final dir = await getTemporaryDirectory();
       final targetPath = '${dir.path}/golha_${track.id}.mp3';
       tempFile = File('$targetPath.part');
 
@@ -6245,57 +6277,24 @@ class _GolhaAppState extends State<GolhaApp> {
         throw const FileSystemException('فایل دانلودشده خالی است');
       }
 
-      final targetFile = File(targetPath);
-      final backupFile = File('$targetPath.bak');
-      var originalMovedToBackup = false;
-
-      // Keep the existing offline copy until the new download is fully received
-      // and validated. If replacement fails, restore the original file.
-      if (targetFile.existsSync()) {
-        if (backupFile.existsSync()) {
-          await backupFile.delete();
-        }
-        await targetFile.rename(backupFile.path);
-        originalMovedToBackup = true;
+      // Publish atomically into the shared Music/Golha folder. The previous
+      // public copy is retained until MediaStore confirms the new copy.
+      final publishedUri = await _golhaStorage.invokeMethod<String>('save', {
+        'id': track.id,
+        'sourcePath': tempFile.path,
+      });
+      if (publishedUri == null || publishedUri.isEmpty) {
+        throw const FileSystemException('ذخیره قطعه در پوشه عمومی انجام نشد');
       }
-
-      try {
-        await tempFile.rename(targetPath);
-      } catch (_) {
-        if (originalMovedToBackup &&
-            backupFile.existsSync() &&
-            !targetFile.existsSync()) {
-          await backupFile.rename(targetPath);
-          originalMovedToBackup = false;
-        }
-        rethrow;
-      }
-
-      // The new file is now safely in place. Backup cleanup is best-effort.
-      if (backupFile.existsSync()) {
-        try { await backupFile.delete(); } catch (_) {}
-      }
-
       if (!mounted) return;
-      setState(() => _downloadedPaths[track.id] = targetPath);
-      _showMessage('دانلود شد: ${track.title}');
+      setState(() => _downloadedPaths[track.id] = publishedUri);
+      _showMessage('دانلود شد و در پوشه Music/Golha ذخیره شد: ${track.title}');
     } catch (e) {
       if (tempFile != null && tempFile.existsSync()) {
         try {
           await tempFile.delete();
         } catch (_) {}
       }
-      // If an unexpected error occurred after moving the old file, restore it.
-      try {
-        final dir = await getApplicationDocumentsDirectory();
-        final targetFile = File('${dir.path}/golha_${track.id}.mp3');
-        final backupFile = File('${targetFile.path}.bak');
-        if (!targetFile.existsSync() &&
-            backupFile.existsSync() &&
-            backupFile.lengthSync() > 0) {
-          await backupFile.rename(targetFile.path);
-        }
-      } catch (_) {}
       _showMessage('خطا در دانلود: $e');
     } finally {
       client.close();
@@ -6329,8 +6328,13 @@ class _GolhaAppState extends State<GolhaApp> {
     );
     if (confirmed != true) return;
     try {
-      final file = File(path);
-      if (await file.exists()) await file.delete();
+      final uri = Uri.tryParse(path);
+      if (uri != null && uri.scheme == 'content') {
+        await _golhaStorage.invokeMethod<bool>('delete', {'uri': path});
+      } else {
+        final file = File(path);
+        if (await file.exists()) await file.delete();
+      }
       if (!mounted) return;
       setState(() => _downloadedPaths.remove(track.id));
       _showMessage('فایل آفلاین حذف شد؛ نسخه آنلاین همچنان در آرشیو موجود است');
