@@ -6104,7 +6104,23 @@ class _GolhaAppState extends State<GolhaApp> {
 
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    final favs = prefs.getStringList('favorite_tracks') ?? const [];
+    var favs = prefs.getStringList('favorite_tracks') ?? const <String>[];
+    try {
+      final externalFavorites =
+          await _golhaStorage.invokeMethod<List<dynamic>>('loadFavorites');
+      if (externalFavorites != null) {
+        favs = externalFavorites.map((item) => item.toString()).toSet().toList();
+        await prefs.setStringList('favorite_tracks', favs);
+      } else {
+        // First-run migration: publish the existing private preference list
+        // before any future uninstall can remove it.
+        await _golhaStorage.invokeMethod<bool>('saveFavorites', {
+          'favorites': favs,
+        });
+      }
+    } catch (_) {
+      // Keep the existing local favorites if shared storage is unavailable.
+    }
     final themeIndex = prefs.getInt('visualizer_theme') ?? 0;
     final shuffleEnabled = prefs.getBool('shuffle_enabled') ?? false;
     final repeatOne = prefs.getBool('repeat_one') ?? false;
@@ -6220,7 +6236,15 @@ class _GolhaAppState extends State<GolhaApp> {
       }
     });
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('favorite_tracks', _favoriteIds.toList());
+    final favorites = _favoriteIds.toList();
+    await prefs.setStringList('favorite_tracks', favorites);
+    try {
+      await _golhaStorage.invokeMethod<bool>('saveFavorites', {
+        'favorites': favorites,
+      });
+    } catch (_) {
+      _showMessage('علاقه‌مندی‌ها در حافظه گوشی ثبت نشدند؛ فضای ذخیره‌سازی را بررسی کنید');
+    }
   }
 
   Future<void> _downloadTrack(GolhaTrack track) async {
