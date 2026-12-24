@@ -7172,8 +7172,8 @@ class _GolhaAppState extends State<GolhaApp> {
                       const SizedBox(height: 16),
                       Row(children: [
                         _homeMetric(total.toString(), 'قطعه آرشیو'), const SizedBox(width: 20),
-                        _homeMetric(_favoriteIds.length.toString(), 'دلخواه شما'), const SizedBox(width: 20),
-                        _homeMetric(_downloadedPaths.length.toString(), 'دریافت‌شده'),
+                        _homeMetric(_favoriteIds.length.toString(), 'علاقه‌مندیها'), const SizedBox(width: 20),
+                        _homeMetric(_downloadedPaths.length.toString(), 'دانلودشده'),
                       ]),
                     ]),
                   ])))),
@@ -7199,14 +7199,14 @@ class _GolhaAppState extends State<GolhaApp> {
                 child: Row(children: [
                   _collectionCard(Icons.library_music_rounded, 'آرشیو گلها', '$total قطعه', const Color(0xFFE2B957), () => setState(() => _currentIndex = 0)),
                   const SizedBox(width: 8),
-                  _collectionCard(Icons.favorite_rounded, 'دلخواه‌ها', _favoriteIds.length.toString() + ' قطعه', const Color(0xFFE58D9A), () => setState(() => _currentIndex = 2)),
+                  _collectionCard(Icons.favorite_rounded, 'علاقه‌مندیها', _favoriteIds.length.toString() + ' قطعه', const Color(0xFFE58D9A), () => setState(() => _currentIndex = 2)),
                   const SizedBox(width: 8),
-                  _collectionCard(Icons.download_rounded, 'دریافت‌ها', _downloadedPaths.length.toString() + ' قطعه', const Color(0xFF69C5A2), () => setState(() => _currentIndex = 1)),
+                  _collectionCard(Icons.download_rounded, 'دانلودها', _downloadedPaths.length.toString() + ' قطعه', const Color(0xFF69C5A2), () => setState(() => _currentIndex = 1)),
                 ]))),
               SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(19, 20, 19, 10),
                 child: Row(children: [
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(_currentIndex == 0 ? 'از آرشیو گلها' : _currentIndex == 1 ? 'دریافت‌شده‌های من' : 'قطعه‌های محبوب من',
+                    Text(_currentIndex == 0 ? 'از آرشیو گلها' : _currentIndex == 1 ? 'دانلودهای من' : 'قطعه‌های محبوب من',
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFFF3DDAA))),
                     const SizedBox(height: 3), Text(_query.isEmpty ? 'برای شنیدن، یک نغمه را انتخاب کنید' : 'نتایج جست‌وجوی شما',
                       style: const TextStyle(fontSize: 10, color: Color(0xFF91A99A))),
@@ -7254,8 +7254,8 @@ class _GolhaAppState extends State<GolhaApp> {
           onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
           destinations: const [
             NavigationDestination(icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music), label: 'کتابخانه'),
-            NavigationDestination(icon: Icon(Icons.download_for_offline_outlined), selectedIcon: Icon(Icons.download_done), label: 'دریافت‌ها'),
-            NavigationDestination(icon: Icon(Icons.favorite_border), selectedIcon: Icon(Icons.favorite), label: 'دلخواه‌ها'),
+            NavigationDestination(icon: Icon(Icons.download_for_offline_outlined), selectedIcon: Icon(Icons.download_done), label: 'دانلودها'),
+            NavigationDestination(icon: Icon(Icons.favorite_border), selectedIcon: Icon(Icons.favorite), label: 'علاقه‌مندیها'),
           ]),
       )),
     );
