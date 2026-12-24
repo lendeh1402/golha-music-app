@@ -8,6 +8,8 @@ import re
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit, unquote, quote
+from difflib import get_close_matches
 from collections import defaultdict
 from pathlib import Path
 
@@ -92,17 +94,55 @@ with open("audio-link-audit.csv", "w", newline="", encoding="utf-8-sig") as file
 counts = defaultdict(int)
 for result in results:
     counts[result["result"]] += 1
+
+# For Internet Archive 404s, inspect item metadata to find the actual stored filenames.
+archive_files = defaultdict(set)
+for url in urls:
+    parts = [unquote(x) for x in urlsplit(url).path.strip("/").split("/")]
+    if len(parts) >= 3 and parts[0] == "download":
+        archive_files[parts[1]].add(parts[2])
+    elif len(parts) >= 4 and parts[0] == "0" and parts[1] == "items":
+        archive_files[parts[2]].add(parts[3])
+
+def inspect_archive_item(identifier):
+    api = "https://archive.org/metadata/" + quote(identifier, safe="")
+    try:
+        req = urllib.request.Request(api, headers={"User-Agent": "Golha-Audio-Link-Audit/1.0"})
+        with urllib.request.urlopen(req, timeout=25) as response:
+            data = json.loads(response.read().decode("utf-8"))
+        names = [item.get("name", "") for item in data.get("files", []) if item.get("name")]
+        folded = {name.casefold(): name for name in names}
+        requested = []
+        for filename in sorted(archive_files[identifier]):
+            exact = filename in names
+            case_match = folded.get(filename.casefold())
+            similar = get_close_matches(filename, names, n=5, cutoff=0.55) if not exact and not case_match else []
+            requested.append({
+                "requested": filename, "exact_match": exact,
+                "case_insensitive_match": case_match, "similar_names": similar,
+            })
+        return {"identifier": identifier, "metadata_status": "OK",
+                "file_count": len(names), "requested_files": requested, "error": ""}
+    except Exception as exc:
+        return {"identifier": identifier, "metadata_status": "ERROR",
+                "file_count": 0, "requested_files": [], "error": f"{type(exc).__name__}: {exc}"}
+
+with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+    metadata_results = list(pool.map(inspect_archive_item, sorted(archive_files)))
+
 report = {
     "track_entries": len(entries), "unique_audio_urls_tested": len(urls),
     "duplicate_url_references": len(entries) - len(urls),
     "results_by_status": dict(counts), "results": results,
+    "archive_item_metadata": metadata_results,
 }
 Path("audio-link-audit.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 summary = ["## Golha audio-link audit", f"- Track entries: **{len(entries)}**",
            f"- Unique URLs tested: **{len(urls)}**",
            f"- Duplicate URL references: **{len(entries) - len(urls)}**"]
 summary += [f"- {key}: **{counts[key]}**" for key in sorted(counts)]
-summary += ["", "Detailed results are attached as audio-link-audit.csv and audio-link-audit.json."]
+summary += ["", "Archive.org item metadata was also checked for requested filenames.",
+            "Detailed results are attached as audio-link-audit.csv and audio-link-audit.json."]
 output = "\n".join(summary) + "\n"
 if os.environ.get("GITHUB_STEP_SUMMARY"):
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
