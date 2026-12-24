@@ -55,21 +55,21 @@ class MainActivity : AudioServiceActivity() {
 
 
     private fun favoritesCollection() =
-        MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
 
     private fun findFavoritesUri(): android.net.Uri? {
         val collection = favoritesCollection()
         contentResolver.query(
             collection,
-            arrayOf(MediaStore.Downloads._ID),
-            "${MediaStore.Downloads.RELATIVE_PATH}=? AND ${MediaStore.Downloads.DISPLAY_NAME}=?",
+            arrayOf(MediaStore.Files.FileColumns._ID),
+            "${MediaStore.Files.FileColumns.RELATIVE_PATH}=? AND ${MediaStore.Files.FileColumns.DISPLAY_NAME}=?",
             arrayOf(relativeFolder, "golha_favorites.json"),
-            "${MediaStore.Downloads._ID} DESC"
+            "${MediaStore.Files.FileColumns._ID} DESC"
         )?.use { cursor ->
             if (cursor.moveToFirst()) {
                 return ContentUris.withAppendedId(
                     collection,
-                    cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID))
+                    cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns._ID))
                 )
             }
         }
@@ -95,10 +95,10 @@ class MainActivity : AudioServiceActivity() {
         }
         val collection = favoritesCollection()
         val values = ContentValues().apply {
-            put(MediaStore.Downloads.DISPLAY_NAME, "golha_favorites.json")
-            put(MediaStore.Downloads.MIME_TYPE, "application/json")
-            put(MediaStore.Downloads.RELATIVE_PATH, relativeFolder)
-            put(MediaStore.Downloads.IS_PENDING, 1)
+            put(MediaStore.Files.FileColumns.DISPLAY_NAME, "golha_favorites.json")
+            put(MediaStore.Files.FileColumns.MIME_TYPE, "application/json")
+            put(MediaStore.Files.FileColumns.RELATIVE_PATH, relativeFolder)
+            put(MediaStore.Files.FileColumns.IS_PENDING, 1)
         }
         val uri = contentResolver.insert(collection, values)
             ?: throw IOException("Could not create favorites file")
@@ -109,20 +109,20 @@ class MainActivity : AudioServiceActivity() {
                 output.flush()
             } ?: throw IOException("Could not write favorites")
             val completed = ContentValues().apply {
-                put(MediaStore.Downloads.IS_PENDING, 0)
+                put(MediaStore.Files.FileColumns.IS_PENDING, 0)
             }
             if (contentResolver.update(uri, completed, null, null) <= 0) {
                 throw IOException("Could not publish favorites")
             }
-            val projection = arrayOf(MediaStore.Downloads._ID)
+            val projection = arrayOf(MediaStore.Files.FileColumns._ID)
             contentResolver.query(
                 collection,
                 projection,
-                "${MediaStore.Downloads.RELATIVE_PATH}=? AND ${MediaStore.Downloads.DISPLAY_NAME}=?",
+                "${MediaStore.Files.FileColumns.RELATIVE_PATH}=? AND ${MediaStore.Files.FileColumns.DISPLAY_NAME}=?",
                 arrayOf(relativeFolder, "golha_favorites.json"),
                 null
             )?.use { cursor ->
-                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID)
+                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns._ID)
                 val stale = mutableListOf<android.net.Uri>()
                 while (cursor.moveToNext()) {
                     val candidate = ContentUris.withAppendedId(collection, cursor.getLong(idColumn))
@@ -186,9 +186,12 @@ class MainActivity : AudioServiceActivity() {
             ?: throw IOException("ایجاد فایل در پوشه Music/Golha ممکن نشد")
 
         try {
-            contentResolver.openOutputStream(newUri, "w")?.use { output ->
+            val copiedBytes = contentResolver.openOutputStream(newUri, "w")?.use { output ->
                 source.inputStream().use { input -> input.copyTo(output) }
             } ?: throw IOException("باز کردن فایل مقصد ممکن نشد")
+            if (copiedBytes <= 0L || copiedBytes != source.length()) {
+                throw IOException("حجم فایل ذخیره‌شده با فایل دانلودشده برابر نیست")
+            }
 
             val completed = ContentValues().apply {
                 put(MediaStore.Audio.Media.IS_PENDING, 0)
@@ -197,7 +200,32 @@ class MainActivity : AudioServiceActivity() {
                 throw IOException("تکمیل ذخیره‌سازی فایل ناموفق بود")
             }
 
-            // Only after the new copy is fully published, remove older duplicates
+            // Verify the published MediaStore entry itself before reporting success.
+            val verifyProjection = arrayOf(
+                MediaStore.Audio.Media.SIZE,
+                MediaStore.Audio.Media.DISPLAY_NAME,
+                MediaStore.Audio.Media.RELATIVE_PATH,
+                MediaStore.Audio.Media.IS_PENDING
+            )
+            val verified = contentResolver.query(newUri, verifyProjection, null, null, null)?.use { cursor ->
+                if (!cursor.moveToFirst()) {
+                    false
+                } else {
+                    val size = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE))
+                    val name = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME))
+                    val path = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.RELATIVE_PATH))
+                    val pending = cursor.getInt(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.IS_PENDING))
+                    size == copiedBytes &&
+                        name == "golha_$trackId.mp3" &&
+                        path == relativeFolder &&
+                        pending == 0
+                }
+            } ?: false
+            if (!verified) {
+                throw IOException("فایل در حافظه مشترک گوشی تأیید نشد؛ دانلود موفق محسوب نمی‌شود")
+            }
+
+            // Only after the new copy is fully published and verified, remove older duplicates
             // with the same stable track filename.
             val projection = arrayOf(MediaStore.Audio.Media._ID)
             contentResolver.query(
