@@ -5600,6 +5600,26 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   StreamSubscription<int?>? _audioSessionSub;
   int? _visualizerSessionId;
   bool _visualizerStartPending = false;
+  bool _visualizerUnavailable = false;
+
+  Future<bool> requestVisualizerAccess() async {
+    if (!Platform.isAndroid || !_player.playing || _visualizerSessionId == null) {
+      return false;
+    }
+    _visualizerUnavailable = false;
+    try {
+      final started = await _golhaVisualizerChannel.invokeMethod<bool>(
+        'requestAccess', {'audioSessionId': _visualizerSessionId});
+      _visualizerUnavailable = started != true;
+      if (started != true) {
+        _golhaVisualizerLevels.value = List<double>.filled(48, 0.025);
+      }
+      return started == true;
+    } catch (_) {
+      _visualizerUnavailable = true;
+      return false;
+    }
+  }
 
   Future<void> _syncRealVisualizer(bool playing) async {
     if (!Platform.isAndroid) return;
@@ -5609,13 +5629,17 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       _golhaVisualizerLevels.value = List<double>.filled(48, 0.025);
       return;
     }
-    if (_visualizerStartPending) return;
+    if (_visualizerUnavailable || _visualizerStartPending) return;
     _visualizerStartPending = true;
     try {
       final started = await _golhaVisualizerChannel.invokeMethod<bool>(
         'start', {'audioSessionId': _visualizerSessionId});
-      if (started != true) _golhaVisualizerLevels.value = List<double>.filled(48, 0.025);
+      if (started != true) {
+        _visualizerUnavailable = true;
+        _golhaVisualizerLevels.value = List<double>.filled(48, 0.025);
+      }
     } catch (_) {
+      _visualizerUnavailable = true;
       _golhaVisualizerLevels.value = List<double>.filled(48, 0.025);
     } finally {
       _visualizerStartPending = false;
@@ -6031,6 +6055,23 @@ class _GolhaAppState extends State<GolhaApp> {
             const ListTile(
               title: Text('جلوه‌های بصری',
                 style: TextStyle(color: Color(0xFFF2D58E), fontWeight: FontWeight.bold)),
+            ),
+            ListTile(
+              leading: const Icon(Icons.lock_open_rounded, color: Color(0xFFE7CB8C)),
+              title: const Text('فعال‌سازی دسترسی رقص نور',
+                style: TextStyle(color: Colors.white)),
+              subtitle: const Text('درخواست دسترسی فقط با انتخاب شما انجام می‌شود',
+                style: TextStyle(color: Color(0xFF9EB2A3), fontSize: 10)),
+              onTap: () async {
+                Navigator.pop(ctx);
+                final handler = _audioHandler;
+                final enabled = handler is GolhaAudioHandler
+                    ? await handler.requestVisualizerAccess()
+                    : false;
+                if (!enabled) {
+                  _showMessage('برای فعال‌سازی، ابتدا یک قطعه را پخش کنید و سپس دسترسی را تأیید کنید.');
+                }
+              },
             ),
             for (final theme in GolhaVisualizerTheme.values)
               ListTile(
@@ -6730,6 +6771,21 @@ class _GolhaAppState extends State<GolhaApp> {
                                       title: Text('جلوه‌های بصری',
                                         style: TextStyle(color: Color(0xFFF2D58E))),
                                     ),
+                                    ListTile(
+                                      leading: const Icon(Icons.lock_open_rounded),
+                                      title: const Text('فعال‌سازی دسترسی رقص نور'),
+                                      subtitle: const Text('درخواست دسترسی فقط با انتخاب شما انجام می‌شود'),
+                                      onTap: () async {
+                                        Navigator.pop(ctx);
+                                        final handler = _audioHandler;
+                                        final enabled = handler is GolhaAudioHandler
+                                            ? await handler.requestVisualizerAccess()
+                                            : false;
+                                        if (!enabled) {
+                                          _showMessage('برای فعال‌سازی، ابتدا یک قطعه را پخش کنید و سپس دسترسی را تأیید کنید.');
+                                        }
+                                      },
+                                    ),
                                     for (final t in GolhaVisualizerTheme.values)
                                       ListTile(
                                         title: Text(switch (t) {
@@ -6757,24 +6813,41 @@ class _GolhaAppState extends State<GolhaApp> {
                           onPressed: () => unawaited(_audioHandler.skipToPrevious()),
                           icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 34),
                         ),
-                        Container(
-                          width: 64,
+                        SizedBox(
+                          width: 142,
                           height: 64,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(colors: [
-                              Color(0xFFFFE6A3), Color(0xFFD9B45D),
-                            ]),
-                          ),
-                          child: IconButton(
-                            onPressed: () => unawaited(
-                              playing ? _audioHandler.pause() : _audioHandler.play(),
-                            ),
-                            icon: Icon(
-                              playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                              color: const Color(0xFF17251F),
-                              size: 42,
-                            ),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Positioned.fill(
+                                child: GolhaLightVisualizer(
+                                  isPlaying: playing,
+                                  theme: _visualizerTheme,
+                                  barCount: 22,
+                                  height: 60,
+                                ),
+                              ),
+                              Container(
+                                width: 64,
+                                height: 64,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(colors: [
+                                    Color(0xFFFFE6A3), Color(0xFFD9B45D),
+                                  ]),
+                                ),
+                                child: IconButton(
+                                  onPressed: () => unawaited(
+                                    playing ? _audioHandler.pause() : _audioHandler.play(),
+                                  ),
+                                  icon: Icon(
+                                    playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                                    color: const Color(0xFF17251F),
+                                    size: 42,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         IconButton(
@@ -7011,11 +7084,36 @@ class _GolhaAppState extends State<GolhaApp> {
                   const Spacer(),
                   IconButton(onPressed: () => unawaited(_audioHandler.skipToPrevious()),
                     icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 29)),
-                  Container(
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFD9B45D)),
-                    child: IconButton(
-                      onPressed: () => unawaited(playing ? _audioHandler.pause() : _audioHandler.play()),
-                      icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: const Color(0xFF17251F), size: 29),
+                  SizedBox(
+                    width: 112,
+                    height: 52,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Positioned.fill(
+                          child: GolhaLightVisualizer(
+                            isPlaying: playing,
+                            theme: _visualizerTheme,
+                            barCount: 18,
+                            height: 50,
+                          ),
+                        ),
+                        Container(
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(0xFFD9B45D),
+                          ),
+                          child: IconButton(
+                            onPressed: () => unawaited(
+                              playing ? _audioHandler.pause() : _audioHandler.play()),
+                            icon: Icon(
+                              playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                              color: const Color(0xFF17251F),
+                              size: 29,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   IconButton(onPressed: () => unawaited(_audioHandler.skipToNext()),
