@@ -101,6 +101,7 @@ enum GolhaVisualizerTheme {
 }
 
 Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   _golhaVisualizerChannel.setMethodCallHandler((call) async {
     if (call.method == 'data' && call.arguments is List) {
       final values = (call.arguments as List)
@@ -109,7 +110,6 @@ Future<void> main() async {
       if (values.isNotEmpty) _golhaVisualizerLevels.value = values;
     }
   });
-  WidgetsFlutterBinding.ensureInitialized();
   _audioHandler = await AudioService.init(
     builder: () => GolhaAudioHandler(),
     config: const AudioServiceConfig(
