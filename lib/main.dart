@@ -6082,6 +6082,109 @@ class _GolhaAppState extends State<GolhaApp> {
     _showMessage('پخش پس از $minutes دقیقه متوقف می‌شود');
   }
 
+  void _showSettingsOptions() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF14251D),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text('تنظیمات و ابزارهای پخش',
+                style: TextStyle(color: Color(0xFFF2D58E), fontWeight: FontWeight.bold)),
+              subtitle: Text('یکی از عملکردها را انتخاب کنید',
+                style: TextStyle(color: Color(0xFFB7C7BC))),
+            ),
+            ListTile(
+              leading: const Icon(Icons.queue_music_rounded, color: Color(0xFFE7CB8C)),
+              title: const Text('صف پخش', style: TextStyle(color: Colors.white)),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                Future<void>.delayed(Duration.zero, () {
+                  if (mounted) _showPlaybackQueue();
+                });
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.bedtime_outlined, color: Color(0xFFE7CB8C)),
+              title: const Text('انتخاب زمان تایمر خواب', style: TextStyle(color: Colors.white)),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                Future<void>.delayed(Duration.zero, () {
+                  if (mounted) _showSleepTimerOptions();
+                });
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.repeat_rounded, color: Color(0xFFE7CB8C)),
+              title: const Text('تغییر حالت پخش: ترتیبی / تصادفی / تکرار صف / تکرار قطعه',
+                style: TextStyle(color: Colors.white)),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                unawaited(_cyclePlaybackMode());
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.auto_awesome, color: Color(0xFFE7CB8C)),
+              title: const Text('جلوه‌های بصری', style: TextStyle(color: Colors.white)),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                Future<void>.delayed(Duration.zero, () {
+                  if (mounted) _showVisualizerOptions();
+                });
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showVisualizerOptions() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF14251D),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text('جلوه‌های بصری',
+                style: TextStyle(color: Color(0xFFF2D58E), fontWeight: FontWeight.bold)),
+            ),
+            for (final theme in GolhaVisualizerTheme.values)
+              ListTile(
+                leading: const Icon(Icons.palette_outlined, color: Color(0xFFE7CB8C)),
+                title: Text(switch (theme) {
+                  GolhaVisualizerTheme.traditionalGold => 'طلایی اصیل',
+                  GolhaVisualizerTheme.emeraldTurquoise => 'زمرد و فیروزه',
+                  GolhaVisualizerTheme.warmNight => 'غروب ایرانی',
+                  GolhaVisualizerTheme.off => 'بدون جلوه',
+                }, style: const TextStyle(color: Colors.white)),
+                trailing: _visualizerTheme == theme
+                    ? const Icon(Icons.check_rounded, color: Color(0xFFD9B45D))
+                    : null,
+                onTap: () async {
+                  setState(() => _visualizerTheme = theme);
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setInt('visualizer_theme', theme.index);
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  _showMessage('جلوهٔ بصری تغییر کرد');
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _showSleepTimerOptions() {
     const options = [15, 30, 45, 60, 90, 120];
     showModalBottomSheet<void>(
@@ -7162,36 +7265,13 @@ class _GolhaAppState extends State<GolhaApp> {
               Text('روایت نغمه‌های ماندگار ایران', style: TextStyle(fontSize: 9, color: Color(0xFF9EB2A3))),
             ]),
           ]),
-          actions: [PopupMenuButton<String>(
-            icon: const Icon(Icons.tune_rounded, color: Color(0xFFE7CB8C)),
-            onSelected: (v) {
-              if (v == 'queue') _showPlaybackQueue();
-              if (v == 'playback') unawaited(_cyclePlaybackMode());
-              if (v == 'sleep') _showSleepTimerOptions();
-              if (v == 'visual') showModalBottomSheet<void>(context: context,
-                backgroundColor: const Color(0xFF14251D), builder: (ctx) => SafeArea(
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const ListTile(title: Text('جلوه‌های بصری', style: TextStyle(color: Color(0xFFF2D58E)))),
-                    for (final t in GolhaVisualizerTheme.values)
-                      ListTile(title: Text(switch(t) {
-                        GolhaVisualizerTheme.traditionalGold => 'طلایی اصیل',
-                        GolhaVisualizerTheme.emeraldTurquoise => 'زمرد و فیروزه',
-                        GolhaVisualizerTheme.warmNight => 'غروب ایرانی',
-                        GolhaVisualizerTheme.off => 'بدون جلوه',
-                      }), onTap: () async {
-                        setState(() => _visualizerTheme = t);
-                        final p = await SharedPreferences.getInstance();
-                        await p.setInt('visualizer_theme', t.index);
-                        if (ctx.mounted) Navigator.pop(ctx);
-                      }),
-                  ])));
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'queue', child: Text('صف پخش')),
-              PopupMenuItem(value: 'sleep', child: Text('انتخاب زمان تایمر خواب')),
-              PopupMenuItem(value: 'playback', child: Text('تغییر حالت پخش: ترتیبی / تصادفی / تکرار صف / تکرار قطعه')),
-              PopupMenuItem(value: 'visual', child: Text('جلوه‌های بصری')),
-            ])],
+          actions: [
+            IconButton(
+              tooltip: 'تنظیمات پخش',
+              icon: const Icon(Icons.tune_rounded, color: Color(0xFFE7CB8C)),
+              onPressed: _showSettingsOptions,
+            ),
+          ],
         ),
         body: Container(
           decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
