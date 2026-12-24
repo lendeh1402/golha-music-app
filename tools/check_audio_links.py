@@ -13,13 +13,13 @@ from pathlib import Path
 
 source = Path("lib/main.dart").read_text(encoding="utf-8")
 bases = {name: value for name, value in re.findall(
-    r"const String (\\w+)\\s*=\\s*['\"]([^'\"]+)['\"]\\s*;", source
+    r"const String (\w+)\s*=\s*['\"]([^'\"]+)['\"]\s*;", source
 )}
 entries = []
-for match in re.finditer(r"GolhaTrack\\((.*?)\\n\\s*\\),", source, re.S):
+for match in re.finditer(r"GolhaTrack\((.*?)\n\s*\),", source, re.S):
     block = match.group(1)
     def field(name):
-        found = re.search(r"\\b" + re.escape(name) + r":\\s*['\"]([^'\"]*)['\"]", block)
+        found = re.search(r"\b" + re.escape(name) + r":\s*['\"]([^'\"]*)['\"]", block)
         return found.group(1) if found else ""
     album, title, raw_url = field("albumName"), field("title"), field("url")
     if not raw_url or not album:
