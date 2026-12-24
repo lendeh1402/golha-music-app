@@ -15,6 +15,8 @@ import java.io.IOException
 class MainActivity : AudioServiceActivity() {
     private val channelName = "golha.music/storage"
     private val relativeFolder = Environment.DIRECTORY_MUSIC + "/Golha/"
+    // Android 10+ restricts arbitrary JSON files in Music; Documents is allowed.
+    private val favoritesRelativeFolder = Environment.DIRECTORY_DOCUMENTS + "/Golha/"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -54,7 +56,7 @@ class MainActivity : AudioServiceActivity() {
     }
 
 
-    // Favorites JSON is a general file in Music/Golha, not a file in Downloads/.
+    // Favorites JSON is a general document stored in Documents/Golha.
     // MediaStore.Files is the correct collection for this arbitrary shared folder.
     private fun favoritesCollection() =
         MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
@@ -64,7 +66,7 @@ class MainActivity : AudioServiceActivity() {
             collection,
             arrayOf(MediaStore.MediaColumns._ID),
             "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND ${MediaStore.MediaColumns.DISPLAY_NAME}=?",
-            arrayOf(relativeFolder, "golha_favorites.json"),
+            arrayOf(favoritesRelativeFolder, "golha_favorites.json"),
             "${MediaStore.MediaColumns._ID} DESC"
         )?.use { cursor ->
             if (cursor.moveToFirst()) {
@@ -100,12 +102,12 @@ class MainActivity : AudioServiceActivity() {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, "golha_favorites.json")
             put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
-            put(MediaStore.MediaColumns.RELATIVE_PATH, relativeFolder)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, favoritesRelativeFolder)
         }
         // Publish directly without IS_PENDING: some device MediaStore providers
         // reject pending-state transitions for non-media JSON documents.
         val uri = contentResolver.insert(collection, values)
-            ?: throw IOException("MediaStore نتوانست فایل JSON را در Music/Golha ایجاد کند")
+            ?: throw IOException("MediaStore نتوانست فایل JSON را در Documents/Golha ایجاد کند")
         try {
             val payload = JSONArray(favorites.distinct()).toString()
             contentResolver.openOutputStream(uri, "w")?.use { output ->
