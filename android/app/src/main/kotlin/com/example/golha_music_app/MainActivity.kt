@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import org.json.JSONArray
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -22,6 +23,11 @@ class MainActivity : AudioServiceActivity() {
                 try {
                     when (call.method) {
                         "list" -> result.success(listDownloads())
+                        "loadFavorites" -> result.success(loadFavorites())
+                        "saveFavorites" -> {
+                            val favorites = call.argument<List<String>>("favorites") ?: emptyList()
+                            result.success(saveFavorites(favorites))
+                        }
                         "save" -> {
                             val id = call.argument<String>("id")
                             val sourcePath = call.argument<String>("sourcePath")
@@ -45,6 +51,90 @@ class MainActivity : AudioServiceActivity() {
                     result.error("GOLHA_STORAGE_ERROR", e.message ?: "خطای ذخیره‌سازی", null)
                 }
             }
+    }
+
+
+    private fun favoritesCollection() =
+        MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+
+    private fun findFavoritesUri(): android.net.Uri? {
+        val collection = favoritesCollection()
+        contentResolver.query(
+            collection,
+            arrayOf(MediaStore.Downloads._ID),
+            "\${MediaStore.Downloads.RELATIVE_PATH}=? AND \${MediaStore.Downloads.DISPLAY_NAME}=?",
+            arrayOf(relativeFolder, "golha_favorites.json"),
+            "\${MediaStore.Downloads._ID} DESC"
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                return ContentUris.withAppendedId(
+                    collection,
+                    cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID))
+                )
+            }
+        }
+        return null
+    }
+
+    private fun loadFavorites(): List<String>? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            throw IOException("Persistent storage requires Android 10 or later")
+        }
+        val uri = findFavoritesUri() ?: return null
+        val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+            ?: throw IOException("Could not read favorites")
+        val json = JSONArray(raw)
+        return (0 until json.length()).mapNotNull { index ->
+            json.optString(index).takeIf { it.isNotBlank() }
+        }
+    }
+
+    private fun saveFavorites(favorites: List<String>): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            throw IOException("Persistent storage requires Android 10 or later")
+        }
+        val collection = favoritesCollection()
+        val values = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, "golha_favorites.json")
+            put(MediaStore.Downloads.MIME_TYPE, "application/json")
+            put(MediaStore.Downloads.RELATIVE_PATH, relativeFolder)
+            put(MediaStore.Downloads.IS_PENDING, 1)
+        }
+        val uri = contentResolver.insert(collection, values)
+            ?: throw IOException("Could not create favorites file")
+        try {
+            val payload = JSONArray(favorites).toString()
+            contentResolver.openOutputStream(uri, "w")?.use { output ->
+                output.write(payload.toByteArray(Charsets.UTF_8))
+                output.flush()
+            } ?: throw IOException("Could not write favorites")
+            val completed = ContentValues().apply {
+                put(MediaStore.Downloads.IS_PENDING, 0)
+            }
+            if (contentResolver.update(uri, completed, null, null) <= 0) {
+                throw IOException("Could not publish favorites")
+            }
+            val projection = arrayOf(MediaStore.Downloads._ID)
+            contentResolver.query(
+                collection,
+                projection,
+                "\${MediaStore.Downloads.RELATIVE_PATH}=? AND \${MediaStore.Downloads.DISPLAY_NAME}=?",
+                arrayOf(relativeFolder, "golha_favorites.json"),
+                null
+            )?.use { cursor ->
+                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID)
+                val stale = mutableListOf<android.net.Uri>()
+                while (cursor.moveToNext()) {
+                    val candidate = ContentUris.withAppendedId(collection, cursor.getLong(idColumn))
+                    if (candidate != uri) stale.add(candidate)
+                }
+                stale.forEach { contentResolver.delete(it, null, null) }
+            }
+            return true
+        } catch (e: Exception) {
+            contentResolver.delete(uri, null, null)
+            throw e
+        }
     }
 
     private fun listDownloads(): List<Map<String, String>> {
