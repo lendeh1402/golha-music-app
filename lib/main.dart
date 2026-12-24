@@ -7452,23 +7452,6 @@ class _GolhaAppState extends State<GolhaApp> {
     Text(label, style: const TextStyle(color: Colors.white70, fontSize: 9)),
   ]);
 }
-, caseSensitive: false)
-          .firstMatch(requestedName);
-      final ordinal = match == null ? null : int.tryParse(match.group(1)!);
-      if (ordinal == null || ordinal < 1 || ordinal > names.length) {
-        return originalUrl;
-      }
-      selected = names[ordinal - 1];
-    }
-    final encodedPath = selected.split('/').map(Uri.encodeComponent).join('/');
-    return 'https://archive.org/download/$identifier/$encodedPath';
-  } catch (_) {
-    _archiveAudioFilesCache.remove(identifier);
-    return originalUrl;
-  }
-}
-
-
 // برنامه‌های گل‌های رنگارنگ (آذر — ۱۴ قطعه یکتا)
 const List<GolhaTrack> _golhaRangarangAzarTracks = [
   GolhaTrack(
