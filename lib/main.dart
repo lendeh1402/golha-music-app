@@ -6127,6 +6127,10 @@ class _GolhaAppState extends State<GolhaApp> {
     final shuffleEnabled = prefs.getBool('shuffle_enabled') ?? false;
     final repeatOne = prefs.getBool('repeat_one') ?? false;
     final repeatAll = prefs.getBool('repeat_all_enabled') ?? false;
+    final savedSpeed = prefs.getDouble('playback_speed') ?? 1.0;
+    final playbackSpeed = [0.75, 1.0, 1.25, 1.5, 2.0].contains(savedSpeed)
+        ? savedSpeed
+        : 1.0;
     final safeThemeIndex = themeIndex.clamp(0, GolhaVisualizerTheme.values.length - 1);
 
     final dir = await getApplicationDocumentsDirectory();
@@ -6190,6 +6194,7 @@ class _GolhaAppState extends State<GolhaApp> {
       _shuffleEnabled = shuffleEnabled;
       _repeatOne = repeatOne;
       _repeatAll = repeatAll;
+      _playbackSpeed = playbackSpeed;
       _downloadedPaths
         ..clear()
         ..addAll(loadedPaths);
@@ -6199,6 +6204,7 @@ class _GolhaAppState extends State<GolhaApp> {
       await handler.setShuffleEnabled(shuffleEnabled);
       await handler.setRepeatOne(repeatOne);
       await handler.setRepeatAll(repeatAll);
+      await handler.setPlaybackSpeed(playbackSpeed);
     }
   }
 
@@ -6272,6 +6278,19 @@ class _GolhaAppState extends State<GolhaApp> {
       await handler.setRepeatAll(repeatAll);
     }
     _showMessage('حالت پخش: $_playbackModeLabel');
+  }
+
+  Future<void> _setPlaybackSpeed(double speed) async {
+    const allowedSpeeds = [0.75, 1.0, 1.25, 1.5, 2.0];
+    if (!allowedSpeeds.contains(speed)) return;
+    setState(() => _playbackSpeed = speed);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('playback_speed', speed);
+    final handler = _audioHandler;
+    if (handler is GolhaAudioHandler) {
+      await handler.setPlaybackSpeed(speed);
+    }
+    _showMessage('سرعت پخش روی ${speed}× تنظیم شد');
   }
 
   Future<void> _toggleFavorite(String trackId) async {
@@ -6794,6 +6813,27 @@ class _GolhaAppState extends State<GolhaApp> {
                                   style: TextStyle(color: Color(0xFFD9B45D),
                                     fontWeight: FontWeight.w700)),
                                 const Spacer(),
+                                PopupMenuButton<double>(
+                                  tooltip: 'سرعت پخش',
+                                  initialValue: _playbackSpeed,
+                                  onSelected: (speed) => unawaited(_setPlaybackSpeed(speed)),
+                                  itemBuilder: (_) => [
+                                    for (final speed in [0.75, 1.0, 1.25, 1.5, 2.0])
+                                      PopupMenuItem<double>(
+                                        value: speed,
+                                        child: Text('${speed}×',
+                                          textDirection: TextDirection.ltr),
+                                      ),
+                                  ],
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                                    child: Text('${_playbackSpeed}×',
+                                      style: const TextStyle(
+                                        color: Color(0xFFFFD978),
+                                        fontWeight: FontWeight.bold,
+                                      )),
+                                  ),
+                                ),
                                 IconButton(
                                   tooltip: 'صف پخش',
                                   onPressed: () {
