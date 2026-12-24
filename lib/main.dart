@@ -337,9 +337,9 @@ class GolhaTrack {
 const String _fiftyYearsArchiveBase =
     'https://dn711004.ca.archive.org/0/items/50salmusic6';
 const String _parisaArchiveBase =
-    'https://dn710707.ca.archive.org/0/items/Parisa';
+    'https://archive.org/download/Parisa';
 const String _radioIran37Cd4Base =
-    'https://dn710605.ca.archive.org/0/items/Farsmusic.37Sal.radio.iran-cd.no-4';
+    'https://archive.org/download/Farsmusic.37Sal.radio.iran-cd.no-4';
 const String _marziehArchiveBase = 'https://archive.org/download/Marzieh';
 const String _fiftyYears3ArchiveBase =
     'https://dn711003.ca.archive.org/0/items/50sal';
@@ -348,9 +348,9 @@ const String _fiftyYears7ArchiveBase = 'https://archive.org/download/50sal7';
 const String _fiftyYears8ArchiveBase =
     'https://dn711305.ca.archive.org/0/items/50salmusic8';
 const String _fiftyYears1ArchiveBase =
-    'https://dn720900.ca.archive.org/0/items/50salmusic';
+    'https://archive.org/download/50salmusic';
 const String _hayedehSatarArchiveBase =
-    'https://dn710709.ca.archive.org/0/items/hayede.satar';
+    'https://archive.org/download/hayede.satar';
 const String _fiftyYears9ArchiveBase =
     'https://dn710701.ca.archive.org/0/items/50salmusic9';
 const String _fiftyYears5ArchiveBase = 'https://archive.org/download/50sal5';
@@ -5186,7 +5186,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو پریسا',
     singers: ['پریسا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_parisaArchiveBase/01.mp3',
+    url: '$_parisaArchiveBase/Track%20%201.mp3',
   ),
   GolhaTrack(
     id: 'radio_parisa_02',
@@ -5196,7 +5196,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو پریسا',
     singers: ['پریسا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_parisaArchiveBase/02.mp3',
+    url: '$_parisaArchiveBase/Track%20%202.mp3',
   ),
   GolhaTrack(
     id: 'radio_parisa_03',
@@ -5206,7 +5206,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو پریسا',
     singers: ['پریسا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_parisaArchiveBase/03.mp3',
+    url: '$_parisaArchiveBase/Track%20%203.mp3',
   ),
   GolhaTrack(
     id: 'radio_parisa_04',
@@ -5216,7 +5216,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو پریسا',
     singers: ['پریسا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_parisaArchiveBase/04.mp3',
+    url: '$_parisaArchiveBase/Track%20%204.mp3',
   ),
   GolhaTrack(
     id: 'radio_parisa_05',
@@ -5226,7 +5226,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو پریسا',
     singers: ['پریسا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_parisaArchiveBase/05.mp3',
+    url: '$_parisaArchiveBase/Track%20%205.mp3',
   ),
   GolhaTrack(
     id: 'radio_parisa_06',
@@ -5236,7 +5236,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو پریسا',
     singers: ['پریسا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_parisaArchiveBase/06.mp3',
+    url: '$_parisaArchiveBase/Track%20%206.mp3',
   ),
   GolhaTrack(
     id: 'radio_parisa_07',
@@ -5246,7 +5246,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو پریسا',
     singers: ['پریسا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_parisaArchiveBase/07.mp3',
+    url: '$_parisaArchiveBase/Track%20%207.mp3',
   ),
   GolhaTrack(
     id: 'radio_parisa_08',
@@ -5256,47 +5256,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو پریسا',
     singers: ['پریسا'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_parisaArchiveBase/08.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_parisa_09',
-    title: 'پریسا — آواز و تصنیف سنتی ۰۹',
-    modeOrAvaz: 'آرشیو پریسا • آواز',
-    categoryTag: 'آواز',
-    albumName: 'آرشیو پریسا',
-    singers: ['پریسا'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_parisaArchiveBase/09.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_parisa_10',
-    title: 'پریسا — آواز و تصنیف سنتی ۱۰',
-    modeOrAvaz: 'آرشیو پریسا • آواز',
-    categoryTag: 'آواز',
-    albumName: 'آرشیو پریسا',
-    singers: ['پریسا'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_parisaArchiveBase/10.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_parisa_11',
-    title: 'پریسا — آواز و تصنیف سنتی ۱۱',
-    modeOrAvaz: 'آرشیو پریسا • آواز',
-    categoryTag: 'آواز',
-    albumName: 'آرشیو پریسا',
-    singers: ['پریسا'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_parisaArchiveBase/11.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_parisa_12',
-    title: 'پریسا — آواز و تصنیف سنتی ۱۲',
-    modeOrAvaz: 'آرشیو پریسا • آواز',
-    categoryTag: 'آواز',
-    albumName: 'آرشیو پریسا',
-    singers: ['پریسا'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_parisaArchiveBase/12.mp3',
+    url: '$_parisaArchiveBase/Track%20%208.mp3',
   ),
   GolhaTrack(
     id: 'radio_fars_37_01',
@@ -5306,7 +5266,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: '۳۷ سال رادیو ایران (فارس)',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_radioIran37Cd4Base/01.mp3',
+    url: '$_radioIran37Cd4Base/01%20-%20Roya%20-%20Dele%20Bi%20Gonah.mp3',
   ),
   GolhaTrack(
     id: 'radio_fars_37_02',
@@ -5316,7 +5276,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: '۳۷ سال رادیو ایران (فارس)',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_radioIran37Cd4Base/02.mp3',
+    url: '$_radioIran37Cd4Base/02%20-%20Aref%20-%20Shahre%20Sokoot.mp3',
   ),
   GolhaTrack(
     id: 'radio_fars_37_03',
@@ -5326,7 +5286,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: '۳۷ سال رادیو ایران (فارس)',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_radioIran37Cd4Base/03.mp3',
+    url: '$_radioIran37Cd4Base/03%20-%20Mahasti%20-%20Anke%20Delam.mp3',
   ),
   GolhaTrack(
     id: 'radio_fars_37_04',
@@ -5336,7 +5296,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: '۳۷ سال رادیو ایران (فارس)',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_radioIran37Cd4Base/04.mp3',
+    url: '$_radioIran37Cd4Base/04%20-%20Vafayi%20-%20Setareye%20Bakht.mp3',
   ),
   GolhaTrack(
     id: 'radio_fars_37_05',
@@ -5346,7 +5306,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: '۳۷ سال رادیو ایران (فارس)',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_radioIran37Cd4Base/05.mp3',
+    url: '$_radioIran37Cd4Base/05%20-%20Giti%20-%20Taebir.mp3',
   ),
   GolhaTrack(
     id: 'radio_fars_37_06',
@@ -5356,7 +5316,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: '۳۷ سال رادیو ایران (فارس)',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_radioIran37Cd4Base/06.mp3',
+    url: '$_radioIran37Cd4Base/06%20-%20Shajarian%20-%20Chashme%20Narges.mp3',
   ),
   GolhaTrack(
     id: 'radio_fars_37_07',
@@ -5366,7 +5326,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: '۳۷ سال رادیو ایران (فارس)',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_radioIran37Cd4Base/07.mp3',
+    url: '$_radioIran37Cd4Base/07%20-%20Hayede%20-%20Azadeh.mp3',
   ),
   GolhaTrack(
     id: 'radio_fars_37_08',
@@ -5376,47 +5336,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: '۳۷ سال رادیو ایران (فارس)',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_radioIran37Cd4Base/08.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_fars_37_09',
-    title: 'موسیقی فارس رادیو ایران — قطعه ۰۹',
-    modeOrAvaz: '۳۷ سال رادیو ایران • موسیقی فارس',
-    categoryTag: 'فارس',
-    albumName: '۳۷ سال رادیو ایران (فارس)',
-    singers: ['آرشیو رادیو'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_radioIran37Cd4Base/09.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_fars_37_10',
-    title: 'موسیقی فارس رادیو ایران — قطعه ۱۰',
-    modeOrAvaz: '۳۷ سال رادیو ایران • موسیقی فارس',
-    categoryTag: 'فارس',
-    albumName: '۳۷ سال رادیو ایران (فارس)',
-    singers: ['آرشیو رادیو'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_radioIran37Cd4Base/10.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_fars_37_11',
-    title: 'موسیقی فارس رادیو ایران — قطعه ۱۱',
-    modeOrAvaz: '۳۷ سال رادیو ایران • موسیقی فارس',
-    categoryTag: 'فارس',
-    albumName: '۳۷ سال رادیو ایران (فارس)',
-    singers: ['آرشیو رادیو'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_radioIran37Cd4Base/11.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_fars_37_12',
-    title: 'موسیقی فارس رادیو ایران — قطعه ۱۲',
-    modeOrAvaz: '۳۷ سال رادیو ایران • موسیقی فارس',
-    categoryTag: 'فارس',
-    albumName: '۳۷ سال رادیو ایران (فارس)',
-    singers: ['آرشیو رادیو'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_radioIran37Cd4Base/12.mp3',
+    url: '$_radioIran37Cd4Base/08%20-%20Nader%20Golchin%20-%20Morghe%20Sahar.mp3',
   ),
   GolhaTrack(
     id: 'radio_marzieh_01',
@@ -5426,7 +5346,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو مرضیه',
     singers: ['مرضیه'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_marziehArchiveBase/01.mp3',
+    url: '$_marziehArchiveBase/Track%20%201.mp3',
   ),
   GolhaTrack(
     id: 'radio_marzieh_02',
@@ -5436,7 +5356,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو مرضیه',
     singers: ['مرضیه'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_marziehArchiveBase/02.mp3',
+    url: '$_marziehArchiveBase/Track%20%202.mp3',
   ),
   GolhaTrack(
     id: 'radio_marzieh_03',
@@ -5446,7 +5366,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو مرضیه',
     singers: ['مرضیه'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_marziehArchiveBase/03.mp3',
+    url: '$_marziehArchiveBase/Track%20%203.mp3',
   ),
   GolhaTrack(
     id: 'radio_marzieh_04',
@@ -5456,7 +5376,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو مرضیه',
     singers: ['مرضیه'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_marziehArchiveBase/04.mp3',
+    url: '$_marziehArchiveBase/Track%20%204.mp3',
   ),
   GolhaTrack(
     id: 'radio_marzieh_05',
@@ -5466,7 +5386,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو مرضیه',
     singers: ['مرضیه'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_marziehArchiveBase/05.mp3',
+    url: '$_marziehArchiveBase/Track%20%205.mp3',
   ),
   GolhaTrack(
     id: 'radio_marzieh_06',
@@ -5476,27 +5396,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'آرشیو مرضیه',
     singers: ['مرضیه'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_marziehArchiveBase/06.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_marzieh_07',
-    title: 'مرضیه — آواز و تصنیف سنتی ۰۷',
-    modeOrAvaz: 'آرشیو مرضیه • آواز',
-    categoryTag: 'آواز',
-    albumName: 'آرشیو مرضیه',
-    singers: ['مرضیه'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_marziehArchiveBase/07.mp3',
-  ),
-  GolhaTrack(
-    id: 'radio_marzieh_08',
-    title: 'مرضیه — آواز و تصنیف سنتی ۰۸',
-    modeOrAvaz: 'آرشیو مرضیه • آواز',
-    categoryTag: 'آواز',
-    albumName: 'آرشیو مرضیه',
-    singers: ['مرضیه'],
-    description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_marziehArchiveBase/08.mp3',
+    url: '$_marziehArchiveBase/Track%20%206.mp3',
   ),
   GolhaTrack(
     id: 'radio_fifty7_01',
@@ -5606,7 +5506,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'پنجاه سال موسیقی ایرانی ۱',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_fiftyYears1ArchiveBase/Track01.mp3',
+    url: '$_fiftyYears1ArchiveBase/Track1.mp3',
   ),
   GolhaTrack(
     id: 'radio_fifty1_02',
@@ -5616,7 +5516,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'پنجاه سال موسیقی ایرانی ۱',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_fiftyYears1ArchiveBase/Track02.mp3',
+    url: '$_fiftyYears1ArchiveBase/Track2.mp3',
   ),
   GolhaTrack(
     id: 'radio_fifty1_03',
@@ -5626,7 +5526,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'پنجاه سال موسیقی ایرانی ۱',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_fiftyYears1ArchiveBase/Track03.mp3',
+    url: '$_fiftyYears1ArchiveBase/Track3.mp3',
   ),
   GolhaTrack(
     id: 'radio_fifty1_04',
@@ -5636,7 +5536,7 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
     albumName: 'پنجاه سال موسیقی ایرانی ۱',
     singers: ['آرشیو رادیو'],
     description: 'پخش آنلاین موسیقی سنتی ایرانی',
-    url: '$_fiftyYears1ArchiveBase/Track04.mp3',
+    url: '$_fiftyYears1ArchiveBase/Track4.mp3',
   ),
   GolhaTrack(
     id: 'radio_hayedeh_satar_01',
