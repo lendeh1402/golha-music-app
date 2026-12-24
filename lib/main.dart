@@ -7085,7 +7085,7 @@ class _GolhaAppState extends State<GolhaApp> {
                   IconButton(onPressed: () => unawaited(_audioHandler.skipToPrevious()),
                     icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 29)),
                   SizedBox(
-                    width: 112,
+                    width: 84,
                     height: 52,
                     child: Stack(
                       alignment: Alignment.center,
@@ -7094,7 +7094,7 @@ class _GolhaAppState extends State<GolhaApp> {
                           child: GolhaLightVisualizer(
                             isPlaying: playing,
                             theme: _visualizerTheme,
-                            barCount: 18,
+                            barCount: 14,
                             height: 50,
                           ),
                         ),
