@@ -427,20 +427,16 @@ Future<String> _resolveArchiveAudioUrl(String originalUrl) async {
   final markerIndex = segments.indexWhere(
     (part) => part == 'items' || part == 'download',
   );
-  if (markerIndex < 0 || markerIndex + 1 >= segments.length) {
-    return originalUrl;
-  }
+  if (markerIndex < 0 || markerIndex + 1 >= segments.length) return originalUrl;
   final identifier = segments[markerIndex + 1];
   if (identifier.isEmpty) return originalUrl;
   final requestedName = segments.isNotEmpty ? segments.last : '';
   try {
     final filesFuture = _archiveAudioFilesCache.putIfAbsent(identifier, () async {
       final metadataUri = Uri.https('archive.org', '/metadata/$identifier');
-      final response = await http.get(metadataUri).timeout(
-        const Duration(seconds: 18),
-      );
+      final response = await http.get(metadataUri).timeout(const Duration(seconds: 18));
       if (response.statusCode != 200) {
-        throw HttpException('Archive metadata HTTP ' + response.statusCode.toString());
+        throw HttpException('Archive metadata HTTP ${response.statusCode}');
       }
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is! Map || decoded['files'] is! List) {
@@ -452,22 +448,28 @@ Future<String> _resolveArchiveAudioUrl(String originalUrl) async {
           .where((name) => name.toLowerCase().endsWith('.mp3'))
           .toList()
         ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-      if (names.isEmpty) {
-        throw const FormatException('No MP3 files in Archive.org item');
-      }
+      if (names.isEmpty) throw const FormatException('No MP3 files in Archive.org item');
       return names;
     });
     final names = await filesFuture;
-    if (names.isEmpty) return originalUrl;
-    final exact = names.where((name) =>
-      name.split('/').last.toLowerCase() == requestedName.toLowerCase(),
-    );
+    final exact = names.where((name) => name.split('/').last.toLowerCase() == requestedName.toLowerCase());
     String selected;
     if (exact.isNotEmpty) {
       selected = exact.first;
     } else {
-      final match = RegExp(r'^0*(\d+)\.mp3
-
+      final lowerName = requestedName.toLowerCase();
+      final stem = lowerName.endsWith('.mp3') ? lowerName.substring(0, lowerName.length - 4) : '';
+      final ordinal = int.tryParse(stem);
+      if (ordinal == null || ordinal < 1 || ordinal > names.length) return originalUrl;
+      selected = names[ordinal - 1];
+    }
+    final encodedPath = selected.split('/').map(Uri.encodeComponent).join('/');
+    return 'https://archive.org/download/$identifier/$encodedPath';
+  } catch (_) {
+    _archiveAudioFilesCache.remove(identifier);
+    return originalUrl;
+  }
+}
 // برنامه‌های گل‌های رنگارنگ (آذر — ۱۴ قطعه یکتا)
 const List<GolhaTrack> _golhaRangarangAzarTracks = [
   GolhaTrack(
