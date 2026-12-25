@@ -38,6 +38,21 @@ String _formatDuration(Duration d) {
   return '$minutes:$seconds';
 }
 
+Future<bool> _looksLikeMp3File(File file) async {
+  final handle = await file.open(mode: FileMode.read);
+  try {
+    final header = await handle.read(4);
+    if (header.length < 2) return false;
+    // MP3 files normally begin with an ID3 tag or an MPEG audio frame sync.
+    final hasId3Tag = header.length >= 3 &&
+        header[0] == 0x49 && header[1] == 0x44 && header[2] == 0x33;
+    final hasMpegFrameSync = header[0] == 0xFF && (header[1] & 0xE0) == 0xE0;
+    return hasId3Tag || hasMpegFrameSync;
+  } finally {
+    await handle.close();
+  }
+}
+
 bool _looksLikeLatin(String text) {
   final trimmed = text.trim();
   if (trimmed.isEmpty) return false;
@@ -6760,17 +6775,30 @@ class _GolhaAppState extends State<GolhaApp> {
 
       final request = http.Request('GET', Uri.parse(track.url));
       final response = await client.send(request).timeout(const Duration(seconds: 45));
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw HttpException('HTTP ${response.statusCode}');
+      // A 206 response is a partial range, not a complete track. We do not
+      // request ranges here, so only a normal full-file response is accepted.
+      if (response.statusCode != 200) {
+        throw HttpException('پاسخ نامعتبر سرور: HTTP ${response.statusCode}');
+      }
+      final contentType = response.headers['content-type']
+          ?.split(';')
+          .first
+          .trim()
+          .toLowerCase();
+      if (contentType != null &&
+          (contentType.startsWith('text/') ||
+              contentType.contains('json') ||
+              contentType.contains('html') ||
+              contentType.contains('xml'))) {
+        throw const FormatException('سرور به‌جای فایل صوتی، صفحه خطا ارسال کرده است');
       }
 
       final sink = tempFile.openWrite();
       var receivedBytes = 0;
       var lastReportedBytes = 0;
       try {
-        // A stalled response stream must not leave the download hanging forever.
-        // The timeout is an idle timeout (time between chunks), not a total download limit,
-        // so slow connections can continue as long as data keeps arriving.
+        // This is an idle timeout, not a total download limit: slow but
+        // continuously progressing connections remain supported.
         final downloadStream = response.stream.timeout(
           const Duration(seconds: 75),
           onTimeout: (sink) {
@@ -6781,8 +6809,10 @@ class _GolhaAppState extends State<GolhaApp> {
         await for (final chunk in downloadStream) {
           sink.add(chunk);
           receivedBytes += chunk.length;
-          if (response.contentLength != null && response.contentLength! > 0 &&
-              (receivedBytes - lastReportedBytes >= 256 * 1024 || receivedBytes == response.contentLength)) {
+          if (response.contentLength != null &&
+              response.contentLength! > 0 &&
+              (receivedBytes - lastReportedBytes >= 256 * 1024 ||
+                  receivedBytes == response.contentLength)) {
             lastReportedBytes = receivedBytes;
             if (mounted) {
               setState(() => _downloadProgress[track.id] =
@@ -6793,17 +6823,21 @@ class _GolhaAppState extends State<GolhaApp> {
       } finally {
         await sink.close();
       }
-      if (response.contentLength != null && response.contentLength! > 0 &&
+
+      if (response.contentLength != null &&
+          response.contentLength! > 0 &&
           receivedBytes != response.contentLength) {
         throw const FileSystemException('دانلود ناقص است؛ دوباره تلاش کنید');
       }
-
-      if (!tempFile.existsSync() || tempFile.lengthSync() == 0) {
+      if (!await tempFile.exists() || await tempFile.length() == 0) {
         throw const FileSystemException('فایل دانلودشده خالی است');
       }
+      if (!await _looksLikeMp3File(tempFile)) {
+        throw const FormatException('فایل دریافتی ساختار معتبر MP3 ندارد؛ فایل ذخیره نشد');
+      }
 
-      // Publish atomically into the shared Music/Golha folder. The previous
-      // public copy is retained until MediaStore confirms the new copy.
+      // Android publishes through MediaStore's pending state and verifies the
+      // final entry. The existing public copy is retained until that succeeds.
       final publishedUri = await _golhaStorage.invokeMethod<String>('save', {
         'id': track.id,
         'sourcePath': tempFile.path,
@@ -6815,7 +6849,7 @@ class _GolhaAppState extends State<GolhaApp> {
       setState(() => _downloadedPaths[track.id] = publishedUri);
       _showMessage('دانلود شد و در پوشه Music/Golha ذخیره شد: ${track.title}');
     } catch (e) {
-      if (tempFile != null && tempFile.existsSync()) {
+      if (tempFile != null && await tempFile.exists()) {
         try {
           await tempFile.delete();
         } catch (_) {}
@@ -6823,8 +6857,10 @@ class _GolhaAppState extends State<GolhaApp> {
       _showMessage('خطا در دانلود: $e');
     } finally {
       client.close();
-      if (tempFile != null && tempFile.existsSync()) {
-        try { await tempFile.delete(); } catch (_) {}
+      if (tempFile != null && await tempFile.exists()) {
+        try {
+          await tempFile.delete();
+        } catch (_) {}
       }
       if (mounted) {
         setState(() {
