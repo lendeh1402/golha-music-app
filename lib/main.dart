@@ -5988,11 +5988,21 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     }
 
     Object? lastError;
-    for (var attempt = 0; attempt < 2; attempt++) {
+    // Give unstable mobile connections several chances to establish the stream.
+    // Backoff avoids hammering the host while still keeping recovery responsive.
+    const retryDelays = <Duration>[
+      Duration(milliseconds: 700),
+      Duration(milliseconds: 1500),
+    ];
+    for (var attempt = 0; attempt < 3; attempt++) {
       try {
         if (attempt > 0) {
-          await _player.stop();
-          await Future<void>.delayed(const Duration(milliseconds: 700));
+          try {
+            await _player.stop();
+          } catch (_) {
+            // A failed previous source should not prevent the next attempt.
+          }
+          await Future<void>.delayed(retryDelays[attempt - 1]);
         }
         await _player.setAudioSource(AudioSource.uri(uri));
         return;
@@ -6000,7 +6010,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
         lastError = error;
       }
     }
-    throw lastError ?? StateError('Unable to load audio source');
+    throw lastError ?? StateError('Unable to load audio source after retries');
   }
 
   Future<void> playTrackAtIndex(int index, {String? localPath}) async {
