@@ -5838,7 +5838,16 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
           result == ConnectivityResult.vpn ||
           result == ConnectivityResult.other);
       if (hasNetwork && _wantsPlayback) {
-        unawaited(_recoverFromPlaybackError(null, force: true));
+        final state = _player.playerState;
+        final playbackStalled = !_player.playing ||
+            state.processingState == ProcessingState.buffering ||
+            DateTime.now().difference(_lastPositionAdvanceAt) >=
+                const Duration(seconds: 8);
+        // A Wi-Fi/mobile handoff must not interrupt a healthy stream.
+        // Recover only when playback actually appears stalled.
+        if (playbackStalled) {
+          unawaited(_recoverFromPlaybackError(null, force: true));
+        }
       }
     });
     _audioSessionSub = _player.androidAudioSessionIdStream.listen((id) {
@@ -5977,6 +5986,46 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
         // A missed checkpoint must not interrupt playback.
       }
     });
+  }
+
+  Future<void> persistPlaybackCheckpoint() async {
+    _resumePositionSaveTimer?.cancel();
+    _resumePositionSaveTimer = null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (_wantsPlayback) {
+        await prefs.setInt(
+          _resumePositionPreferenceKey,
+          _player.position.inMilliseconds,
+        );
+      }
+      await _persistQueue();
+    } catch (_) {
+      // Lifecycle callbacks are best-effort and must never interrupt audio.
+    }
+  }
+
+  Future<void> handleAppResumed() async {
+    if (!_wantsPlayback || _player.playing || _isTransitioning ||
+        _recoveringPlaybackError ||
+        _currentIndex < 0 || _currentIndex >= _tracks.length) {
+      return;
+    }
+
+    if (_player.audioSource == null ||
+        _player.processingState == ProcessingState.idle) {
+      await resumePersistedPlayback();
+      return;
+    }
+
+    // Keep the already loaded source and its exact position when Android
+    // merely paused the player during a brief app/background transition.
+    unawaited(_player.play().catchError((Object playError) {
+      unawaited(_recoverFromPlaybackError(
+        playError is PlayerException ? playError : null,
+        force: true,
+      ));
+    }));
   }
 
   Future<void> resumePersistedPlayback() async {
@@ -6441,7 +6490,7 @@ class GolhaApp extends StatefulWidget {
   State<GolhaApp> createState() => _GolhaAppState();
 }
 
-class _GolhaAppState extends State<GolhaApp> {
+class _GolhaAppState extends State<GolhaApp> with WidgetsBindingObserver {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   BuildContext get _overlayContext => _navigatorKey.currentState?.overlay?.context ?? context;
   final TextEditingController _searchController = TextEditingController();
@@ -6838,6 +6887,7 @@ class _GolhaAppState extends State<GolhaApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final handler = _audioHandler;
     if (handler is GolhaAudioHandler) {
       handler.localPathResolver = (track) => _downloadedPaths[track.id];
@@ -6846,7 +6896,21 @@ class _GolhaAppState extends State<GolhaApp> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final handler = _audioHandler;
+    if (handler is! GolhaAudioHandler) return;
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      unawaited(handler.persistPlaybackCheckpoint());
+    } else if (state == AppLifecycleState.resumed) {
+      unawaited(handler.handleAppResumed());
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _sleepTimer?.cancel();
     _searchController.dispose();
     final handler = _audioHandler;
