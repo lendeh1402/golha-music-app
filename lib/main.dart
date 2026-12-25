@@ -5963,13 +5963,16 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   }
 
   void _scheduleResumePositionSave(Duration position) {
-    if (!_wantsPlayback) return;
-    _resumePositionSaveTimer?.cancel();
+    if (!_wantsPlayback || _resumePositionSaveTimer?.isActive == true) return;
     _resumePositionSaveTimer = Timer(const Duration(seconds: 4), () async {
+      _resumePositionSaveTimer = null;
       if (!_wantsPlayback) return;
       try {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setInt(_resumePositionPreferenceKey, position.inMilliseconds);
+        await prefs.setInt(
+          _resumePositionPreferenceKey,
+          _player.position.inMilliseconds,
+        );
       } catch (_) {
         // A missed checkpoint must not interrupt playback.
       }
