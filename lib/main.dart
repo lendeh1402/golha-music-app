@@ -216,7 +216,7 @@ class _GolhaCircularHaloPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = min(size.width, size.height) * 0.345;
+    final radius = min(size.width, size.height) * 0.32;
     final gold = theme == GolhaVisualizerTheme.emeraldTurquoise
         ? const Color(0xFF22D3EE)
         : theme == GolhaVisualizerTheme.warmNight
@@ -225,27 +225,31 @@ class _GolhaCircularHaloPainter extends CustomPainter {
     final cyan = theme == GolhaVisualizerTheme.emeraldTurquoise
         ? const Color(0xFF10B981)
         : const Color(0xFF22D3EE);
+    final glow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = isPlaying ? 7 : 3
+      ..color = gold.withValues(alpha: isPlaying ? 0.24 : 0.10)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+    canvas.drawCircle(center, radius, glow);
     final ringPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = isPlaying ? 3.2 : 2.2
-      ..color = gold.withValues(alpha: isPlaying ? 0.98 : 0.62)
-      ..maskFilter = isPlaying ? const MaskFilter.blur(BlurStyle.normal, 5) : null;
+      ..strokeWidth = isPlaying ? 2.8 : 1.8
+      ..color = gold.withValues(alpha: isPlaying ? 1.0 : 0.58);
     canvas.drawCircle(center, radius, ringPaint);
-    final count = 64;
+    final count = 48;
     for (var i = 0; i < count; i++) {
       final level = isPlaying && levels.isNotEmpty
-          ? levels[i % levels.length].clamp(0.12, 1.0).toDouble()
-          : 0.12;
+          ? levels[i % levels.length].clamp(0.08, 1.0).toDouble()
+          : 0.08;
       final angle = (2 * pi * i / count) - pi / 2;
-      final inner = radius + 13;
-      final outer = inner + (isPlaying ? 5 + level * 18 : 5);
+      final inner = radius + 7;
+      final outer = inner + (isPlaying ? 3 + level * 7 : 2);
       final p1 = Offset(center.dx + cos(angle) * inner, center.dy + sin(angle) * inner);
       final p2 = Offset(center.dx + cos(angle) * outer, center.dy + sin(angle) * outer);
       final paint = Paint()
-        ..color = Color.lerp(gold, cyan, i / count)!.withValues(alpha: isPlaying ? 1.0 : 0.72)
-        ..strokeWidth = isPlaying ? 3.4 : 2.8
-        ..strokeCap = StrokeCap.round
-        ..maskFilter = isPlaying ? const MaskFilter.blur(BlurStyle.normal, 2) : null;
+        ..color = Color.lerp(gold, cyan, i / count)!.withValues(alpha: isPlaying ? 0.96 : 0.48)
+        ..strokeWidth = isPlaying ? 2.6 : 1.8
+        ..strokeCap = StrokeCap.round;
       canvas.drawLine(p1, p2, paint);
     }
   }
@@ -5719,6 +5723,9 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     }
   }
 
+  Stream<double> get volumeStream => _player.volumeStream;
+  Future<void> setVolume(double value) => _player.setVolume(value.clamp(0.0, 1.0));
+
   GolhaAudioHandler() {
     queue.add(_tracks.map(_trackToMediaItem).toList());
     _playerStateSub = _player.playerStateStream.listen((state) {
@@ -7416,23 +7423,57 @@ class _GolhaAppState extends State<GolhaApp> {
                     ),
                   ),
                 ),
+                StreamBuilder<double>(
+                  stream: (_audioHandler as GolhaAudioHandler).volumeStream,
+                  initialData: 0.8,
+                  builder: (context, volumeSnap) {
+                    final volume = (volumeSnap.data ?? 0.8).clamp(0.0, 1.0);
+                    return Row(children: [
+                      const Icon(Icons.volume_down_rounded, color: Color(0xFFD9B45D), size: 19),
+                      Expanded(
+                        child: SliderTheme(
+                          data: SliderTheme.of(context).copyWith(
+                            trackHeight: 2,
+                            activeTrackColor: const Color(0xFFD9B45D),
+                            inactiveTrackColor: Colors.white24,
+                            thumbColor: const Color(0xFFFFD978),
+                            overlayColor: const Color(0xFFD9B45D).withValues(alpha: .12),
+                          ),
+                          child: Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: Slider(
+                              value: volume,
+                              min: 0,
+                              max: 1,
+                              onChanged: (v) => unawaited(
+                                (_audioHandler as GolhaAudioHandler).setVolume(v)),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const Icon(Icons.volume_up_rounded, color: Color(0xFFD9B45D), size: 19),
+                      SizedBox(width: 4),
+                      Text('${(volume * 100).round()}%',
+                        style: const TextStyle(color: Colors.white60, fontSize: 10)),
+                    ]);
+                  },
+                ),
                 Row(children: [
                   Text(_formatDuration(dur), style: const TextStyle(color: Colors.white60, fontSize: 10)),
                   const Spacer(),
                   IconButton(onPressed: () => unawaited(_audioHandler.skipToPrevious()),
                     icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 29)),
                   SizedBox(
-                    width: 84,
-                    height: 52,
+                    width: 112,
+                    height: 112,
                     child: Stack(
+                      clipBehavior: Clip.none,
                       alignment: Alignment.center,
                       children: [
                         Positioned.fill(
-                          child: GolhaLightVisualizer(
+                          child: GolhaCircularAudioHalo(
                             isPlaying: playing,
                             theme: _visualizerTheme,
-                            barCount: 14,
-                            height: 50,
                           ),
                         ),
                         Container(
