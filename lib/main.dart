@@ -6186,75 +6186,81 @@ class _GolhaAppState extends State<GolhaApp> {
   }
 
   void _showSettingsOptions() {
+    if (!mounted) return;
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: const Color(0xFF14251D),
+      barrierColor: Colors.black54,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const ListTile(
-              title: Text('تنظیمات و ابزارهای پخش',
-                style: TextStyle(color: Color(0xFFF2D58E), fontWeight: FontWeight.bold)),
-              subtitle: Text('یکی از عملکردها را انتخاب کنید',
-                style: TextStyle(color: Color(0xFFB7C7BC))),
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.library_music_rounded, color: Color(0xFFE7CB8C)),
-              title: const Text('فهرست‌های پخش من', style: TextStyle(color: Colors.white)),
-              subtitle: Text('${_savedPlaylists.length} فهرست ذخیره‌شده',
-                style: const TextStyle(color: Colors.white54, fontSize: 11)),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                Future<void>.delayed(Duration.zero, () {
-                  if (mounted) _showPlaylists();
-                });
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.queue_music_rounded, color: Color(0xFFE7CB8C)),
-              title: const Text('صف پخش', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                Future<void>.delayed(Duration.zero, () {
-                  if (mounted) _showPlaybackQueue();
-                });
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.bedtime_outlined, color: Color(0xFFE7CB8C)),
-              title: const Text('انتخاب زمان تایمر خواب', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                Future<void>.delayed(Duration.zero, () {
-                  if (mounted) _showSleepTimerOptions();
-                });
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.repeat_rounded, color: Color(0xFFE7CB8C)),
-              title: const Text('تغییر حالت پخش: ترتیبی / تصادفی / تکرار صف / تکرار قطعه',
-                style: TextStyle(color: Colors.white)),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                unawaited(_cyclePlaybackMode());
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.auto_awesome, color: Color(0xFFE7CB8C)),
-              title: const Text('جلوه‌های بصری', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                Future<void>.delayed(Duration.zero, () {
-                  if (mounted) _showVisualizerOptions();
-                });
-              },
-            ),
-          ],
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ListTile(
+                title: Text('تنظیمات و ابزارهای پخش',
+                  style: TextStyle(color: Color(0xFFF2D58E), fontWeight: FontWeight.bold)),
+                subtitle: Text('یکی از عملکردها را انتخاب کنید',
+                  style: TextStyle(color: Color(0xFFB7C7BC))),
+              ),
+              ListTile(
+                leading: const Icon(Icons.library_music_rounded, color: Color(0xFFE7CB8C)),
+                title: const Text('فهرست‌های پخش من', style: TextStyle(color: Colors.white)),
+                subtitle: Text('${_savedPlaylists.length} فهرست ذخیره‌شده',
+                  style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                onTap: () {
+                  Navigator.of(sheetContext, rootNavigator: true).pop();
+                  Future<void>.delayed(const Duration(milliseconds: 180), () {
+                    if (mounted) _showPlaylists();
+                  });
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.queue_music_rounded, color: Color(0xFFE7CB8C)),
+                title: const Text('صف پخش', style: TextStyle(color: Colors.white)),
+                onTap: () {
+                  Navigator.of(sheetContext, rootNavigator: true).pop();
+                  Future<void>.delayed(const Duration(milliseconds: 180), () {
+                    if (mounted) _showPlaybackQueue();
+                  });
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.bedtime_outlined, color: Color(0xFFE7CB8C)),
+                title: const Text('انتخاب زمان تایمر خواب', style: TextStyle(color: Colors.white)),
+                onTap: () {
+                  Navigator.of(sheetContext, rootNavigator: true).pop();
+                  Future<void>.delayed(const Duration(milliseconds: 180), () {
+                    if (mounted) _showSleepTimerOptions();
+                  });
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.repeat_rounded, color: Color(0xFFE7CB8C)),
+                title: const Text('تغییر حالت پخش: ترتیبی / تصادفی / تکرار صف / تکرار قطعه',
+                  style: TextStyle(color: Colors.white)),
+                onTap: () {
+                  Navigator.of(sheetContext, rootNavigator: true).pop();
+                  unawaited(_cyclePlaybackMode());
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.auto_awesome, color: Color(0xFFE7CB8C)),
+                title: const Text('جلوه‌های بصری', style: TextStyle(color: Colors.white)),
+                onTap: () {
+                  Navigator.of(sheetContext, rootNavigator: true).pop();
+                  Future<void>.delayed(const Duration(milliseconds: 180), () {
+                    if (mounted) _showVisualizerOptions();
+                  });
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -7527,7 +7533,7 @@ class _GolhaAppState extends State<GolhaApp> {
             IconButton(
               tooltip: 'تنظیمات پخش',
               icon: const Icon(Icons.tune_rounded, color: Color(0xFFE7CB8C)),
-              onPressed: _showSettingsOptions,
+              onPressed: () => _showSettingsOptions(),
             ),
           ],
         ),
