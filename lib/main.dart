@@ -5707,6 +5707,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
           MediaControl.skipToPrevious,
           if (playing) MediaControl.pause else MediaControl.play,
           MediaControl.skipToNext,
+          MediaControl.stop,
         ],
         systemActions: const {
           MediaAction.seek,
@@ -6186,35 +6187,25 @@ class _GolhaAppState extends State<GolhaApp> {
 
   void _showSettingsOptions() {
     if (!mounted) return;
-    showModalBottomSheet<void>(
+    showDialog<void>(
       context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xFF14251D),
-      barrierColor: Colors.black54,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 12),
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF14251D),
+        title: const Text('تنظیمات و ابزارهای پخش',
+          style: TextStyle(color: Color(0xFFF2D58E), fontWeight: FontWeight.bold)),
+        content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const ListTile(
-                title: Text('تنظیمات و ابزارهای پخش',
-                  style: TextStyle(color: Color(0xFFF2D58E), fontWeight: FontWeight.bold)),
-                subtitle: Text('یکی از عملکردها را انتخاب کنید',
-                  style: TextStyle(color: Color(0xFFB7C7BC))),
-              ),
               ListTile(
                 leading: const Icon(Icons.library_music_rounded, color: Color(0xFFE7CB8C)),
                 title: const Text('فهرست‌های پخش من', style: TextStyle(color: Colors.white)),
                 subtitle: Text('${_savedPlaylists.length} فهرست ذخیره‌شده',
                   style: const TextStyle(color: Colors.white54, fontSize: 11)),
                 onTap: () {
-                  Navigator.of(sheetContext, rootNavigator: true).pop();
-                  Future<void>.delayed(const Duration(milliseconds: 180), () {
+                  Navigator.of(dialogContext).pop();
+                  Future<void>.delayed(const Duration(milliseconds: 120), () {
                     if (mounted) _showPlaylists();
                   });
                 },
@@ -6223,28 +6214,27 @@ class _GolhaAppState extends State<GolhaApp> {
                 leading: const Icon(Icons.queue_music_rounded, color: Color(0xFFE7CB8C)),
                 title: const Text('صف پخش', style: TextStyle(color: Colors.white)),
                 onTap: () {
-                  Navigator.of(sheetContext, rootNavigator: true).pop();
-                  Future<void>.delayed(const Duration(milliseconds: 180), () {
+                  Navigator.of(dialogContext).pop();
+                  Future<void>.delayed(const Duration(milliseconds: 120), () {
                     if (mounted) _showPlaybackQueue();
                   });
                 },
               ),
               ListTile(
                 leading: const Icon(Icons.bedtime_outlined, color: Color(0xFFE7CB8C)),
-                title: const Text('انتخاب زمان تایمر خواب', style: TextStyle(color: Colors.white)),
+                title: const Text('تایمر خواب', style: TextStyle(color: Colors.white)),
                 onTap: () {
-                  Navigator.of(sheetContext, rootNavigator: true).pop();
-                  Future<void>.delayed(const Duration(milliseconds: 180), () {
+                  Navigator.of(dialogContext).pop();
+                  Future<void>.delayed(const Duration(milliseconds: 120), () {
                     if (mounted) _showSleepTimerOptions();
                   });
                 },
               ),
               ListTile(
                 leading: const Icon(Icons.repeat_rounded, color: Color(0xFFE7CB8C)),
-                title: const Text('تغییر حالت پخش: ترتیبی / تصادفی / تکرار صف / تکرار قطعه',
-                  style: TextStyle(color: Colors.white)),
+                title: const Text('حالت پخش', style: TextStyle(color: Colors.white)),
                 onTap: () {
-                  Navigator.of(sheetContext, rootNavigator: true).pop();
+                  Navigator.of(dialogContext).pop();
                   unawaited(_cyclePlaybackMode());
                 },
               ),
@@ -6252,8 +6242,8 @@ class _GolhaAppState extends State<GolhaApp> {
                 leading: const Icon(Icons.auto_awesome, color: Color(0xFFE7CB8C)),
                 title: const Text('جلوه‌های بصری', style: TextStyle(color: Colors.white)),
                 onTap: () {
-                  Navigator.of(sheetContext, rootNavigator: true).pop();
-                  Future<void>.delayed(const Duration(milliseconds: 180), () {
+                  Navigator.of(dialogContext).pop();
+                  Future<void>.delayed(const Duration(milliseconds: 120), () {
                     if (mounted) _showVisualizerOptions();
                   });
                 },
@@ -7103,8 +7093,9 @@ class _GolhaAppState extends State<GolhaApp> {
                         ),
                         SizedBox(
                           width: 142,
-                          height: 64,
+                          height: 92,
                           child: Stack(
+                            clipBehavior: Clip.none,
                             alignment: Alignment.center,
                             children: [
                               Positioned.fill(
@@ -7117,8 +7108,8 @@ class _GolhaAppState extends State<GolhaApp> {
                               ),
                               AnimatedContainer(
                                 duration: const Duration(milliseconds: 260),
-                                width: playing ? 78 : 70,
-                                height: playing ? 78 : 70,
+                                width: playing ? 88 : 82,
+                                height: playing ? 88 : 82,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
@@ -7129,13 +7120,13 @@ class _GolhaAppState extends State<GolhaApp> {
                                       ? [
                                           BoxShadow(
                                             color: const Color(0xFFFFC94A).withValues(alpha: 0.48),
-                                            blurRadius: 22,
-                                            spreadRadius: 5,
+                                            blurRadius: 28,
+                                            spreadRadius: 7,
                                           ),
                                           BoxShadow(
                                             color: const Color(0xFF22D3EE).withValues(alpha: 0.20),
-                                            blurRadius: 34,
-                                            spreadRadius: 9,
+                                            blurRadius: 42,
+                                            spreadRadius: 12,
                                           ),
                                         ]
                                       : const [],
