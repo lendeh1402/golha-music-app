@@ -33,3 +33,4 @@ flutter_launcher_icons:
   image_path: "assets/app_icon.png"
   adaptive_icon_background: "#120F00"
   adaptive_icon_foreground: "assets/app_icon.png"
+# Build 44: automatic playback error recovery
