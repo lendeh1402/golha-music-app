@@ -5724,7 +5724,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   }
 
   Stream<double> get volumeStream => _player.volumeStream;
-  Future<void> setVolume(double value) => _player.setVolume(value.clamp(0.0, 1.0));
+  Future<void> setVolume(double value) => _player.setVolume(value.clamp(0.0, 1.0).toDouble());
 
   GolhaAudioHandler() {
     queue.add(_tracks.map(_trackToMediaItem).toList());
@@ -7429,7 +7429,7 @@ class _GolhaAppState extends State<GolhaApp> {
                   stream: (_audioHandler as GolhaAudioHandler).volumeStream,
                   initialData: 0.8,
                   builder: (context, volumeSnap) {
-                    final volume = (volumeSnap.data ?? 0.8).clamp(0.0, 1.0);
+                    final volume = (volumeSnap.data ?? 0.8).clamp(0.0, 1.0).toDouble();
                     return Row(children: [
                       const Icon(Icons.volume_down_rounded, color: Color(0xFFD9B45D), size: 19),
                       Expanded(
