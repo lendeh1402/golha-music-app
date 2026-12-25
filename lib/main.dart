@@ -5707,7 +5707,6 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
           MediaControl.skipToPrevious,
           if (playing) MediaControl.pause else MediaControl.play,
           MediaControl.skipToNext,
-          MediaControl.stop,
         ],
         systemActions: const {
           MediaAction.seek,
@@ -7116,23 +7115,51 @@ class _GolhaAppState extends State<GolhaApp> {
                                   height: 60,
                                 ),
                               ),
-                              Container(
-                                width: 64,
-                                height: 64,
-                                decoration: const BoxDecoration(
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 260),
+                                width: playing ? 78 : 70,
+                                height: playing ? 78 : 70,
+                                decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  gradient: LinearGradient(colors: [
-                                    Color(0xFFFFE6A3), Color(0xFFD9B45D),
-                                  ]),
-                                ),
-                                child: IconButton(
-                                  onPressed: () => unawaited(
-                                    playing ? _audioHandler.pause() : _audioHandler.play(),
+                                  border: Border.all(
+                                    color: const Color(0xFFFFD978).withValues(alpha: playing ? 0.88 : 0.28),
+                                    width: playing ? 3 : 1.5,
                                   ),
-                                  icon: Icon(
-                                    playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                                    color: const Color(0xFF17251F),
-                                    size: 42,
+                                  boxShadow: playing
+                                      ? [
+                                          BoxShadow(
+                                            color: const Color(0xFFFFC94A).withValues(alpha: 0.48),
+                                            blurRadius: 22,
+                                            spreadRadius: 5,
+                                          ),
+                                          BoxShadow(
+                                            color: const Color(0xFF22D3EE).withValues(alpha: 0.20),
+                                            blurRadius: 34,
+                                            spreadRadius: 9,
+                                          ),
+                                        ]
+                                      : const [],
+                                ),
+                                child: Center(
+                                  child: Container(
+                                    width: 64,
+                                    height: 64,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: LinearGradient(colors: [
+                                        Color(0xFFFFE6A3), Color(0xFFD9B45D),
+                                      ]),
+                                    ),
+                                    child: IconButton(
+                                      onPressed: () => unawaited(
+                                        playing ? _audioHandler.pause() : _audioHandler.play(),
+                                      ),
+                                      icon: Icon(
+                                        playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                                        color: const Color(0xFF17251F),
+                                        size: 42,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
