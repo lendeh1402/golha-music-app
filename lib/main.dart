@@ -5733,6 +5733,9 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   StreamSubscription<Duration?>? _durationSub;
   StreamSubscription<Duration>? _positionSub;
   StreamSubscription<int?>? _audioSessionSub;
+  StreamSubscription<PlayerException>? _playerErrorSub;
+  bool _recoveringPlaybackError = false;
+  DateTime? _lastPlaybackRecoveryAt;
   int? _visualizerSessionId;
   bool _visualizerStartPending = false;
   bool _visualizerUnavailable = false;
@@ -5803,6 +5806,9 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
           unawaited(skipToNext());
         }
       }
+    });
+    _playerErrorSub = _player.errorStream.listen((error) {
+      unawaited(_recoverFromPlaybackError(error));
     });
     _audioSessionSub = _player.androidAudioSessionIdStream.listen((id) {
       _visualizerSessionId = id;
@@ -5995,6 +6001,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Future<void> _setTrackSourceWithFallback(
     GolhaTrack track, {
     String? localPath,
+    String? excludedSource,
   }) async {
     final resolvedLocalPath = localPath ?? localPathResolver?.call(track);
     if (resolvedLocalPath != null) {
@@ -6057,6 +6064,15 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       addCandidate(originalUri.replace(host: 'archive.org'));
     }
 
+    if (excludedSource != null) {
+      candidates.removeWhere((candidate) => candidate.toString() == excludedSource);
+      // If no alternate endpoint exists, retry the original once after a delay.
+      if (candidates.isEmpty) addCandidate(originalUri);
+    }
+    if (candidates.isEmpty) {
+      throw StateError('No usable audio source remains for this track');
+    }
+
     Object? lastError;
     const retryDelays = <Duration>[
       Duration(milliseconds: 500),
@@ -6103,6 +6119,51 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       }
     }
     throw lastError ?? StateError('Unable to load audio source after smart retries');
+  }
+
+  Future<void> _recoverFromPlaybackError(PlayerException error) async {
+    final now = DateTime.now();
+    if (_recoveringPlaybackError ||
+        _isTransitioning ||
+        (_lastPlaybackRecoveryAt != null &&
+            now.difference(_lastPlaybackRecoveryAt!) < const Duration(seconds: 15)) ||
+        _currentIndex < 0 ||
+        _currentIndex >= _tracks.length) {
+      return;
+    }
+
+    final track = _tracks[_currentIndex];
+    final uri = Uri.tryParse(track.url);
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) return;
+
+    _recoveringPlaybackError = true;
+    _lastPlaybackRecoveryAt = now;
+    final resumePosition = _player.position;
+    final shouldResume = _player.playing;
+    final failedSource = _preferredSourceByTrackId[track.id];
+
+    try {
+      await _player.stop();
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      await _setTrackSourceWithFallback(
+        track,
+        excludedSource: failedSource,
+      );
+      if (resumePosition > Duration.zero) {
+        final duration = _player.duration;
+        final safePosition = duration != null && resumePosition > duration
+            ? duration
+            : resumePosition;
+        await _player.seek(safePosition);
+      }
+      if (shouldResume) await _player.play();
+      _showMessage('ارتباط پخش بازیابی شد؛ ادامهٔ قطعه از موقعیت قبلی');
+    } catch (_) {
+      _showMessage('ارتباط این قطعه قطع شد؛ لطفاً اینترنت یا منبع صوتی را بررسی کنید.');
+    } finally {
+      _recoveringPlaybackError = false;
+      _broadcastState(_player.playerState);
+    }
   }
 
   Future<void> playTrackAtIndex(int index, {String? localPath}) async {
@@ -6195,6 +6256,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Future<void> disposeHandler() async {
     try { await _golhaVisualizerChannel.invokeMethod<bool>('stop'); } catch (_) {}
     await _audioSessionSub?.cancel();
+    await _playerErrorSub?.cancel();
     await _playerStateSub?.cancel();
     await _durationSub?.cancel();
     await _positionSub?.cancel();
