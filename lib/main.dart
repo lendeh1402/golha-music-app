@@ -227,23 +227,23 @@ class _GolhaCircularHaloPainter extends CustomPainter {
         : const Color(0xFF22D3EE);
     final ringPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = isPlaying ? 2.4 : 1.4
-      ..color = gold.withValues(alpha: isPlaying ? 0.78 : 0.24)
+      ..strokeWidth = isPlaying ? 3.2 : 2.2
+      ..color = gold.withValues(alpha: isPlaying ? 0.98 : 0.62)
       ..maskFilter = isPlaying ? const MaskFilter.blur(BlurStyle.normal, 5) : null;
     canvas.drawCircle(center, radius, ringPaint);
-    final count = 48;
+    final count = 64;
     for (var i = 0; i < count; i++) {
       final level = isPlaying && levels.isNotEmpty
-          ? levels[i % levels.length].clamp(0.04, 1.0).toDouble()
-          : 0.04;
+          ? levels[i % levels.length].clamp(0.12, 1.0).toDouble()
+          : 0.12;
       final angle = (2 * pi * i / count) - pi / 2;
-      final inner = radius + 3;
-      final outer = inner + (isPlaying ? 4 + level * 13 : 2);
+      final inner = radius + 13;
+      final outer = inner + (isPlaying ? 5 + level * 18 : 5);
       final p1 = Offset(center.dx + cos(angle) * inner, center.dy + sin(angle) * inner);
       final p2 = Offset(center.dx + cos(angle) * outer, center.dy + sin(angle) * outer);
       final paint = Paint()
-        ..color = Color.lerp(gold, cyan, i / count)!.withValues(alpha: isPlaying ? 0.95 : 0.22)
-        ..strokeWidth = 2.2
+        ..color = Color.lerp(gold, cyan, i / count)!.withValues(alpha: isPlaying ? 1.0 : 0.72)
+        ..strokeWidth = isPlaying ? 3.4 : 2.8
         ..strokeCap = StrokeCap.round
         ..maskFilter = isPlaying ? const MaskFilter.blur(BlurStyle.normal, 2) : null;
       canvas.drawLine(p1, p2, paint);
@@ -5779,9 +5779,12 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
           MediaControl.skipToPrevious,
           if (playing) MediaControl.pause else MediaControl.play,
           MediaControl.skipToNext,
-          MediaControl.stop,
         ],
         systemActions: const {
+          MediaAction.play,
+          MediaAction.pause,
+          MediaAction.skipToPrevious,
+          MediaAction.skipToNext,
           MediaAction.seek,
           MediaAction.seekForward,
           MediaAction.seekBackward,
@@ -7121,8 +7124,8 @@ class _GolhaAppState extends State<GolhaApp> {
                           icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 34),
                         ),
                         SizedBox(
-                          width: 142,
-                          height: 128,
+                          width: 166,
+                          height: 166,
                           child: Stack(
                             clipBehavior: Clip.none,
                             alignment: Alignment.center,
