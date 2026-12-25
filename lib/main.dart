@@ -6062,7 +6062,7 @@ class _GolhaAppState extends State<GolhaApp> {
   Future<void> _createPlaylist({String? initialTrackId}) async {
     final controller = TextEditingController();
     final name = await showDialog<String>(
-      context: context,
+      context: _overlayContext,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: const Color(0xFF17251F),
         title: const Text('ساخت فهرست پخش', style: TextStyle(color: Color(0xFFF2D58E))),
@@ -6391,7 +6391,7 @@ class _GolhaAppState extends State<GolhaApp> {
   void _showSleepTimerOptions() {
     const options = [15, 30, 45, 60, 90, 120];
     showModalBottomSheet<void>(
-      context: context,
+      context: _overlayContext,
       backgroundColor: const Color(0xFF14251D),
       builder: (ctx) => SafeArea(
         child: Column(
@@ -6778,7 +6778,7 @@ class _GolhaAppState extends State<GolhaApp> {
       return;
     }
     final confirmed = await showDialog<bool>(
-      context: context,
+      context: _overlayContext,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: const Color(0xFF17251F),
         title: const Text('حذف قطعه دانلودشده', style: TextStyle(color: Color(0xFFF6E9C9))),
@@ -6970,7 +6970,7 @@ class _GolhaAppState extends State<GolhaApp> {
     final handler = _audioHandler;
     if (handler is! GolhaAudioHandler) return;
     showModalBottomSheet<void>(
-      context: context,
+      context: _overlayContext,
       isScrollControlled: true,
       backgroundColor: const Color(0xFF102019),
       shape: const RoundedRectangleBorder(
