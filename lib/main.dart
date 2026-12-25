@@ -6204,10 +6204,13 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     final bufferedPosition = _player.bufferedPosition;
     // Resume at the last confirmed buffered point, not at a UI timeline that
     // may have advanced into audio data that never arrived.
+    final bufferedResumePosition =
+        bufferedPosition - const Duration(milliseconds: 500);
     final resumePosition = bufferedPosition > Duration.zero &&
             bufferedPosition < currentPosition
-        ? (bufferedPosition - const Duration(milliseconds: 500))
-            .clamp(Duration.zero, currentPosition)
+        ? (bufferedResumePosition.isNegative
+            ? Duration.zero
+            : bufferedResumePosition)
         : currentPosition;
     final shouldResume = _player.playing;
     final failedSource = _preferredSourceByTrackId[track.id];
