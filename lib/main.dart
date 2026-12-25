@@ -6068,7 +6068,7 @@ class _GolhaAppState extends State<GolhaApp> {
                 tooltip: 'فهرست جدید', icon: const Icon(Icons.add_circle, color: Color(0xFFD9B45D)),
                 onPressed: () {
                   Navigator.pop(sheetContext);
-                  Future<void>.delayed(Duration.zero, _createPlaylist);
+                  Future<void>.delayed(Duration.zero, () => _createPlaylist());
                 },
               ),
             ),
