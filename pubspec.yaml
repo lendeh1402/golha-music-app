@@ -1,7 +1,7 @@
 name: golha_music_app
 description: اپلیکیشن جامع موسیقی سنتی و گلها با پخش آنلاین و دانلود قطعات
 publish_to: "none"
-version: 2.4.9+47
+version: 2.4.9+48
 environment:
   sdk: ">=3.3.0 <4.0.0"
 
@@ -41,3 +41,4 @@ flutter_launcher_icons:
 
 # Build 46: watchdog for stalled or silent network playback
 # Build 47: detect exhausted audio buffers and resume from last buffered position
+# Build 48: persist playback intent and release transition lock before long-running play future
