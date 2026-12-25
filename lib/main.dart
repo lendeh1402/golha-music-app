@@ -5738,6 +5738,9 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   bool _recoveringPlaybackError = false;
   DateTime? _lastPlaybackRecoveryAt;
+  Timer? _playbackWatchdog;
+  Duration? _lastObservedPosition;
+  DateTime _lastPositionAdvanceAt = DateTime.now();
   int? _visualizerSessionId;
   bool _visualizerStartPending = false;
   bool _visualizerUnavailable = false;
@@ -5840,8 +5843,27 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
         mediaItem.add(currentItem.copyWith(duration: duration));
       }
     });
-    _positionSub = _player.positionStream.listen((_) {
+    _positionSub = _player.positionStream.listen((position) {
+      if (_lastObservedPosition != position) {
+        _lastObservedPosition = position;
+        _lastPositionAdvanceAt = DateTime.now();
+      }
       _broadcastState(_player.playerState);
+    });
+    // Detect silent stalls even when just_audio emits no PlayerException and
+    // Android still reports a connected Wi-Fi/mobile network.
+    _playbackWatchdog = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!_player.playing || _recoveringPlaybackError || _isTransitioning) return;
+      final state = _player.playerState;
+      if (state.processingState == ProcessingState.idle ||
+          state.processingState == ProcessingState.completed) return;
+      final stalledFor = DateTime.now().difference(_lastPositionAdvanceAt);
+      final limit = state.processingState == ProcessingState.buffering
+          ? const Duration(seconds: 20)
+          : const Duration(seconds: 12);
+      if (stalledFor >= limit) {
+        unawaited(_recoverFromPlaybackError(null, force: true));
+      }
     });
   }
 
@@ -6180,7 +6202,9 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
         await _player.seek(safePosition);
       }
       if (shouldResume) await _player.play();
-      _showMessage('ارتباط پخش بازیابی شد؛ ادامهٔ قطعه از موقعیت قبلی');
+      _lastObservedPosition = _player.position;
+      _lastPositionAdvanceAt = DateTime.now();
+      _showMessage('تلاش برای بازیابی پخش انجام شد؛ بررسی ادامهٔ صدا');
     } catch (_) {
       _showMessage('ارتباط این قطعه قطع شد؛ لطفاً اینترنت یا منبع صوتی را بررسی کنید.');
     } finally {
@@ -6281,6 +6305,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     await _audioSessionSub?.cancel();
     await _playerErrorSub?.cancel();
     await _connectivitySub?.cancel();
+    _playbackWatchdog?.cancel();
     await _playerStateSub?.cancel();
     await _durationSub?.cancel();
     await _positionSub?.cancel();
