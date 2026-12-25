@@ -5736,6 +5736,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   int? _visualizerSessionId;
   bool _visualizerStartPending = false;
   bool _visualizerUnavailable = false;
+  final Map<String, String> _preferredSourceByTrackId = {};
 
   Future<bool> requestVisualizerAccess() async {
     if (!Platform.isAndroid || !_player.playing || _visualizerSessionId == null) {
@@ -5873,9 +5874,25 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
   static const String _queueIdsPreferenceKey = 'playback_queue_track_ids_v1';
   static const String _queueIndexPreferenceKey = 'playback_queue_current_index_v1';
+  static const String _preferredSourcesPreferenceKey = 'preferred_audio_sources_v1';
 
   Future<void> restorePersistedQueue() async {
     final prefs = await SharedPreferences.getInstance();
+    final rawPreferredSources = prefs.getString(_preferredSourcesPreferenceKey);
+    if (rawPreferredSources != null) {
+      try {
+        final decoded = jsonDecode(rawPreferredSources);
+        if (decoded is Map) {
+          for (final entry in decoded.entries) {
+            if (entry.key is String && entry.value is String) {
+              _preferredSourceByTrackId[entry.key as String] = entry.value as String;
+            }
+          }
+        }
+      } catch (_) {
+        // Ignore an outdated or damaged preference and rebuild source choices.
+      }
+    }
     final savedIds = prefs.getStringList(_queueIdsPreferenceKey);
     if (savedIds == null || savedIds.isEmpty) return;
 
@@ -5997,35 +6014,95 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       }
     }
 
-    final uri = Uri.tryParse(track.url);
-    if (uri == null || !uri.hasScheme || (uri.scheme != 'http' && uri.scheme != 'https')) {
+    final originalUri = Uri.tryParse(track.url);
+    if (originalUri == null ||
+        !originalUri.hasScheme ||
+        (originalUri.scheme != 'http' && originalUri.scheme != 'https')) {
       throw const FormatException('Invalid audio URL');
     }
 
+    final candidates = <Uri>[];
+    void addCandidate(Uri candidate) {
+      if ((candidate.scheme == 'http' || candidate.scheme == 'https') &&
+          !candidates.any((item) => item.toString() == candidate.toString())) {
+        candidates.add(candidate);
+      }
+    }
+
+    // Prefer the last source that successfully played this track on this device.
+    final remembered = _preferredSourceByTrackId[track.id];
+    if (remembered != null) {
+      final rememberedUri = Uri.tryParse(remembered);
+      if (rememberedUri != null) addCandidate(rememberedUri);
+    }
+    addCandidate(originalUri);
+
+    // Internet Archive's stable /download endpoint can replace a failed
+    // regional fast mirror (/0/items/...) without changing the actual file.
+    final archiveHost = originalUri.host == 'archive.org' ||
+        originalUri.host == 'www.archive.org' ||
+        originalUri.host.endsWith('.archive.org');
+    final segments = originalUri.pathSegments;
+    if (archiveHost && segments.length >= 4 &&
+        segments[0] == '0' && segments[1] == 'items') {
+      final itemAndFile = segments.skip(2).join('/');
+      addCandidate(Uri.https(
+        'archive.org',
+        '/download/$itemAndFile',
+        originalUri.queryParameters.isEmpty ? null : originalUri.queryParameters,
+      ));
+    } else if (archiveHost && segments.isNotEmpty &&
+        segments[0] == 'download') {
+      addCandidate(originalUri.replace(host: 'www.archive.org'));
+      addCandidate(originalUri.replace(host: 'archive.org'));
+    }
+
     Object? lastError;
-    // Give unstable mobile connections several chances to establish the stream.
-    // Backoff avoids hammering the host while still keeping recovery responsive.
     const retryDelays = <Duration>[
-      Duration(milliseconds: 700),
-      Duration(milliseconds: 1500),
+      Duration(milliseconds: 500),
+      Duration(milliseconds: 1100),
+      Duration(milliseconds: 1800),
     ];
-    for (var attempt = 0; attempt < 3; attempt++) {
+    final maxAttempts = max(3, candidates.length);
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      final candidate = candidates[attempt % candidates.length];
       try {
         if (attempt > 0) {
           try {
             await _player.stop();
           } catch (_) {
-            // A failed previous source should not prevent the next attempt.
+            // A failed source should not block the next candidate.
           }
-          await Future<void>.delayed(retryDelays[attempt - 1]);
+          await Future<void>.delayed(
+            retryDelays[min(attempt - 1, retryDelays.length - 1)],
+          );
         }
-        await _player.setAudioSource(AudioSource.uri(uri));
+        await _player.setAudioSource(AudioSource.uri(candidate));
+        final previousChoice = _preferredSourceByTrackId[track.id];
+        if (previousChoice != candidate.toString()) {
+          _preferredSourceByTrackId[track.id] = candidate.toString();
+          while (_preferredSourceByTrackId.length > 200) {
+            _preferredSourceByTrackId.remove(_preferredSourceByTrackId.keys.first);
+          }
+          try {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString(
+              _preferredSourcesPreferenceKey,
+              jsonEncode(_preferredSourceByTrackId),
+            );
+          } catch (_) {
+            // Playback must not depend on preference storage being available.
+          }
+        }
+        if (candidate.toString() != originalUri.toString()) {
+          _showMessage('مسیر جایگزین برای پخش این قطعه پیدا شد');
+        }
         return;
       } catch (error) {
         lastError = error;
       }
     }
-    throw lastError ?? StateError('Unable to load audio source after retries');
+    throw lastError ?? StateError('Unable to load audio source after smart retries');
   }
 
   Future<void> playTrackAtIndex(int index, {String? localPath}) async {
