@@ -5786,10 +5786,12 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
           MediaControl.skipToPrevious,
           if (playing) MediaControl.pause else MediaControl.play,
           MediaControl.skipToNext,
+          MediaControl.stop,
         ],
         systemActions: const {
           MediaAction.play,
           MediaAction.pause,
+          MediaAction.stop,
           MediaAction.skipToPrevious,
           MediaAction.skipToNext,
           MediaAction.seek,
@@ -7464,8 +7466,8 @@ class _GolhaAppState extends State<GolhaApp> {
                   IconButton(onPressed: () => unawaited(_audioHandler.skipToPrevious()),
                     icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 29)),
                   SizedBox(
-                    width: 112,
-                    height: 112,
+                    width: 96,
+                    height: 96,
                     child: Stack(
                       clipBehavior: Clip.none,
                       alignment: Alignment.center,
