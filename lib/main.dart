@@ -6744,6 +6744,35 @@ class _GolhaAppState extends State<GolhaApp> {
     }
   }
 
+
+  int _firstTrackNumber(String value) {
+    final normalized = value
+        .replaceAllMapped(RegExp(r'[۰-۹]'), (m) =>
+            String.fromCharCode(m.group(0)!.codeUnitAt(0) - 0x06F0 + 0x30))
+        .replaceAllMapped(RegExp(r'[٠-٩]'), (m) =>
+            String.fromCharCode(m.group(0)!.codeUnitAt(0) - 0x0660 + 0x30));
+    final match = RegExp(r'\d+').firstMatch(normalized);
+    return match == null ? 1 << 30 : int.tryParse(match.group(0)!) ?? (1 << 30);
+  }
+
+  int _trackSortNumber(GolhaTrack track) {
+    final fromTitle = _firstTrackNumber(track.title);
+    if (fromTitle != (1 << 30)) return fromTitle;
+    final fromUrl = _firstTrackNumber(track.url);
+    if (fromUrl != (1 << 30)) return fromUrl;
+    return _firstTrackNumber(track.id);
+  }
+
+  int _programSortNumber(String program) {
+    final explicitProgramNumber = _firstTrackNumber(program);
+    if (explicitProgramNumber != (1 << 30)) return explicitProgramNumber;
+    final numbers = _uniqueAutoOnlineTraditionalTracks
+        .where((track) => track.albumName == program)
+        .map(_trackSortNumber)
+        .toList();
+    return numbers.isEmpty ? (1 << 30) : numbers.reduce((a, b) => a < b ? a : b);
+  }
+
   List<GolhaTrack> get _visibleTracks {
     final base = _currentIndex == 1
         ? _uniqueAutoOnlineTraditionalTracks
@@ -6756,13 +6785,18 @@ class _GolhaAppState extends State<GolhaApp> {
         ? base
         : base.where((t) => t.albumName == _selectedAlbum).toList();
     final q = _normalizePersian(_query);
-    if (q.isEmpty) return byProgram;
-    return byProgram.where((t) {
+    final filtered = q.isEmpty ? byProgram : byProgram.where((t) {
       final haystack = _normalizePersian(
         '${t.title} ${t.albumName} ${t.modeOrAvaz} ${t.singers.join(' ')} ${t.id}',
       );
       return haystack.contains(q);
     }).toList();
+    filtered.sort((a, b) {
+      final numberCompare = _trackSortNumber(a).compareTo(_trackSortNumber(b));
+      if (numberCompare != 0) return numberCompare;
+      return a.title.compareTo(b.title);
+    });
+    return filtered;
   }
 
   Widget _buildTrackTile(GolhaTrack track, int index) {
@@ -7405,10 +7439,14 @@ class _GolhaAppState extends State<GolhaApp> {
   }
 
   Widget _buildProgramFilters() {
-    final programs = <String>[
-      'همه برنامه‌ها',
-      ..._uniqueAutoOnlineTraditionalTracks.map((t) => t.albumName).toSet(),
-    ];
+    final sortedPrograms = _uniqueAutoOnlineTraditionalTracks
+        .map((track) => track.albumName).toSet().toList()
+      ..sort((a, b) {
+        final numberCompare = _programSortNumber(a).compareTo(_programSortNumber(b));
+        if (numberCompare != 0) return numberCompare;
+        return a.compareTo(b);
+      });
+    final programs = <String>['همه برنامه‌ها', ...sortedPrograms];
     return SizedBox(
       height: 54,
       child: ListView.separated(
