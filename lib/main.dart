@@ -140,6 +140,9 @@ Future<void> main() async {
     await handler.restorePersistedQueue();
   }
   runApp(const GolhaApp());
+  if (handler is GolhaAudioHandler) {
+    unawaited(handler.resumePersistedPlayback());
+  }
 }
 
 class GolhaLightVisualizer extends StatelessWidget {
@@ -5738,6 +5741,8 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   StreamSubscription<PlaybackEvent>? _playerErrorSub;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   bool _recoveringPlaybackError = false;
+  bool _wantsPlayback = false;
+  Timer? _resumePositionSaveTimer;
   DateTime? _lastPlaybackRecoveryAt;
   Timer? _playbackWatchdog;
   Duration? _lastObservedPosition;
@@ -5832,7 +5837,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
           result == ConnectivityResult.ethernet ||
           result == ConnectivityResult.vpn ||
           result == ConnectivityResult.other);
-      if (hasNetwork && _player.playing) {
+      if (hasNetwork && _wantsPlayback) {
         unawaited(_recoverFromPlaybackError(null, force: true));
       }
     });
@@ -5850,6 +5855,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       if (_lastObservedPosition != position) {
         _lastObservedPosition = position;
         _lastPositionAdvanceAt = DateTime.now();
+        _scheduleResumePositionSave(position);
       }
       _broadcastState(_player.playerState);
     });
@@ -5862,7 +5868,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     // Detect both a frozen timeline and an exhausted network buffer. Position
     // can keep advancing briefly even after audio data has stopped arriving.
     _playbackWatchdog = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (!_player.playing || _recoveringPlaybackError || _isTransitioning) return;
+      if (!_wantsPlayback || _recoveringPlaybackError || _isTransitioning) return;
       final state = _player.playerState;
       if (state.processingState == ProcessingState.idle ||
           state.processingState == ProcessingState.completed) return;
@@ -5940,6 +5946,65 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   static const String _queueIdsPreferenceKey = 'playback_queue_track_ids_v1';
   static const String _queueIndexPreferenceKey = 'playback_queue_current_index_v1';
   static const String _preferredSourcesPreferenceKey = 'preferred_audio_sources_v1';
+  static const String _resumePlaybackPreferenceKey = 'resume_playback_after_restart_v1';
+  static const String _resumePositionPreferenceKey = 'resume_playback_position_ms_v1';
+
+  Future<void> _savePlaybackIntent(bool wantsPlayback) async {
+    _wantsPlayback = wantsPlayback;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_resumePlaybackPreferenceKey, wantsPlayback);
+      if (!wantsPlayback) {
+        _resumePositionSaveTimer?.cancel();
+      }
+    } catch (_) {
+      // Playback must remain usable if preferences are temporarily unavailable.
+    }
+  }
+
+  void _scheduleResumePositionSave(Duration position) {
+    if (!_wantsPlayback) return;
+    _resumePositionSaveTimer?.cancel();
+    _resumePositionSaveTimer = Timer(const Duration(seconds: 4), () async {
+      if (!_wantsPlayback) return;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setInt(_resumePositionPreferenceKey, position.inMilliseconds);
+      } catch (_) {
+        // A missed checkpoint must not interrupt playback.
+      }
+    });
+  }
+
+  Future<void> resumePersistedPlayback() async {
+    if (!_wantsPlayback || _currentIndex < 0 || _currentIndex >= _tracks.length) return;
+    _isTransitioning = true;
+    try {
+      final track = _tracks[_currentIndex];
+      await _setTrackSourceWithFallback(track);
+      final prefs = await SharedPreferences.getInstance();
+      final savedMs = prefs.getInt(_resumePositionPreferenceKey) ?? 0;
+      final duration = _player.duration;
+      final requested = Duration(milliseconds: savedMs < 0 ? 0 : savedMs);
+      final safePosition = duration != null && requested > duration ? duration : requested;
+      if (safePosition > Duration.zero) await _player.seek(safePosition);
+      _lastObservedPosition = _player.position;
+      _lastPositionAdvanceAt = DateTime.now();
+      _lastObservedBufferedPosition = _player.bufferedPosition;
+      _lastBufferAdvanceAt = DateTime.now();
+      unawaited(_player.play().catchError((Object playError) {
+        unawaited(_recoverFromPlaybackError(
+          playError is PlayerException ? playError : null,
+          force: true,
+        ));
+      }));
+    } catch (_) {
+      // Keep the resume intent: the next network restoration can retry.
+    } finally {
+      _isTransitioning = false;
+      _broadcastState(_player.playerState);
+    }
+  }
 
   Future<void> restorePersistedQueue() async {
     final prefs = await SharedPreferences.getInstance();
@@ -5958,6 +6023,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
         // Ignore an outdated or damaged preference and rebuild source choices.
       }
     }
+    _wantsPlayback = prefs.getBool(_resumePlaybackPreferenceKey) ?? false;
     final savedIds = prefs.getStringList(_queueIdsPreferenceKey);
     if (savedIds == null || savedIds.isEmpty) return;
 
@@ -6212,7 +6278,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
             ? Duration.zero
             : bufferedResumePosition)
         : currentPosition;
-    final shouldResume = _player.playing;
+    final shouldResume = _wantsPlayback;
     final failedSource = _preferredSourceByTrackId[track.id];
 
     try {
@@ -6255,6 +6321,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Future<void> playTrackAtIndex(int index, {String? localPath}) async {
     if (index < 0 || index >= _tracks.length) return;
     _isTransitioning = true;
+    await _savePlaybackIntent(true);
     _completionHandled = false;
     try {
       _currentIndex = index;
@@ -6263,7 +6330,12 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       await _persistQueue();
 
       await _setTrackSourceWithFallback(track, localPath: localPath);
-      await _player.play();
+      unawaited(_player.play().catchError((Object playError) {
+        unawaited(_recoverFromPlaybackError(
+          playError is PlayerException ? playError : null,
+          force: true,
+        ));
+      }));
     } catch (e) {
       _showMessage('پخش این قطعه ممکن نشد؛ اتصال اینترنت یا فایل دانلودشده را بررسی کنید.');
     } finally {
@@ -6274,6 +6346,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
   @override
   Future<void> play() async {
+    await _savePlaybackIntent(true);
     // After an app restart the queue and mediaItem may be restored while
     // just_audio has no AudioSource attached to the new player instance.
     // In that case, rebuild the current track's source before calling play().
@@ -6294,10 +6367,14 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   }
 
   @override
-  Future<void> pause() => _player.pause();
+  Future<void> pause() async {
+    await _savePlaybackIntent(false);
+    await _player.pause();
+  }
 
   @override
   Future<void> stop() async {
+    await _savePlaybackIntent(false);
     await _player.stop();
     await super.stop();
   }
@@ -6349,6 +6426,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     await _durationSub?.cancel();
     await _positionSub?.cancel();
     await _bufferedPositionSub?.cancel();
+    _resumePositionSaveTimer?.cancel();
     await _player.dispose();
   }
 }
