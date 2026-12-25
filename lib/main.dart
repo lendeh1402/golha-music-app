@@ -6126,7 +6126,25 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   }
 
   @override
-  Future<void> play() => _player.play();
+  Future<void> play() async {
+    // After an app restart the queue and mediaItem may be restored while
+    // just_audio has no AudioSource attached to the new player instance.
+    // In that case, rebuild the current track's source before calling play().
+    if (_player.audioSource == null &&
+        _currentIndex >= 0 &&
+        _currentIndex < _tracks.length) {
+      final track = _tracks[_currentIndex];
+      try {
+        await _setTrackSourceWithFallback(track);
+      } catch (_) {
+        _showMessage(
+          'منبع صوتی این قطعه بازیابی نشد؛ اتصال اینترنت یا فایل دانلودشده را بررسی کنید.',
+        );
+        return;
+      }
+    }
+    await _player.play();
+  }
 
   @override
   Future<void> pause() => _player.pause();
