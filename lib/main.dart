@@ -6785,12 +6785,12 @@ class _GolhaAppState extends State<GolhaApp> {
         ? base
         : base.where((t) => t.albumName == _selectedAlbum).toList();
     final q = _normalizePersian(_query);
-    final filtered = q.isEmpty ? byProgram : byProgram.where((t) {
+    final filtered = (q.isEmpty ? byProgram : byProgram.where((t) {
       final haystack = _normalizePersian(
         '${t.title} ${t.albumName} ${t.modeOrAvaz} ${t.singers.join(' ')} ${t.id}',
       );
       return haystack.contains(q);
-    }).toList();
+    })).toList();
     filtered.sort((a, b) {
       final numberCompare = _trackSortNumber(a).compareTo(_trackSortNumber(b));
       if (numberCompare != 0) return numberCompare;
