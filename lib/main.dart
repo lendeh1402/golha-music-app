@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:audio_service/audio_service.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -5734,6 +5735,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   StreamSubscription<Duration>? _positionSub;
   StreamSubscription<int?>? _audioSessionSub;
   StreamSubscription<PlaybackEvent>? _playerErrorSub;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   bool _recoveringPlaybackError = false;
   DateTime? _lastPlaybackRecoveryAt;
   int? _visualizerSessionId;
@@ -5810,11 +5812,24 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     _playerErrorSub = _player.playbackEventStream.listen(
       (_) {},
       onError: (Object error, StackTrace stackTrace) {
-        if (error is PlayerException) {
-          unawaited(_recoverFromPlaybackError(error));
-        }
+        unawaited(_recoverFromPlaybackError(
+          error is PlayerException ? error : null,
+        ));
       },
     );
+    // A player can remain logically "playing" after its network buffer empties.
+    // Retry when Android reports that a usable network has returned.
+    _connectivitySub = Connectivity().onConnectivityChanged.listen((results) {
+      final hasNetwork = results.any((result) =>
+          result == ConnectivityResult.wifi ||
+          result == ConnectivityResult.mobile ||
+          result == ConnectivityResult.ethernet ||
+          result == ConnectivityResult.vpn ||
+          result == ConnectivityResult.other);
+      if (hasNetwork && _player.playing) {
+        unawaited(_recoverFromPlaybackError(null, force: true));
+      }
+    });
     _audioSessionSub = _player.androidAudioSessionIdStream.listen((id) {
       _visualizerSessionId = id;
       unawaited(_syncRealVisualizer(_player.playing));
@@ -6126,11 +6141,14 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     throw lastError ?? StateError('Unable to load audio source after smart retries');
   }
 
-  Future<void> _recoverFromPlaybackError(PlayerException error) async {
+  Future<void> _recoverFromPlaybackError(
+    PlayerException? error, {
+    bool force = false,
+  }) async {
     final now = DateTime.now();
     if (_recoveringPlaybackError ||
         _isTransitioning ||
-        (_lastPlaybackRecoveryAt != null &&
+        (!force && _lastPlaybackRecoveryAt != null &&
             now.difference(_lastPlaybackRecoveryAt!) < const Duration(seconds: 15)) ||
         _currentIndex < 0 ||
         _currentIndex >= _tracks.length) {
@@ -6262,6 +6280,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     try { await _golhaVisualizerChannel.invokeMethod<bool>('stop'); } catch (_) {}
     await _audioSessionSub?.cancel();
     await _playerErrorSub?.cancel();
+    await _connectivitySub?.cancel();
     await _playerStateSub?.cancel();
     await _durationSub?.cancel();
     await _positionSub?.cancel();
