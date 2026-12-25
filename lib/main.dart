@@ -5733,6 +5733,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   StreamSubscription<PlayerState>? _playerStateSub;
   StreamSubscription<Duration?>? _durationSub;
   StreamSubscription<Duration>? _positionSub;
+  StreamSubscription<Duration>? _bufferedPositionSub;
   StreamSubscription<int?>? _audioSessionSub;
   StreamSubscription<PlaybackEvent>? _playerErrorSub;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
@@ -5741,6 +5742,8 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Timer? _playbackWatchdog;
   Duration? _lastObservedPosition;
   DateTime _lastPositionAdvanceAt = DateTime.now();
+  Duration? _lastObservedBufferedPosition;
+  DateTime _lastBufferAdvanceAt = DateTime.now();
   int? _visualizerSessionId;
   bool _visualizerStartPending = false;
   bool _visualizerUnavailable = false;
@@ -5850,18 +5853,32 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       }
       _broadcastState(_player.playerState);
     });
-    // Detect silent stalls even when just_audio emits no PlayerException and
-    // Android still reports a connected Wi-Fi/mobile network.
+    _bufferedPositionSub = _player.bufferedPositionStream.listen((position) {
+      if (_lastObservedBufferedPosition != position) {
+        _lastObservedBufferedPosition = position;
+        _lastBufferAdvanceAt = DateTime.now();
+      }
+    });
+    // Detect both a frozen timeline and an exhausted network buffer. Position
+    // can keep advancing briefly even after audio data has stopped arriving.
     _playbackWatchdog = Timer.periodic(const Duration(seconds: 4), (_) {
       if (!_player.playing || _recoveringPlaybackError || _isTransitioning) return;
       final state = _player.playerState;
       if (state.processingState == ProcessingState.idle ||
           state.processingState == ProcessingState.completed) return;
-      final stalledFor = DateTime.now().difference(_lastPositionAdvanceAt);
-      final limit = state.processingState == ProcessingState.buffering
-          ? const Duration(seconds: 20)
-          : const Duration(seconds: 12);
-      if (stalledFor >= limit) {
+      final now = DateTime.now();
+      final position = _player.position;
+      final buffered = _player.bufferedPosition;
+      final positionStalled =
+          now.difference(_lastPositionAdvanceAt) >=
+          (state.processingState == ProcessingState.buffering
+              ? const Duration(seconds: 20)
+              : const Duration(seconds: 12));
+      final bufferExhausted = state.processingState == ProcessingState.ready &&
+          position > Duration.zero &&
+          buffered <= position + const Duration(milliseconds: 700) &&
+          now.difference(_lastBufferAdvanceAt) >= const Duration(seconds: 16);
+      if (positionStalled || bufferExhausted) {
         unawaited(_recoverFromPlaybackError(null, force: true));
       }
     });
@@ -6183,7 +6200,15 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
     _recoveringPlaybackError = true;
     _lastPlaybackRecoveryAt = now;
-    final resumePosition = _player.position;
+    final currentPosition = _player.position;
+    final bufferedPosition = _player.bufferedPosition;
+    // Resume at the last confirmed buffered point, not at a UI timeline that
+    // may have advanced into audio data that never arrived.
+    final resumePosition = bufferedPosition > Duration.zero &&
+            bufferedPosition < currentPosition
+        ? (bufferedPosition - const Duration(milliseconds: 500))
+            .clamp(Duration.zero, currentPosition)
+        : currentPosition;
     final shouldResume = _player.playing;
     final failedSource = _preferredSourceByTrackId[track.id];
 
@@ -6201,10 +6226,21 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
             : resumePosition;
         await _player.seek(safePosition);
       }
-      if (shouldResume) await _player.play();
       _lastObservedPosition = _player.position;
       _lastPositionAdvanceAt = DateTime.now();
-      _showMessage('تلاش برای بازیابی پخش انجام شد؛ بررسی ادامهٔ صدا');
+      _lastObservedBufferedPosition = _player.bufferedPosition;
+      _lastBufferAdvanceAt = DateTime.now();
+      if (shouldResume) {
+        // just_audio's play() future remains pending until playback ends;
+        // awaiting it here would keep the recovery lock held for the whole song.
+        unawaited(_player.play().catchError((Object playError) {
+          unawaited(_recoverFromPlaybackError(
+            playError is PlayerException ? playError : null,
+            force: true,
+          ));
+        }));
+      }
+      _showMessage('منبع صوتی دوباره بارگذاری شد؛ در حال بررسی دریافت صدا');
     } catch (_) {
       _showMessage('ارتباط این قطعه قطع شد؛ لطفاً اینترنت یا منبع صوتی را بررسی کنید.');
     } finally {
@@ -6309,6 +6345,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     await _playerStateSub?.cancel();
     await _durationSub?.cancel();
     await _positionSub?.cancel();
+    await _bufferedPositionSub?.cancel();
     await _player.dispose();
   }
 }
