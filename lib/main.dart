@@ -5785,8 +5785,8 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
         controls: [
           MediaControl.skipToPrevious,
           if (playing) MediaControl.pause else MediaControl.play,
-          MediaControl.skipToNext,
           MediaControl.stop,
+          MediaControl.skipToNext,
         ],
         systemActions: const {
           MediaAction.play,
@@ -5798,7 +5798,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
           MediaAction.seekForward,
           MediaAction.seekBackward,
         },
-        androidCompactActionIndices: const [0, 1, 2],
+        androidCompactActionIndices: const [0, 1, 3],
         processingState: processingState,
         playing: playing,
         updatePosition: _player.position,
