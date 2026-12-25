@@ -116,7 +116,7 @@ Future<void> main() async {
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'com.example.golha_music_app.channel.audio',
       androidNotificationChannelName: 'پخش صوتی گلها',
-      androidNotificationOngoing: false,
+      androidNotificationOngoing: true,
     ),
   );
   final handler = _audioHandler;
