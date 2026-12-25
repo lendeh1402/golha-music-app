@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:audio_service/audio_service.dart';
@@ -5774,6 +5775,22 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     _showMessage('قطعه به انتهای صف پخش اضافه شد');
   }
 
+
+  Future<void> playTracks(List<GolhaTrack> tracks) async {
+    if (tracks.isEmpty) return;
+    final unique = <String, GolhaTrack>{};
+    for (final track in tracks) {
+      unique.putIfAbsent(track.id, () => track);
+    }
+    _tracks
+      ..clear()
+      ..addAll(unique.values);
+    _currentIndex = 0;
+    _publishQueue();
+    await _persistQueue();
+    await playTrackAtIndex(0);
+  }
+
   Future<void> playTrack(GolhaTrack track, {String? localPath}) async {
     var index = _tracks.indexWhere((item) => item.id == track.id);
     if (index < 0) {
@@ -5953,6 +5970,7 @@ class _GolhaAppState extends State<GolhaApp> {
   final Set<String> _downloadingIds = {};
   final Map<String, double> _downloadProgress = {};
   final Set<String> _favoriteIds = {};
+  final Map<String, List<String>> _savedPlaylists = {};
   GolhaVisualizerTheme _visualizerTheme = GolhaVisualizerTheme.traditionalGold;
   int _currentIndex = 0;
   Timer? _sleepTimer;
@@ -5960,6 +5978,194 @@ class _GolhaAppState extends State<GolhaApp> {
   bool _shuffleEnabled = false;
   bool _repeatOne = false;
   bool _repeatAll = false;
+
+
+  Future<void> _persistPlaylists() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('saved_playlists_v1', jsonEncode(_savedPlaylists));
+  }
+
+  Future<void> _createPlaylist({String? initialTrackId}) async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF17251F),
+        title: const Text('ساخت فهرست پخش', style: TextStyle(color: Color(0xFFF2D58E))),
+        content: TextField(controller: controller, autofocus: true, maxLength: 40,
+          textDirection: TextDirection.rtl, decoration: const InputDecoration(hintText: 'مثلاً آوازهای شجریان')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('انصراف')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('ایجاد')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name == null || name.trim().isEmpty || !mounted) return;
+    final cleanName = name.trim();
+    if (_savedPlaylists.keys.any((key) => key.toLowerCase() == cleanName.toLowerCase())) {
+      _showMessage('فهرستی با این نام از قبل وجود دارد');
+      return;
+    }
+    setState(() => _savedPlaylists[cleanName] = initialTrackId == null ? <String>[] : [initialTrackId]);
+    await _persistPlaylists();
+    _showMessage('فهرست «$cleanName» ساخته شد');
+  }
+
+  Future<void> _addTrackToPlaylist(GolhaTrack track) async {
+    await showModalBottomSheet<void>(
+      context: context, backgroundColor: const Color(0xFF14251D),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const ListTile(title: Text('افزودن به فهرست پخش',
+            style: TextStyle(color: Color(0xFFF2D58E), fontWeight: FontWeight.bold))),
+          ListTile(
+            leading: const Icon(Icons.add_circle_outline, color: Color(0xFFD9B45D)),
+            title: const Text('ساخت فهرست جدید', style: TextStyle(color: Colors.white)),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              Future<void>.delayed(Duration.zero, () => _createPlaylist(initialTrackId: track.id));
+            },
+          ),
+          for (final entry in _savedPlaylists.entries)
+            ListTile(
+              leading: const Icon(Icons.queue_music_rounded, color: Color(0xFFE7CB8C)),
+              title: Text(entry.key, style: const TextStyle(color: Colors.white)),
+              subtitle: Text('${entry.value.length} قطعه', style: const TextStyle(color: Colors.white54)),
+              onTap: () async {
+                Navigator.pop(sheetContext);
+                final ids = _savedPlaylists[entry.key]!;
+                if (ids.contains(track.id)) {
+                  _showMessage('این قطعه از قبل در این فهرست است');
+                  return;
+                }
+                setState(() => ids.add(track.id));
+                await _persistPlaylists();
+                _showMessage('به فهرست «${entry.key}» اضافه شد');
+              },
+            ),
+          if (_savedPlaylists.isEmpty)
+            const Padding(padding: EdgeInsets.all(16), child: Text('هنوز فهرستی نساخته‌اید',
+              style: TextStyle(color: Colors.white54))),
+        ]),
+      ),
+    );
+  }
+
+  void _showPlaylists() {
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, backgroundColor: const Color(0xFF14251D),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * .72,
+          child: Column(children: [
+            ListTile(
+              title: const Text('فهرست‌های پخش من',
+                style: TextStyle(color: Color(0xFFF2D58E), fontWeight: FontWeight.bold)),
+              trailing: IconButton(
+                tooltip: 'فهرست جدید', icon: const Icon(Icons.add_circle, color: Color(0xFFD9B45D)),
+                onPressed: () {
+                  Navigator.pop(sheetContext);
+                  Future<void>.delayed(Duration.zero, _createPlaylist);
+                },
+              ),
+            ),
+            Expanded(
+              child: _savedPlaylists.isEmpty
+                ? const Center(child: Text('هنوز فهرست پخشی نساخته‌اید', style: TextStyle(color: Colors.white54)))
+                : ListView(
+                    children: _savedPlaylists.entries.map((entry) => ListTile(
+                      leading: const Icon(Icons.queue_music_rounded, color: Color(0xFFD9B45D)),
+                      title: Text(entry.key, style: const TextStyle(color: Colors.white)),
+                      subtitle: Text('${entry.value.length} قطعه', style: const TextStyle(color: Colors.white54)),
+                      trailing: IconButton(
+                        tooltip: 'حذف فهرست', icon: const Icon(Icons.delete_outline, color: Color(0xFFE78A91)),
+                        onPressed: () async {
+                          final confirm = await showDialog<bool>(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              backgroundColor: const Color(0xFF17251F),
+                              title: const Text('حذف فهرست پخش؟'),
+                              content: Text('فهرست «${entry.key}» حذف شود؟ قطعات دانلودشده حذف نخواهند شد.'),
+                              actions: [
+                                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
+                                TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حذف')),
+                              ],
+                            ),
+                          );
+                          if (confirm == true) {
+                            setState(() => _savedPlaylists.remove(entry.key));
+                            await _persistPlaylists();
+                            if (mounted) Navigator.pop(sheetContext);
+                            _showMessage('فهرست حذف شد؛ فایل‌های موسیقی دست‌نخورده ماندند');
+                          }
+                        },
+                      ),
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        Future<void>.delayed(Duration.zero, () => _showPlaylistDetails(entry.key));
+                      },
+                    )).toList(),
+                  ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  void _showPlaylistDetails(String name) {
+    final ids = _savedPlaylists[name];
+    if (ids == null) return;
+    final tracksById = {for (final track in _uniqueAutoOnlineTraditionalTracks) track.id: track};
+    final tracks = ids.map((id) => tracksById[id]).whereType<GolhaTrack>().toList();
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, backgroundColor: const Color(0xFF14251D),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * .72,
+          child: Column(children: [
+            ListTile(
+              title: Text(name, style: const TextStyle(color: Color(0xFFF2D58E), fontWeight: FontWeight.bold)),
+              subtitle: Text('${tracks.length} قطعه', style: const TextStyle(color: Colors.white54)),
+              trailing: IconButton(
+                tooltip: 'پخش فهرست', icon: const Icon(Icons.play_circle_fill, color: Color(0xFFD9B45D), size: 34),
+                onPressed: tracks.isEmpty ? null : () {
+                  Navigator.pop(sheetContext);
+                  final handler = _audioHandler;
+                  if (handler is GolhaAudioHandler) unawaited(handler.playTracks(tracks));
+                },
+              ),
+            ),
+            Expanded(
+              child: tracks.isEmpty
+                ? const Center(child: Text('قطعه‌ای در این فهرست موجود نیست', style: TextStyle(color: Colors.white54)))
+                : ListView.builder(
+                    itemCount: tracks.length,
+                    itemBuilder: (ctx, index) => ListTile(
+                      title: Text(tracks[index].title, style: const TextStyle(color: Colors.white)),
+                      subtitle: Text(tracks[index].albumName, style: const TextStyle(color: Colors.white54)),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.remove_circle_outline, color: Color(0xFFE78A91)),
+                        onPressed: () async {
+                          setState(() => _savedPlaylists[name]?.remove(tracks[index].id));
+                          await _persistPlaylists();
+                          if (mounted) Navigator.pop(sheetContext);
+                          _showPlaylistDetails(name);
+                        },
+                      ),
+                      onTap: () => unawaited(_playTrack(tracks[index])),
+                    ),
+                  ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 
   void _startSleepTimer(int minutes) {
     _sleepTimer?.cancel();
@@ -5995,6 +6201,19 @@ class _GolhaAppState extends State<GolhaApp> {
                 style: TextStyle(color: Color(0xFFF2D58E), fontWeight: FontWeight.bold)),
               subtitle: Text('یکی از عملکردها را انتخاب کنید',
                 style: TextStyle(color: Color(0xFFB7C7BC))),
+            ),
+
+            ListTile(
+              leading: const Icon(Icons.library_music_rounded, color: Color(0xFFE7CB8C)),
+              title: const Text('فهرست‌های پخش من', style: TextStyle(color: Colors.white)),
+              subtitle: Text('${_savedPlaylists.length} فهرست ذخیره‌شده',
+                style: const TextStyle(color: Colors.white54, fontSize: 11)),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                Future<void>.delayed(Duration.zero, () {
+                  if (mounted) _showPlaylists();
+                });
+              },
             ),
             ListTile(
               leading: const Icon(Icons.queue_music_rounded, color: Color(0xFFE7CB8C)),
@@ -6181,6 +6400,24 @@ class _GolhaAppState extends State<GolhaApp> {
     } catch (_) {
       // Keep the existing local favorites if shared storage is unavailable.
     }
+
+    final rawPlaylists = prefs.getString('saved_playlists_v1');
+    final loadedPlaylists = <String, List<String>>{};
+    if (rawPlaylists != null && rawPlaylists.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawPlaylists);
+        if (decoded is Map) {
+          for (final entry in decoded.entries) {
+            if (entry.key is String && entry.value is List) {
+              loadedPlaylists[entry.key as String] =
+                  (entry.value as List).map((id) => id.toString()).toSet().toList();
+            }
+          }
+        }
+      } catch (_) {
+        // Ignore malformed playlist data without affecting other saved settings.
+      }
+    }
     final themeIndex = prefs.getInt('visualizer_theme') ?? 0;
     final shuffleEnabled = prefs.getBool('shuffle_enabled') ?? false;
     final repeatOne = prefs.getBool('repeat_one') ?? false;
@@ -6248,6 +6485,9 @@ class _GolhaAppState extends State<GolhaApp> {
       _favoriteIds
         ..clear()
         ..addAll(favs);
+      _savedPlaylists
+        ..clear()
+        ..addAll(loadedPlaylists);
       _visualizerTheme = GolhaVisualizerTheme.values[safeThemeIndex];
       _shuffleEnabled = shuffleEnabled;
       _repeatOne = repeatOne;
@@ -6561,14 +6801,23 @@ class _GolhaAppState extends State<GolhaApp> {
         trailing: Wrap(
           spacing: 0,
           children: [
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              tooltip: 'افزودن به صف پخش',
+
+            PopupMenuButton<String>(
+              tooltip: 'افزودن به صف یا فهرست پخش',
               icon: const Icon(Icons.playlist_add_rounded, color: Color(0xFFD9B45D), size: 22),
-              onPressed: () {
-                final handler = _audioHandler;
-                if (handler is GolhaAudioHandler) unawaited(handler.addTrackToQueue(track));
+              color: const Color(0xFF20382B),
+              onSelected: (choice) {
+                if (choice == 'queue') {
+                  final handler = _audioHandler;
+                  if (handler is GolhaAudioHandler) unawaited(handler.addTrackToQueue(track));
+                } else if (choice == 'playlist') {
+                  unawaited(_addTrackToPlaylist(track));
+                }
               },
+              itemBuilder: (ctx) => const [
+                PopupMenuItem(value: 'queue', child: Text('افزودن به صف پخش')),
+                PopupMenuItem(value: 'playlist', child: Text('افزودن به فهرست شخصی')),
+              ],
             ),
             IconButton(
               visualDensity: VisualDensity.compact,
