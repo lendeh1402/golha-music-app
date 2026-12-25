@@ -5744,6 +5744,8 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   bool _wantsPlayback = false;
   Timer? _resumePositionSaveTimer;
   DateTime? _lastPlaybackRecoveryAt;
+  Timer? _recoveryRetryTimer;
+  int _recoveryRetryAttempt = 0;
   Timer? _playbackWatchdog;
   Duration? _lastObservedPosition;
   DateTime _lastPositionAdvanceAt = DateTime.now();
@@ -5862,8 +5864,13 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     });
     _positionSub = _player.positionStream.listen((position) {
       if (_lastObservedPosition != position) {
+        final advanced = _lastObservedPosition == null || position > _lastObservedPosition!;
         _lastObservedPosition = position;
         _lastPositionAdvanceAt = DateTime.now();
+        if (advanced && _player.playing &&
+            _player.processingState == ProcessingState.ready) {
+          _cancelScheduledRecovery(resetAttempts: true);
+        }
         _scheduleResumePositionSave(position);
       }
       _broadcastState(_player.playerState);
@@ -5907,6 +5914,36 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       album: track.albumName,
       extras: {'url': track.url},
     );
+  }
+
+  void _cancelScheduledRecovery({bool resetAttempts = false}) {
+    _recoveryRetryTimer?.cancel();
+    _recoveryRetryTimer = null;
+    if (resetAttempts) _recoveryRetryAttempt = 0;
+  }
+
+  void _schedulePlaybackRecoveryRetry() {
+    if (!_wantsPlayback || _recoveryRetryTimer?.isActive == true ||
+        _recoveryRetryAttempt >= 5) {
+      return;
+    }
+    const retryDelays = <Duration>[
+      Duration(seconds: 2),
+      Duration(seconds: 4),
+      Duration(seconds: 8),
+      Duration(seconds: 16),
+      Duration(seconds: 30),
+    ];
+    final delay = retryDelays[_recoveryRetryAttempt];
+    _recoveryRetryAttempt++;
+    _recoveryRetryTimer = Timer(delay, () {
+      _recoveryRetryTimer = null;
+      if (!_wantsPlayback || _currentIndex < 0 ||
+          _currentIndex >= _tracks.length) {
+        return;
+      }
+      unawaited(_recoverFromPlaybackError(null, force: true));
+    });
   }
 
   void _broadcastState(PlayerState state) {
@@ -6363,7 +6400,8 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       }
       _showMessage('منبع صوتی دوباره بارگذاری شد؛ در حال بررسی دریافت صدا');
     } catch (_) {
-      _showMessage('ارتباط این قطعه قطع شد؛ لطفاً اینترنت یا منبع صوتی را بررسی کنید.');
+      _showMessage('ارتباط این قطعه قطع شد؛ تلاش خودکار برای بازیابی ادامه دارد.');
+      _schedulePlaybackRecoveryRetry();
     } finally {
       _recoveringPlaybackError = false;
       _broadcastState(_player.playerState);
@@ -6372,6 +6410,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
   Future<void> playTrackAtIndex(int index, {String? localPath}) async {
     if (index < 0 || index >= _tracks.length) return;
+    _cancelScheduledRecovery(resetAttempts: true);
     _isTransitioning = true;
     await _savePlaybackIntent(true);
     _completionHandled = false;
@@ -6398,6 +6437,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
   @override
   Future<void> play() async {
+    _cancelScheduledRecovery(resetAttempts: true);
     await _savePlaybackIntent(true);
     // After an app restart the queue and mediaItem may be restored while
     // just_audio has no AudioSource attached to the new player instance.
@@ -6420,6 +6460,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
   @override
   Future<void> pause() async {
+    _cancelScheduledRecovery(resetAttempts: true);
     await _savePlaybackIntent(false);
     await _player.pause();
   }
@@ -6474,6 +6515,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     await _playerErrorSub?.cancel();
     await _connectivitySub?.cancel();
     _playbackWatchdog?.cancel();
+    _cancelScheduledRecovery(resetAttempts: true);
     await _playerStateSub?.cancel();
     await _durationSub?.cancel();
     await _positionSub?.cancel();
