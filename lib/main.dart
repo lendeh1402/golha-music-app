@@ -5733,7 +5733,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   StreamSubscription<Duration?>? _durationSub;
   StreamSubscription<Duration>? _positionSub;
   StreamSubscription<int?>? _audioSessionSub;
-  StreamSubscription<PlayerException>? _playerErrorSub;
+  StreamSubscription<PlaybackEvent>? _playerErrorSub;
   bool _recoveringPlaybackError = false;
   DateTime? _lastPlaybackRecoveryAt;
   int? _visualizerSessionId;
@@ -5807,9 +5807,14 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
         }
       }
     });
-    _playerErrorSub = _player.errorStream.listen((error) {
-      unawaited(_recoverFromPlaybackError(error));
-    });
+    _playerErrorSub = _player.playbackEventStream.listen(
+      (_) {},
+      onError: (Object error, StackTrace stackTrace) {
+        if (error is PlayerException) {
+          unawaited(_recoverFromPlaybackError(error));
+        }
+      },
+    );
     _audioSessionSub = _player.androidAudioSessionIdStream.listen((id) {
       _visualizerSessionId = id;
       unawaited(_syncRealVisualizer(_player.playing));
