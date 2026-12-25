@@ -5658,6 +5658,49 @@ const List<GolhaTrack> _autoOnlineTraditionalTracks = [
 
 final List<GolhaTrack> _uniqueAutoOnlineTraditionalTracks =
     _dedupeTracksByUrl(_autoOnlineTraditionalTracks);
+
+const int _noTrackNumber = 1 << 30;
+
+int _parseTrackNumber(String value) {
+  final normalized = value
+      .replaceAllMapped(RegExp(r'[۰-۹]'), (m) =>
+          String.fromCharCode(m.group(0)!.codeUnitAt(0) - 0x06F0 + 0x30))
+      .replaceAllMapped(RegExp(r'[٠-٩]'), (m) =>
+          String.fromCharCode(m.group(0)!.codeUnitAt(0) - 0x0660 + 0x30));
+  final match = RegExp(r'\d+').firstMatch(normalized);
+  return match == null ? _noTrackNumber : int.tryParse(match.group(0)!) ?? _noTrackNumber;
+}
+
+final Map<String, int> _trackNumberCache = {
+  for (final track in _uniqueAutoOnlineTraditionalTracks)
+    track.id: (() {
+      final titleNumber = _parseTrackNumber(track.title);
+      if (titleNumber != _noTrackNumber) return titleNumber;
+      final urlNumber = _parseTrackNumber(track.url);
+      return urlNumber != _noTrackNumber ? urlNumber : _parseTrackNumber(track.id);
+    })(),
+};
+
+final Map<String, String> _trackSearchCache = {
+  for (final track in _uniqueAutoOnlineTraditionalTracks)
+    track.id: _normalizePersian(
+      '${track.title} ${track.albumName} ${track.modeOrAvaz} ${track.singers.join(' ')} ${track.id}',
+    ),
+};
+
+final Map<String, int> _programNumberCache = (() {
+  final result = <String, int>{};
+  for (final track in _uniqueAutoOnlineTraditionalTracks) {
+    final explicit = _parseTrackNumber(track.albumName);
+    final number = explicit != _noTrackNumber
+        ? explicit
+        : (_trackNumberCache[track.id] ?? _noTrackNumber);
+    final previous = result[track.albumName];
+    if (previous == null || number < previous) result[track.albumName] = number;
+  }
+  return result;
+})();
+
 typedef LocalPathResolver = String? Function(GolhaTrack track);
 
 class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
@@ -6827,33 +6870,11 @@ class _GolhaAppState extends State<GolhaApp> {
   }
 
 
-  int _firstTrackNumber(String value) {
-    final normalized = value
-        .replaceAllMapped(RegExp(r'[۰-۹]'), (m) =>
-            String.fromCharCode(m.group(0)!.codeUnitAt(0) - 0x06F0 + 0x30))
-        .replaceAllMapped(RegExp(r'[٠-٩]'), (m) =>
-            String.fromCharCode(m.group(0)!.codeUnitAt(0) - 0x0660 + 0x30));
-    final match = RegExp(r'\d+').firstMatch(normalized);
-    return match == null ? 1 << 30 : int.tryParse(match.group(0)!) ?? (1 << 30);
-  }
+  int _trackSortNumber(GolhaTrack track) =>
+      _trackNumberCache[track.id] ?? _noTrackNumber;
 
-  int _trackSortNumber(GolhaTrack track) {
-    final fromTitle = _firstTrackNumber(track.title);
-    if (fromTitle != (1 << 30)) return fromTitle;
-    final fromUrl = _firstTrackNumber(track.url);
-    if (fromUrl != (1 << 30)) return fromUrl;
-    return _firstTrackNumber(track.id);
-  }
-
-  int _programSortNumber(String program) {
-    final explicitProgramNumber = _firstTrackNumber(program);
-    if (explicitProgramNumber != (1 << 30)) return explicitProgramNumber;
-    final numbers = _uniqueAutoOnlineTraditionalTracks
-        .where((track) => track.albumName == program)
-        .map(_trackSortNumber)
-        .toList();
-    return numbers.isEmpty ? (1 << 30) : numbers.reduce((a, b) => a < b ? a : b);
-  }
+  int _programSortNumber(String program) =>
+      _programNumberCache[program] ?? _noTrackNumber;
 
   List<GolhaTrack> get _visibleTracks {
     final base = _currentIndex == 1
@@ -6868,17 +6889,19 @@ class _GolhaAppState extends State<GolhaApp> {
         : base.where((t) => t.albumName == _selectedAlbum).toList();
     final q = _normalizePersian(_query);
     final filtered = (q.isEmpty ? byProgram : byProgram.where((t) {
-      final haystack = _normalizePersian(
-        '${t.title} ${t.albumName} ${t.modeOrAvaz} ${t.singers.join(' ')} ${t.id}',
-      );
+      final haystack = _trackSearchCache[t.id] ?? '';
       return haystack.contains(q);
     })).toList();
-    filtered.sort((a, b) {
-      final numberCompare = _trackSortNumber(a).compareTo(_trackSortNumber(b));
+    final ranked = filtered.map((track) => (
+      track: track,
+      number: _trackSortNumber(track),
+    )).toList(growable: false);
+    ranked.sort((a, b) {
+      final numberCompare = a.number.compareTo(b.number);
       if (numberCompare != 0) return numberCompare;
-      return a.title.compareTo(b.title);
+      return a.track.title.compareTo(b.track.title);
     });
-    return filtered;
+    return ranked.map((item) => item.track).toList(growable: false);
   }
 
   Widget _buildTrackTile(GolhaTrack track, int index) {
@@ -7536,8 +7559,7 @@ class _GolhaAppState extends State<GolhaApp> {
   }
 
   Widget _buildProgramFilters() {
-    final sortedPrograms = _uniqueAutoOnlineTraditionalTracks
-        .map((track) => track.albumName).toSet().toList()
+    final sortedPrograms = _programNumberCache.keys.toList(growable: false)
       ..sort((a, b) {
         final numberCompare = _programSortNumber(a).compareTo(_programSortNumber(b));
         if (numberCompare != 0) return numberCompare;
