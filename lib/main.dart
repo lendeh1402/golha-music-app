@@ -216,7 +216,7 @@ class _GolhaCircularHaloPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = min(size.width, size.height) * 0.365;
+    final radius = min(size.width, size.height) * 0.345;
     final gold = theme == GolhaVisualizerTheme.emeraldTurquoise
         ? const Color(0xFF22D3EE)
         : theme == GolhaVisualizerTheme.warmNight
@@ -6035,6 +6035,8 @@ class GolhaApp extends StatefulWidget {
 }
 
 class _GolhaAppState extends State<GolhaApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  BuildContext get _overlayContext => _navigatorKey.currentState?.overlay?.context ?? context;
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   String _selectedAlbum = 'همه برنامه‌ها';
@@ -6086,7 +6088,7 @@ class _GolhaAppState extends State<GolhaApp> {
 
   Future<void> _addTrackToPlaylist(GolhaTrack track) async {
     await showModalBottomSheet<void>(
-      context: context, backgroundColor: const Color(0xFF14251D),
+      context: _overlayContext, backgroundColor: const Color(0xFF14251D),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -6127,7 +6129,7 @@ class _GolhaAppState extends State<GolhaApp> {
 
   void _showPlaylists() {
     showModalBottomSheet<void>(
-      context: context, isScrollControlled: true, backgroundColor: const Color(0xFF14251D),
+      context: _overlayContext, isScrollControlled: true, backgroundColor: const Color(0xFF14251D),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => SafeArea(
         child: SizedBox(
@@ -6156,7 +6158,7 @@ class _GolhaAppState extends State<GolhaApp> {
                         tooltip: 'حذف فهرست', icon: const Icon(Icons.delete_outline, color: Color(0xFFE78A91)),
                         onPressed: () async {
                           final confirm = await showDialog<bool>(
-                            context: context,
+                            context: _overlayContext,
                             builder: (ctx) => AlertDialog(
                               backgroundColor: const Color(0xFF17251F),
                               title: const Text('حذف فهرست پخش؟'),
@@ -6194,7 +6196,7 @@ class _GolhaAppState extends State<GolhaApp> {
     final tracksById = {for (final track in _uniqueAutoOnlineTraditionalTracks) track.id: track};
     final tracks = ids.map((id) => tracksById[id]).whereType<GolhaTrack>().toList();
     showModalBottomSheet<void>(
-      context: context, isScrollControlled: true, backgroundColor: const Color(0xFF14251D),
+      context: _overlayContext, isScrollControlled: true, backgroundColor: const Color(0xFF14251D),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => SafeArea(
         child: SizedBox(
@@ -6258,9 +6260,9 @@ class _GolhaAppState extends State<GolhaApp> {
   }
 
   void _showSettingsOptions() {
-    if (!mounted) return;
+    if (!mounted || _navigatorKey.currentState?.overlay == null) return;
     showDialog<void>(
-      context: context,
+      context: _overlayContext,
       useRootNavigator: true,
       barrierDismissible: true,
       builder: (dialogContext) => AlertDialog(
@@ -6330,7 +6332,7 @@ class _GolhaAppState extends State<GolhaApp> {
 
   void _showVisualizerOptions() {
     showModalBottomSheet<void>(
-      context: context,
+      context: _overlayContext,
       backgroundColor: const Color(0xFF14251D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
@@ -7120,7 +7122,7 @@ class _GolhaAppState extends State<GolhaApp> {
                         ),
                         SizedBox(
                           width: 142,
-                          height: 92,
+                          height: 128,
                           child: Stack(
                             clipBehavior: Clip.none,
                             alignment: Alignment.center,
@@ -7554,6 +7556,7 @@ class _GolhaAppState extends State<GolhaApp> {
     final total = _uniqueAutoOnlineTraditionalTracks.length;
     final featured = visible.isEmpty ? null : visible.first;
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       scaffoldMessengerKey: _messengerKey, debugShowCheckedModeBanner: false,
       theme: ThemeData(brightness: Brightness.dark, useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFD9B45D), brightness: Brightness.dark),
