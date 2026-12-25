@@ -185,6 +185,78 @@ class GolhaLightVisualizer extends StatelessWidget {
     );
   }
 }
+class GolhaCircularAudioHalo extends StatelessWidget {
+  final bool isPlaying;
+  final GolhaVisualizerTheme theme;
+  const GolhaCircularAudioHalo({super.key, required this.isPlaying, required this.theme});
+
+  @override
+  Widget build(BuildContext context) {
+    if (theme == GolhaVisualizerTheme.off) return const SizedBox.expand();
+    return ValueListenableBuilder<List<double>>(
+      valueListenable: _golhaVisualizerLevels,
+      builder: (context, levels, _) => CustomPaint(
+        painter: _GolhaCircularHaloPainter(
+          levels: levels,
+          isPlaying: isPlaying,
+          theme: theme,
+        ),
+        child: const SizedBox.expand(),
+      ),
+    );
+  }
+}
+
+class _GolhaCircularHaloPainter extends CustomPainter {
+  final List<double> levels;
+  final bool isPlaying;
+  final GolhaVisualizerTheme theme;
+  const _GolhaCircularHaloPainter({required this.levels, required this.isPlaying, required this.theme});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = min(size.width, size.height) * 0.365;
+    final gold = theme == GolhaVisualizerTheme.emeraldTurquoise
+        ? const Color(0xFF22D3EE)
+        : theme == GolhaVisualizerTheme.warmNight
+            ? const Color(0xFFF97316)
+            : const Color(0xFFFFD166);
+    final cyan = theme == GolhaVisualizerTheme.emeraldTurquoise
+        ? const Color(0xFF10B981)
+        : const Color(0xFF22D3EE);
+    final ringPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = isPlaying ? 2.4 : 1.4
+      ..color = gold.withValues(alpha: isPlaying ? 0.78 : 0.24)
+      ..maskFilter = isPlaying ? const MaskFilter.blur(BlurStyle.normal, 5) : null;
+    canvas.drawCircle(center, radius, ringPaint);
+    final count = 48;
+    for (var i = 0; i < count; i++) {
+      final level = isPlaying && levels.isNotEmpty
+          ? levels[i % levels.length].clamp(0.04, 1.0).toDouble()
+          : 0.04;
+      final angle = (2 * pi * i / count) - pi / 2;
+      final inner = radius + 3;
+      final outer = inner + (isPlaying ? 4 + level * 13 : 2);
+      final p1 = Offset(center.dx + cos(angle) * inner, center.dy + sin(angle) * inner);
+      final p2 = Offset(center.dx + cos(angle) * outer, center.dy + sin(angle) * outer);
+      final paint = Paint()
+        ..color = Color.lerp(gold, cyan, i / count)!.withValues(alpha: isPlaying ? 0.95 : 0.22)
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round
+        ..maskFilter = isPlaying ? const MaskFilter.blur(BlurStyle.normal, 2) : null;
+      canvas.drawLine(p1, p2, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GolhaCircularHaloPainter oldDelegate) =>
+      oldDelegate.isPlaying != isPlaying ||
+      oldDelegate.theme != theme ||
+      oldDelegate.levels != levels;
+}
+
 class _GolhaVinylRecord extends StatefulWidget {
   final bool isPlaying;
   const _GolhaVinylRecord({required this.isPlaying});
@@ -6189,6 +6261,7 @@ class _GolhaAppState extends State<GolhaApp> {
     if (!mounted) return;
     showDialog<void>(
       context: context,
+      useRootNavigator: true,
       barrierDismissible: true,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: const Color(0xFF14251D),
@@ -7036,54 +7109,8 @@ class _GolhaAppState extends State<GolhaApp> {
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         IconButton(
-                          tooltip: 'جلوه‌های بصری',
-                          onPressed: () {
-                            showModalBottomSheet<void>(
-                              context: playerContext,
-                              backgroundColor: const Color(0xFF14251D),
-                              builder: (ctx) => SafeArea(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const ListTile(
-                                      title: Text('جلوه‌های بصری',
-                                        style: TextStyle(color: Color(0xFFF2D58E))),
-                                    ),
-                                    ListTile(
-                                      leading: const Icon(Icons.lock_open_rounded),
-                                      title: const Text('فعال‌سازی دسترسی رقص نور'),
-                                      subtitle: const Text('درخواست دسترسی فقط با انتخاب شما انجام می‌شود'),
-                                      onTap: () async {
-                                        Navigator.pop(ctx);
-                                        final handler = _audioHandler;
-                                        final enabled = handler is GolhaAudioHandler
-                                            ? await handler.requestVisualizerAccess()
-                                            : false;
-                                        if (!enabled) {
-                                          _showMessage('برای فعال‌سازی، ابتدا یک قطعه را پخش کنید و سپس دسترسی را تأیید کنید.');
-                                        }
-                                      },
-                                    ),
-                                    for (final t in GolhaVisualizerTheme.values)
-                                      ListTile(
-                                        title: Text(switch (t) {
-                                          GolhaVisualizerTheme.traditionalGold => 'طلایی اصیل',
-                                          GolhaVisualizerTheme.emeraldTurquoise => 'زمرد و فیروزه',
-                                          GolhaVisualizerTheme.warmNight => 'غروب ایرانی',
-                                          GolhaVisualizerTheme.off => 'بدون جلوه',
-                                        }),
-                                        onTap: () async {
-                                          setState(() => _visualizerTheme = t);
-                                          final prefs = await SharedPreferences.getInstance();
-                                          await prefs.setInt('visualizer_theme', t.index);
-                                          if (ctx.mounted) Navigator.pop(ctx);
-                                        },
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
+                          tooltip: 'تنظیمات پخش',
+                          onPressed: () => _showSettingsOptions(),
                           icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 27),
                         ),
                         IconButton(
@@ -7099,11 +7126,9 @@ class _GolhaAppState extends State<GolhaApp> {
                             alignment: Alignment.center,
                             children: [
                               Positioned.fill(
-                                child: GolhaLightVisualizer(
+                                child: GolhaCircularAudioHalo(
                                   isPlaying: playing,
                                   theme: _visualizerTheme,
-                                  barCount: 22,
-                                  height: 60,
                                 ),
                               ),
                               AnimatedContainer(
