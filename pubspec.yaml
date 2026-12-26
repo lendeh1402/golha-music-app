@@ -44,4 +44,5 @@ flutter_launcher_icons:
 # Build 48: persist playback intent and release transition lock before long-running play future
 # Build 49: save playback position on app lifecycle changes and avoid needless recovery during healthy network handoffs
 
+# Build 51: persistent shuffle cycle without repeats and previous-track navigation
 # Build 50: bounded automatic recovery retries with progressive backoff after playback failures
