@@ -6158,7 +6158,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       if (available.contains(id) && seen.add(id)) restored.add(id);
     }
     final currentId = _tracks[_currentIndex].id;
-    if (restored.length != _tracks.length || !restored.contains(currentId)) {
+    if (!_shuffleOrderMatchesQueue(restored) || !restored.contains(currentId)) {
       _startNewShuffleCycle(keepFirstTrackId: currentId);
       await _persistShuffleState(prefs);
       return;
@@ -6177,6 +6177,14 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     } catch (_) {
       // Shuffle persistence must never interrupt audio playback.
     }
+  }
+
+  bool _shuffleOrderMatchesQueue(List<String> order) {
+    if (order.length != _tracks.length) return false;
+    final queueIds = _tracks.map((track) => track.id).toSet();
+    return order.toSet().length == order.length &&
+        order.toSet().containsAll(queueIds) &&
+        queueIds.containsAll(order);
   }
 
   void _startNewShuffleCycle({String? keepFirstTrackId}) {
@@ -6203,6 +6211,10 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       return;
     }
     _tracks.add(track);
+    if (_shuffleEnabled) {
+      _startNewShuffleCycle(keepFirstTrackId: _tracks[_currentIndex].id);
+      await _persistShuffleState();
+    }
     _publishQueue();
     await _persistQueue();
     _showMessage('قطعه به انتهای صف پخش اضافه شد');
@@ -6219,6 +6231,10 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       ..clear()
       ..addAll(unique.values);
     _currentIndex = 0;
+    if (_shuffleEnabled && _tracks.isNotEmpty) {
+      _startNewShuffleCycle(keepFirstTrackId: _tracks.first.id);
+      await _persistShuffleState();
+    }
     _publishQueue();
     await _persistQueue();
     await playTrackAtIndex(0);
@@ -6243,6 +6259,10 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     }
     _tracks.removeAt(index);
     if (index < _currentIndex) _currentIndex--;
+    if (_shuffleEnabled && _tracks.isNotEmpty) {
+      _startNewShuffleCycle(keepFirstTrackId: _tracks[_currentIndex].id);
+      await _persistShuffleState();
+    }
     _publishQueue();
     await _persistQueue();
     _broadcastState(_player.playerState);
@@ -6260,6 +6280,10 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       _currentIndex--;
     } else if (oldIndex > _currentIndex && newIndex <= _currentIndex) {
       _currentIndex++;
+    }
+    if (_shuffleEnabled && _tracks.isNotEmpty) {
+      _startNewShuffleCycle(keepFirstTrackId: _tracks[_currentIndex].id);
+      await _persistShuffleState();
     }
     _publishQueue();
     await _persistQueue();
@@ -6538,7 +6562,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Future<void> skipToNext() async {
     if (_tracks.isEmpty || _tracks.length == 1) return;
     if (_shuffleEnabled) {
-      if (_shuffleOrderIds.length != _tracks.length ||
+      if (!_shuffleOrderMatchesQueue(_shuffleOrderIds) ||
           !_shuffleOrderIds.contains(_tracks[_currentIndex].id)) {
         _startNewShuffleCycle(keepFirstTrackId: _tracks[_currentIndex].id);
       }
@@ -6560,7 +6584,7 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Future<void> skipToPrevious() async {
     if (_tracks.isEmpty) return;
     if (_shuffleEnabled) {
-      if (_shuffleOrderIds.length != _tracks.length ||
+      if (!_shuffleOrderMatchesQueue(_shuffleOrderIds) ||
           !_shuffleOrderIds.contains(_tracks[_currentIndex].id)) {
         _startNewShuffleCycle(keepFirstTrackId: _tracks[_currentIndex].id);
       }
