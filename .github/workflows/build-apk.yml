@@ -3,7 +3,7 @@ name: Build Golha Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master, golha-smart-recovery-phase3-2026-12-26 ]
+    branches: [ main, master, golha-smart-recovery-phase3-2026-12-26, golha-smart-shuffle-phase4-2026-12-26 ]
 
 jobs:
   build:
