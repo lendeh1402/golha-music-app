@@ -8,6 +8,7 @@ on:
       - golha-enhancements-phase1-2026-12-24
       - golha-smart-resume-phase2-2026-12-26
       - golha-smart-recovery-phase3-2026-12-26
+      - golha-smart-shuffle-phase4-2026-12-26
 
 permissions:
   contents: read
@@ -18,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/modern-classic-redesign-2026-12-23' || github.ref == 'refs/heads/golha-enhancements-phase1-2026-12-24' || github.ref == 'refs/heads/golha-smart-resume-phase2-2026-12-26' || github.ref == 'refs/heads/golha-smart-recovery-phase3-2026-12-26'
+    if: github.ref == 'refs/heads/modern-classic-redesign-2026-12-23' || github.ref == 'refs/heads/golha-enhancements-phase1-2026-12-24' || github.ref == 'refs/heads/golha-smart-resume-phase2-2026-12-26' || github.ref == 'refs/heads/golha-smart-recovery-phase3-2026-12-26' || github.ref == 'refs/heads/golha-smart-shuffle-phase4-2026-12-26'
     runs-on: ubuntu-26.04
     steps:
       - name: Checkout source
