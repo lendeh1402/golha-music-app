@@ -5731,6 +5731,8 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   bool _isTransitioning = false;
   bool _completionHandled = false;
   bool _shuffleEnabled = false;
+  List<String> _shuffleOrderIds = <String>[];
+  int _shufflePosition = 0;
   bool _repeatOne = false;
   bool _repeatAll = false;
   StreamSubscription<PlayerState>? _playerStateSub;
@@ -5991,6 +5993,9 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
   static const String _queueIdsPreferenceKey = 'playback_queue_track_ids_v1';
   static const String _queueIndexPreferenceKey = 'playback_queue_current_index_v1';
+  static const String _shuffleOrderPreferenceKey = 'playback_shuffle_order_ids_v1';
+  static const String _shufflePositionPreferenceKey = 'playback_shuffle_position_v1';
+  static const String _shuffleEnabledPreferenceKey = 'shuffle_enabled';
   static const String _preferredSourcesPreferenceKey = 'preferred_audio_sources_v1';
   static const String _resumePlaybackPreferenceKey = 'resume_playback_after_restart_v1';
   static const String _resumePositionPreferenceKey = 'resume_playback_position_ms_v1';
@@ -6113,8 +6118,12 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       }
     }
     _wantsPlayback = prefs.getBool(_resumePlaybackPreferenceKey) ?? false;
+    _shuffleEnabled = prefs.getBool(_shuffleEnabledPreferenceKey) ?? false;
     final savedIds = prefs.getStringList(_queueIdsPreferenceKey);
-    if (savedIds == null || savedIds.isEmpty) return;
+    if (savedIds == null || savedIds.isEmpty) {
+      await _restoreShuffleState(prefs);
+      return;
+    }
 
     final availableById = {for (final track in _tracks) track.id: track};
     final restored = <GolhaTrack>[];
@@ -6132,6 +6141,51 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     _currentIndex = savedIndex.clamp(0, _tracks.length - 1);
     _publishQueue();
     mediaItem.add(_trackToMediaItem(_tracks[_currentIndex]));
+    await _restoreShuffleState(prefs);
+  }
+
+  Future<void> _restoreShuffleState(SharedPreferences prefs) async {
+    if (!_shuffleEnabled || _tracks.isEmpty) {
+      _shuffleOrderIds = <String>[];
+      _shufflePosition = 0;
+      return;
+    }
+    final available = _tracks.map((track) => track.id).toSet();
+    final saved = prefs.getStringList(_shuffleOrderPreferenceKey) ?? <String>[];
+    final restored = <String>[];
+    final seen = <String>{};
+    for (final id in saved) {
+      if (available.contains(id) && seen.add(id)) restored.add(id);
+    }
+    final currentId = _tracks[_currentIndex].id;
+    if (restored.length != _tracks.length || !restored.contains(currentId)) {
+      _startNewShuffleCycle(keepFirstTrackId: currentId);
+      await _persistShuffleState(prefs);
+      return;
+    }
+    _shuffleOrderIds = restored;
+    _shufflePosition = _shuffleOrderIds.indexOf(currentId);
+    if (_shufflePosition < 0) _shufflePosition = 0;
+  }
+
+  Future<void> _persistShuffleState([SharedPreferences? preferences]) async {
+    try {
+      final prefs = preferences ?? await SharedPreferences.getInstance();
+      await prefs.setStringList(_shuffleOrderPreferenceKey, _shuffleOrderIds);
+      await prefs.setInt(_shufflePositionPreferenceKey, _shufflePosition);
+      await prefs.setBool(_shuffleEnabledPreferenceKey, _shuffleEnabled);
+    } catch (_) {
+      // Shuffle persistence must never interrupt audio playback.
+    }
+  }
+
+  void _startNewShuffleCycle({String? keepFirstTrackId}) {
+    _shuffleOrderIds = _tracks.map((track) => track.id).toList()..shuffle(Random());
+    if (keepFirstTrackId != null && _shuffleOrderIds.length > 1) {
+      _shuffleOrderIds.remove(keepFirstTrackId);
+      _shuffleOrderIds.insert(0, keepFirstTrackId);
+    }
+    _shufflePosition = 0;
   }
 
   Future<void> _persistQueue() async {
@@ -6417,6 +6471,11 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     try {
       _currentIndex = index;
       final track = _tracks[index];
+      if (_shuffleEnabled && _shuffleOrderIds.isNotEmpty) {
+        final shuffleIndex = _shuffleOrderIds.indexOf(track.id);
+        if (shuffleIndex >= 0) _shufflePosition = shuffleIndex;
+        await _persistShuffleState();
+      }
       mediaItem.add(_trackToMediaItem(track));
       await _persistQueue();
 
@@ -6477,25 +6536,66 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
   @override
   Future<void> skipToNext() async {
-    if (_tracks.isEmpty) return;
-    if (_tracks.length == 1) return;
-    var next = (_currentIndex + 1) % _tracks.length;
-    if (_shuffleEnabled && _tracks.length > 1) {
-      next = Random().nextInt(_tracks.length - 1);
-      if (next >= _currentIndex) next++;
+    if (_tracks.isEmpty || _tracks.length == 1) return;
+    if (_shuffleEnabled) {
+      if (_shuffleOrderIds.length != _tracks.length ||
+          !_shuffleOrderIds.contains(_tracks[_currentIndex].id)) {
+        _startNewShuffleCycle(keepFirstTrackId: _tracks[_currentIndex].id);
+      }
+      if (_shufflePosition >= _shuffleOrderIds.length - 1) {
+        _startNewShuffleCycle(keepFirstTrackId: _tracks[_currentIndex].id);
+      }
+      _shufflePosition = (_shufflePosition + 1).clamp(0, _shuffleOrderIds.length - 1);
+      final nextId = _shuffleOrderIds[_shufflePosition];
+      final nextIndex = _tracks.indexWhere((track) => track.id == nextId);
+      if (nextIndex < 0) return;
+      await _persistShuffleState();
+      await playTrackAtIndex(nextIndex);
+      return;
     }
-    await playTrackAtIndex(next);
+    await playTrackAtIndex((_currentIndex + 1) % _tracks.length);
   }
 
   @override
   Future<void> skipToPrevious() async {
     if (_tracks.isEmpty) return;
-    final prev = (_currentIndex - 1 + _tracks.length) % _tracks.length;
-    await playTrackAtIndex(prev);
+    if (_shuffleEnabled) {
+      if (_shuffleOrderIds.length != _tracks.length ||
+          !_shuffleOrderIds.contains(_tracks[_currentIndex].id)) {
+        _startNewShuffleCycle(keepFirstTrackId: _tracks[_currentIndex].id);
+      }
+      if (_shufflePosition > 0) {
+        _shufflePosition--;
+      } else if (_shuffleOrderIds.length > 1) {
+        _shufflePosition = _shuffleOrderIds.length - 1;
+      }
+      final previousId = _shuffleOrderIds[_shufflePosition];
+      final previousIndex = _tracks.indexWhere((track) => track.id == previousId);
+      if (previousIndex < 0) return;
+      await _persistShuffleState();
+      await playTrackAtIndex(previousIndex);
+      return;
+    }
+    final previous = (_currentIndex - 1 + _tracks.length) % _tracks.length;
+    await playTrackAtIndex(previous);
   }
 
   Future<void> setShuffleEnabled(bool enabled) async {
+    if (_shuffleEnabled == enabled) {
+      if (enabled && _shuffleOrderIds.isEmpty && _tracks.isNotEmpty) {
+        _startNewShuffleCycle(keepFirstTrackId: _tracks[_currentIndex].id);
+      }
+      await _persistShuffleState();
+      return;
+    }
     _shuffleEnabled = enabled;
+    if (enabled && _tracks.isNotEmpty) {
+      _startNewShuffleCycle(keepFirstTrackId: _tracks[_currentIndex].id);
+    } else {
+      _shuffleOrderIds = <String>[];
+      _shufflePosition = 0;
+    }
+    await _persistShuffleState();
   }
 
   Future<void> setRepeatOne(bool enabled) async {
