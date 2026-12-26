@@ -5733,6 +5733,9 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   bool _shuffleEnabled = false;
   List<String> _shuffleOrderIds = <String>[];
   int _shufflePosition = 0;
+  // Serialize rapid next/previous requests so overlapping async source changes
+  // cannot move the cursor using stale track state.
+  Future<void> _shuffleNavigationQueue = Future<void>.value();
   bool _repeatOne = false;
   bool _repeatAll = false;
   StreamSubscription<PlayerState>? _playerStateSub;
@@ -6558,55 +6561,90 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   @override
   Future<void> seek(Duration position) => _player.seek(position);
 
-  @override
-  Future<void> skipToNext() async {
-    if (_tracks.isEmpty || _tracks.length == 1) return;
-    if (_shuffleEnabled) {
-      final currentId = _tracks[_currentIndex].id;
-      if (!_shuffleOrderMatchesQueue(_shuffleOrderIds) ||
-          !_shuffleOrderIds.contains(currentId)) {
-        _startNewShuffleCycle(keepFirstTrackId: currentId);
-      }
-      // Resolve the current position from the actual playing track on every skip.
-      // This avoids stale cursor values after queue restoration or manual selection.
-      final currentShuffleIndex = _shuffleOrderIds.indexOf(currentId);
-      if (currentShuffleIndex < 0 ||
-          currentShuffleIndex >= _shuffleOrderIds.length - 1) {
-        _startNewShuffleCycle(keepFirstTrackId: currentId);
-      }
-      _shufflePosition = _shuffleOrderIds.indexOf(currentId) + 1;
-      final nextId = _shuffleOrderIds[_shufflePosition];
-      final nextIndex = _tracks.indexWhere((track) => track.id == nextId);
-      if (nextIndex < 0) return;
-      await _persistShuffleState();
-      await playTrackAtIndex(nextIndex);
-      return;
-    }
-    await playTrackAtIndex((_currentIndex + 1) % _tracks.length);
+  Future<void> _serializeShuffleNavigation(Future<void> Function() action) {
+    final operation = _shuffleNavigationQueue.then((_) => action());
+    _shuffleNavigationQueue = operation.catchError((Object _) {});
+    return operation;
   }
 
   @override
-  Future<void> skipToPrevious() async {
-    if (_tracks.isEmpty) return;
-    if (_shuffleEnabled) {
-      if (!_shuffleOrderMatchesQueue(_shuffleOrderIds) ||
-          !_shuffleOrderIds.contains(_tracks[_currentIndex].id)) {
-        _startNewShuffleCycle(keepFirstTrackId: _tracks[_currentIndex].id);
-      }
-      if (_shufflePosition > 0) {
-        _shufflePosition--;
-      } else if (_shuffleOrderIds.length > 1) {
-        _shufflePosition = _shuffleOrderIds.length - 1;
-      }
-      final previousId = _shuffleOrderIds[_shufflePosition];
-      final previousIndex = _tracks.indexWhere((track) => track.id == previousId);
-      if (previousIndex < 0) return;
-      await _persistShuffleState();
-      await playTrackAtIndex(previousIndex);
+  Future<void> skipToNext() =>
+      _serializeShuffleNavigation(_skipToNextNow);
+
+  Future<void> _skipToNextNow() async {
+    if (_tracks.isEmpty || _tracks.length == 1 ||
+        _currentIndex < 0 || _currentIndex >= _tracks.length) return;
+
+    if (!_shuffleEnabled) {
+      await playTrackAtIndex((_currentIndex + 1) % _tracks.length);
       return;
     }
-    final previous = (_currentIndex - 1 + _tracks.length) % _tracks.length;
-    await playTrackAtIndex(previous);
+
+    final currentId = _tracks[_currentIndex].id;
+    if (!_shuffleOrderMatchesQueue(_shuffleOrderIds) ||
+        !_shuffleOrderIds.contains(currentId)) {
+      _startNewShuffleCycle(keepFirstTrackId: currentId);
+    }
+
+    // Treat the order as a cycle history, not as a cached cursor. Everything
+    // through the currently playing track is already visited in this cycle.
+    var currentPosition = _shuffleOrderIds.indexOf(currentId);
+    if (currentPosition < 0) {
+      _startNewShuffleCycle(keepFirstTrackId: currentId);
+      currentPosition = 0;
+    }
+    final visitedIds = _shuffleOrderIds.take(currentPosition + 1).toSet();
+    final remainingIds = _shuffleOrderIds
+        .where((id) => !visitedIds.contains(id))
+        .toList(growable: false);
+
+    // Start a new cycle only after every queue item in the previous cycle
+    // has been visited exactly once.
+    if (remainingIds.isEmpty) {
+      _startNewShuffleCycle(keepFirstTrackId: currentId);
+      currentPosition = 0;
+    }
+
+    final nextId = _shuffleOrderIds[currentPosition + 1];
+    if (nextId == currentId) return;
+    final nextIndex = _tracks.indexWhere((track) => track.id == nextId);
+    if (nextIndex < 0) return;
+
+    _shufflePosition = currentPosition + 1;
+    await _persistShuffleState();
+    await playTrackAtIndex(nextIndex);
+  }
+
+  @override
+  Future<void> skipToPrevious() =>
+      _serializeShuffleNavigation(_skipToPreviousNow);
+
+  Future<void> _skipToPreviousNow() async {
+    if (_tracks.isEmpty ||
+        _currentIndex < 0 || _currentIndex >= _tracks.length) return;
+
+    if (!_shuffleEnabled) {
+      final previous = (_currentIndex - 1 + _tracks.length) % _tracks.length;
+      await playTrackAtIndex(previous);
+      return;
+    }
+
+    final currentId = _tracks[_currentIndex].id;
+    if (!_shuffleOrderMatchesQueue(_shuffleOrderIds) ||
+        !_shuffleOrderIds.contains(currentId)) {
+      _startNewShuffleCycle(keepFirstTrackId: currentId);
+    }
+    final currentPosition = _shuffleOrderIds.indexOf(currentId);
+    final previousPosition = currentPosition > 0
+        ? currentPosition - 1
+        : _shuffleOrderIds.length - 1;
+    final previousId = _shuffleOrderIds[previousPosition];
+    final previousIndex = _tracks.indexWhere((track) => track.id == previousId);
+    if (previousIndex < 0) return;
+
+    _shufflePosition = previousPosition;
+    await _persistShuffleState();
+    await playTrackAtIndex(previousIndex);
   }
 
   Future<void> setShuffleEnabled(bool enabled) async {
