@@ -6562,14 +6562,19 @@ class GolhaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Future<void> skipToNext() async {
     if (_tracks.isEmpty || _tracks.length == 1) return;
     if (_shuffleEnabled) {
+      final currentId = _tracks[_currentIndex].id;
       if (!_shuffleOrderMatchesQueue(_shuffleOrderIds) ||
-          !_shuffleOrderIds.contains(_tracks[_currentIndex].id)) {
-        _startNewShuffleCycle(keepFirstTrackId: _tracks[_currentIndex].id);
+          !_shuffleOrderIds.contains(currentId)) {
+        _startNewShuffleCycle(keepFirstTrackId: currentId);
       }
-      if (_shufflePosition >= _shuffleOrderIds.length - 1) {
-        _startNewShuffleCycle(keepFirstTrackId: _tracks[_currentIndex].id);
+      // Resolve the current position from the actual playing track on every skip.
+      // This avoids stale cursor values after queue restoration or manual selection.
+      final currentShuffleIndex = _shuffleOrderIds.indexOf(currentId);
+      if (currentShuffleIndex < 0 ||
+          currentShuffleIndex >= _shuffleOrderIds.length - 1) {
+        _startNewShuffleCycle(keepFirstTrackId: currentId);
       }
-      _shufflePosition = (_shufflePosition + 1).clamp(0, _shuffleOrderIds.length - 1);
+      _shufflePosition = _shuffleOrderIds.indexOf(currentId) + 1;
       final nextId = _shuffleOrderIds[_shufflePosition];
       final nextIndex = _tracks.indexWhere((track) => track.id == nextId);
       if (nextIndex < 0) return;
