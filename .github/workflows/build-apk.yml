@@ -9,6 +9,7 @@ on:
       - golha-smart-resume-phase2-2026-12-26
       - golha-smart-recovery-phase3-2026-12-26
       - golha-smart-shuffle-phase4-2026-12-26
+      - golha-smart-shuffle-fix-phase5-2026-12-26
 
 permissions:
   contents: read
